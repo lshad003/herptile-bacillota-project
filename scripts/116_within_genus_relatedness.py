@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Host differences in motility, attachment and sensing genes are tested against relatedness within two genera.
-# Output: results/within_genus_relatedness.tsv, within_genus_relatedness_sets.tsv, within_genus_relatedness_scores.tsv
+# Output: results/within_genus_relatedness.tsv, with _sets, _scores and _provenance tables beside it
 """Within-genus relatedness test for three gene systems (Chapter 3, Results 3.5).
 
 QUESTION
@@ -25,29 +25,51 @@ METHOD
   4. Power is computed on the real tree, host labels and completeness values
      BEFORE any gene score is made, in two ways: normally distributed traits,
      and genes gained and lost along the branches with a host preference. The
-     second is the realistic one. A slowly changing gene that follows host
-     looks like ancestry, so the correction can remove a true host effect.
+     second is the realistic one. Genes of one system often move together, so
+     it is run with none, half and all of the genes moving as one block. A
+     slowly changing gene that follows host looks like ancestry, so the
+     correction can remove a true host effect.
 
 THREE SEPARATE LIMITATIONS, KEPT SEPARATE
   completeness           a covariate in every model
   fragmentation          a second model adds log10 N50; can only add a flag
-  differential recovery  translation genes (COG J) are a negative control; if
-                         they are also higher in amphibian genomes, their
-                         difference is subtracted (rule 3). NOT otherwise controlled.
+  differential recovery  translation genes (COG J) are a diagnostic negative
+                         control. They can raise a flag. They are not used to
+                         correct any score, and recovery of the tested genes
+                         themselves is NOT controlled.
+
+WHAT THE GENE SETS CAN AND CANNOT SAY
+  type_IV_pilus_type  OGs whose most common gene name is pil*, the naming R8
+                      used. Pilus ATPases and platform proteins are related to
+                      those of type II secretion, competence and Tad pili, so
+                      every OG is listed with its names, KOs and domains. This
+                      is pilus-type machinery, not proven attachment.
+  c_di_GMP_domains    OGs with GGDEF or EAL domains. These suggest c-di-GMP
+                      metabolism. They do not show active signalling.
+
+TWO WAYS TO RUN
+  --sets-only  lists the members of each set and stops. No prevalence by host,
+               no score and no test, so membership can be audited blind.
+  (no option)  the full test.
 
 Reads   ruminococcaceae-agent/work/focal_genus_pangenome/ and work/rep_tree/
 Writes  herptile-bacillota-project/results/within_genus_relatedness.tsv
-        and within_genus_relatedness_sets.tsv, within_genus_relatedness_scores.tsv
-Runs on a login node in under a minute. One thread. Submits nothing.
+        and _sets, _scores, _provenance (checksums, versions, commit)
+        with --sets-only: within_genus_relatedness_set_members.tsv only
+Runs on a login node in about a minute. One thread. Submits nothing.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_v] = "1"          # must come before numpy on the login nodes
+import hashlib
+import platform
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 
 import numpy as np
+import scipy
 from scipy import stats
 import dendropy
 
@@ -63,6 +85,8 @@ GDIR = os.path.join(WORK, "genomes")
 TREE = os.path.join(ROOT, "work/rep_tree/figure_tree.nwk")
 TMETA = os.path.join(ROOT, "work/rep_tree/figure_tree_metadata_genus.tsv")
 OUT = os.path.join(REPO, "results/within_genus_relatedness.tsv")
+OUT_PROV = os.path.join(REPO, "results/within_genus_relatedness_provenance.tsv")
+OUT_MEMB = os.path.join(REPO, "results/within_genus_relatedness_set_members.tsv")
 OUT_SETS = os.path.join(REPO, "results/within_genus_relatedness_sets.tsv")
 OUT_SCORES = os.path.join(REPO, "results/within_genus_relatedness_scores.tsv")
 
@@ -73,16 +97,19 @@ EXPECT_OGS = 3345
 EXPECT_TIPS = 1652
 AMPH_ARMS = {"herptile", "ehi_amphibian"}
 
-PRIMARY = ["flagellar_assembly", "type_IV_pilus_type", "c_di_GMP"]
+PRIMARY = ["flagellar_assembly", "type_IV_pilus_type", "c_di_GMP_domains"]
 CONTROL = "translation_control"
 ALPHA = 0.05 / len(PRIMARY)
 TARGET = 0.25        # an MDE above this set fraction is marked LOW POWER
 POWER = 0.80
-MIN_OGS = 5
+MIN_OGS = 3
 LAMBDAS = np.linspace(0.0, 1.0, 51)
 N_SIM = 2000
 N_SIM_GENES = 2000
+SIZES, RATES, BLOCKS = (6, 11, 25), (5, 15, 40), (0.0, 0.5, 1.0)
+MAX_FPR = 0.03       # rule 5, for simulations that did not set the cutoff
 SEED = 20261225
+SETS_ONLY = "--sets-only" in sys.argv[1:]
 
 RULES = """RULES FIXED BEFORE THIS RUN
   1. DETECTED: host coefficient positive (higher in amphibian), p below the
@@ -90,22 +117,27 @@ RULES = """RULES FIXED BEFORE THIS RUN
      genus fitted alone. Significance is not required in each genus.
      CUTOFF: 0.05/3, lowered to whatever value keeps the simulated false
      positive rate at or below 0.05/3 in every cell of the gene gain and loss
-     table. It is set before any gene score is made.
+     table with none or half of the genes moving as one block. A second,
+     STRICT cutoff also covers all genes moving as one block, the worst case.
+     Both are set before any gene score is made. DETECTED is decided by the
+     first and says whether the second is also passed.
   2. If rule 1 fails and the difference is positive with p below 0.05/3 when
-     the tree is ignored (lambda 0): NOT SEPARABLE FROM ANCESTRY. Otherwise: NO
-     DIFFERENCE DETECTED. LOW POWER is added when the smallest difference
-     detectable with 80% power (MDE) exceeds 0.25 of the set. None of these may
-     be written as "no association", because the simulated power below can be
-     low even when the MDE is small.
-  3. If the translation control is higher in amphibian at p < 0.05, a set must
-     also pass rule 1 after the control score is subtracted from its score. If
-     it does, it is DETECTED with RECOVERY BIAS FLAG. If it does not, it is
-     NOT INTERPRETABLE, recovery bias not excluded.
+     the tree is ignored (lambda 0): ASSOCIATION NOT DETECTED AFTER
+     PHYLOGENETIC CORRECTION. This does not show that ancestry explains the
+     association. Otherwise: NO DIFFERENCE DETECTED. LOW POWER is added when
+     the smallest difference detectable with 80% power (MDE) exceeds 0.25 of
+     the set. None of these may be written as "no association", because the
+     simulated power below can be low even when the MDE is small.
+  3. Translation genes are a diagnostic only. If they are higher in amphibian
+     at p < 0.05, every DETECTED carries RECOVERY BIAS NOT EXCLUDED and must be
+     reported with it. No score is corrected.
   4. If adding log10 N50 loses p below the cutoff or the positive sign,
      DETECTED must be reported with FRAGMENTATION NOT EXCLUDED.
-  5. If the cutoff has to go below 0.0001, the method is not calibrated for
-     this tree and the script stops before any gene score is made.
-  6. A set with fewer than 5 OGs is not tested.
+  5. The false positive rate at the final cutoff is measured again in new
+     simulations with a different seed. If it is above 0.03 in any cell with
+     none or half of the genes in a block, or if the cutoff has to go below
+     0.0001, the script stops before any score.
+  6. A set with fewer than 3 OGs is not tested.
   7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
      cannot change a verdict. One-genus rows are used for their sign only.
 """
@@ -130,6 +162,44 @@ def read_tsv(path):
 
 def norm(s):
     return re.sub(r"[^A-Za-z0-9.\-]", "_", s)
+
+
+def sha256(paths):
+    h = hashlib.sha256()
+    for p in paths:
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+    return h.hexdigest()
+
+
+def git(*args):
+    r = subprocess.run(("git", "-C", REPO) + args, stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL, universal_newlines=True)
+    return r.stdout.strip() if r.returncode == 0 else "unknown"
+
+
+def provenance(inputs):
+    """What ran, on what. `inputs` maps a label to the files behind it."""
+    me = os.path.abspath(__file__)
+    rows = [("commit", git("rev-parse", "HEAD")),
+            ("branch", git("rev-parse", "--abbrev-ref", "HEAD")),
+            ("script_differs_from_commit", "yes" if git("status", "--porcelain", "--", me) else "no"),
+            ("script_sha256", sha256([me])),
+            ("command", " ".join(sys.argv)),
+            ("host", platform.node()),
+            ("python", platform.python_version()), ("numpy", np.__version__),
+            ("scipy", scipy.__version__), ("dendropy", dendropy.__version__)]
+    rows += [("sha256 " + k, sha256(v)) for k, v in inputs.items()]
+    print("PROVENANCE")
+    for k, v in rows:
+        print("  %-34s %s" % (k, v))
+    if rows[0][1] == "unknown":
+        die("cannot read the git commit of " + REPO)
+    if rows[2][1] == "yes":
+        die("the script is not the committed version")
+    print()
+    return rows
 
 
 def n50(path):
@@ -224,19 +294,22 @@ def host_history(mrca, kids, under, state):
     return score, final
 
 
-def simulate_genes(sub, rate, p_amph, p_ref, n_genes, rng):
+def simulate_genes(sub, rate, p_amph, p_ref, n_genes, block, rng):
     """Set fraction for each genome in one genus, N_SIM_GENES replicates.
     Each gene is redrawn `rate` times on average over the genus tree, from the
-    preference of the host on that branch."""
+    preference of the host on that branch. A share `block` of the genes is
+    gained and lost as one unit; the rest change independently."""
+    together = int(round(block * n_genes))
+    weight = np.array([together] * (together > 0) + [1] * (n_genes - together)) / float(n_genes)
     mrca, kids, blen, under, index, hist = sub
     total = sum(blen[nd] for nd in under if nd != mrca)
-    shape = (N_SIM_GENES, n_genes)
+    shape = (N_SIM_GENES, len(weight))
     want = {0: p_ref, 1: p_amph}
     st = {mrca: rng.random(shape) < want[hist[mrca]]}
     out = np.zeros((len(index), N_SIM_GENES))
     for nd in under:
         if nd in index:
-            out[index[nd]] = st[nd].mean(1)
+            out[index[nd]] = st[nd] @ weight
         for k in kids[nd]:
             redraw = rng.random(shape) < 1 - np.exp(-rate * blen[k] / total)
             st[k] = np.where(redraw, rng.random(shape) < want[hist[k]], st[nd])
@@ -295,9 +368,15 @@ if not os.path.isdir(GDIR):
 if not os.path.isdir(REPO):
     die("missing folder " + REPO)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-for p in (OUT, OUT_SETS, OUT_SCORES):
+for p in ((OUT_MEMB,) if SETS_ONLY else (OUT, OUT_SETS, OUT_SCORES, OUT_PROV)):
     if os.path.exists(p):
         die("output exists, refusing to overwrite " + p)
+
+fastas = sorted(os.path.join(GDIR, f) for f in os.listdir(GDIR) if f.endswith(".fna"))
+prov = provenance({"presence_og_bacteria.tsv": [PRES], "unit_metadata.tsv": [UNIT],
+                   "cluster_to_og.tsv": [C2OG], "focal.emapper.annotations": [ANN],
+                   "figure_tree.nwk": [TREE], "figure_tree_metadata_genus.tsv": [TMETA],
+                   "%d genome fastas, by name" % len(fastas): fastas})
 
 units = [u for u in read_tsv(UNIT) if u["group"] in ("amphibian", "reference")]
 cells = Counter((u["genus"], u["group"]) for u in units)
@@ -322,6 +401,107 @@ lost = [g for g in names if norm(g) not in fna]
 if lost:
     die("%d genomes have no staged fasta, first: %s" % (len(lost), lost[0]))
 logn50 = np.log10([max(1, n50(fna[norm(g)])) for g in names])
+
+# ============================================================= gene sets
+with open(PRES) as fh:
+    head = fh.readline().rstrip("\n").split("\t")[1:]
+    ogs, rows = [], []
+    for line in fh:
+        f = line.rstrip("\n").split("\t")
+        ogs.append(f[0])
+        rows.append([int(v) for v in f[1:]])
+if len(ogs) != EXPECT_OGS or set(head) != set(names):
+    die("presence matrix has %d OGs and %d genomes, expected %d and %d"
+        % (len(ogs), len(head), EXPECT_OGS, len(names)))
+P = np.array(rows, float)[:, [head.index(g) for g in names]]
+ogi = {o: i for i, o in enumerate(ogs)}
+ann, hdr = {}, None
+with open(ANN) as fh:
+    for line in fh:
+        if line.startswith("#query"):
+            hdr = line.lstrip("#").rstrip("\n").split("\t")
+        elif not line.startswith("#") and hdr:
+            f = line.rstrip("\n").split("\t")
+            if len(f) >= len(hdr):
+                ann[f[0]] = dict(zip(hdr, f))
+if hdr is None:
+    die("no header line in the eggNOG annotations")
+for c in ("KEGG_Pathway", "Preferred_name", "PFAMs", "COG_category"):
+    if c not in hdr:
+        die("column %s missing from the eggNOG annotations" % c)
+
+
+def marks(x):
+    pf = set(x["PFAMs"].split(","))
+    out = set()
+    if "ko02040" in x["KEGG_Pathway"].split(","):
+        out.add("flagellar_assembly")
+    if pf & {"GGDEF", "EAL"}:
+        out.add("c_di_GMP_domains")
+    if x["COG_category"] == "J":
+        out.add(CONTROL)
+    return out
+
+
+FIELDS = ("Preferred_name", "KEGG_ko", "PFAMs", "Description")
+hits, total = defaultdict(Counter), Counter()
+seen = defaultdict(lambda: {c: Counter() for c in FIELDS})
+for row in read_tsv(C2OG):
+    o = row["og_bacteria"]
+    if o in ogi and row["cluster"] in ann:
+        x = ann[row["cluster"]]
+        total[o] += 1
+        hits[o].update(marks(x))
+        for c in FIELDS:
+            if x.get(c, "-").strip() not in ("", "-"):
+                seen[o][c][x[c].strip()] += 1
+
+
+def top(o, field, k=1):
+    return "; ".join("%s (%d)" % v if k > 1 else v[0] for v in seen[o][field].most_common(k)) or "-"
+
+
+members = {}
+for s in PRIMARY + [CONTROL]:
+    if s == "type_IV_pilus_type":
+        # same naming as R8: the most common gene name among the OG's clusters
+        m = [o for o in ogs if re.match(r"^pil[A-Z]", top(o, "Preferred_name"))]
+    else:
+        # at least half of the OG's annotated clusters carry the mark
+        m = [o for o in ogs if total[o] and hits[o][s] * 2 >= total[o]]
+    if s == CONTROL:
+        m = [o for o in m if P[ogi[o]].mean() >= 0.5]
+    members[s] = m
+print("\nGENE SETS, from annotation only, host not used")
+for s, m in members.items():
+    print("  %-20s %3d OGs%s" % (s, len(m), "  (kept if in half of all genomes)" if s == CONTROL else ""))
+shared = [o for o in ogs if sum(o in members[s] for s in PRIMARY) > 1]
+print("  OGs in more than one primary set: %d %s" % (len(shared), " ".join(shared)))
+if len(members[CONTROL]) < 5:
+    die("too few translation OGs for the negative control")
+print("\n  Members of the two sets whose specificity was questioned. Numbers are")
+print("  clusters carrying that label.")
+for s in ("type_IV_pilus_type", "c_di_GMP_domains"):
+    print("  " + s)
+    for o in members[s]:
+        print("    %-9s %3d clusters | %s | %s | %s | %s"
+              % (o, total[o], top(o, "Preferred_name", 4), top(o, "KEGG_ko", 3),
+                 top(o, "PFAMs", 2), top(o, "Description")[:70]))
+near = [o for o in ogs if o not in members["type_IV_pilus_type"] and
+        any(set(k.split(",")) & {"T2SSE", "T2SSF"} for k in seen[o]["PFAMs"])]
+print("  Left out: OGs with secretion ATPase or platform domains not named pil*")
+for o in near:
+    print("    %-9s %3d clusters | %s | %s" % (o, total[o], top(o, "Preferred_name", 4), top(o, "KEGG_ko", 3)))
+if SETS_ONLY:
+    with open(OUT_MEMB, "w") as fh:
+        fh.write("set\tog\tn_clusters\tnames\tkos\tpfams\tdescription\n")
+        for s, m in list(members.items()) + [("left_out_secretion_domains", near)]:
+            for o in m:
+                fh.write("\t".join((s, o, str(total[o]), top(o, "Preferred_name", 6), top(o, "KEGG_ko", 6),
+                                    top(o, "PFAMs", 4), top(o, "Description"))) + "\n")
+    print("wrote " + OUT_MEMB)
+    print("SETS ONLY, stopped before any score, prevalence by host or test")
+    sys.exit(0)
 
 tip_of = defaultdict(list)
 for m in read_tsv(TMETA):
@@ -409,107 +589,52 @@ for lam in (0.0, 0.25, 0.5, 0.75, 1.0):
     print("  %-12.2f %14.3f %9.2f %9.2f %9.2f" % ((lam,) + tuple(line)))
 
 naive = GLS(X_main, C, np.array([0.0]))
-SIZES, RATES = (6, 11, 25), (5, 15, 40)
 
 
-def gene_p(model, size, rate, p_amph, p_ref):
-    Y = np.vstack([simulate_genes(subtree[g], rate, p_amph, p_ref, size, rng) for g in GENERA])
+def gene_p(model, size, rate, block, p_amph, p_ref, rng):
+    Y = np.vstack([simulate_genes(subtree[g], rate, p_amph, p_ref, size, block, rng) for g in GENERA])
+    Y = Y[:, Y.std(0) > 0]
     return [m.fit(Y, HOST) for m in model]
 
 
+CELLS = [(size, block, rate) for size in SIZES for block in BLOCKS for rate in RATES]
+CUT = STRICT = ALPHA
+for size, block, rate in CELLS:
+    for pref in (0.5, 0.8):
+        q = np.quantile(gene_p([main], size, rate, block, pref, pref, rng)[0][2], ALPHA)
+        STRICT = min(STRICT, q)
+        if block < 1:
+            CUT = min(CUT, q)
 print("\n  Genes gained and lost along the tree, %d sets per cell. 'changes' = mean" % N_SIM_GENES)
-print("  redraws per gene over a genus tree. False positives: same preference in")
-print("  both hosts, 0.5 or 0.8. Rate shown at p < %.4f, worse of the two." % ALPHA)
-CUT, null_rate = ALPHA, {}
-for size in SIZES:
-    for rate in RATES:
-        for pref in (0.5, 0.8):
-            p = gene_p([main], size, rate, pref, pref)[0][2]
-            CUT = min(CUT, np.quantile(p, ALPHA))
-            null_rate[size, rate] = max(null_rate.get((size, rate), 0), np.mean(p < ALPHA))
-print("  CUTOFF used from here on: p < %.4f" % CUT)
+print("  redraws per gene over a genus tree. 'block' = share of the genes gained")
+print("  and lost as one unit.")
+print("  CUTOFF used from here on: p < %.5f. STRICT cutoff: p < %.5f" % (CUT, STRICT))
 if CUT < 0.0001:
     die("rule 5, the cutoff would have to be %.2g" % CUT)
+print("  False positives: same preference in both hosts, 0.5 or 0.8, worse of the")
+print("  two, at the final cutoff, in NEW simulations that did not set it.")
 print("  Power: preference 0.90 amphibian, 0.35 reference, close to R8 pilC.")
-print("  %-8s %8s %15s %15s %20s" % ("genes", "changes", "false positive", "power at cutoff",
-                                     "power, tree ignored"))
-for size in SIZES:
-    for rate in RATES:
-        a, b = gene_p([main, naive], size, rate, 0.90, 0.35)
-        print("  %-8d %8d %15.3f %15.2f %20.2f"
-              % (size, rate, null_rate[size, rate], np.mean((a[2] < CUT) & (a[0] > 0)),
-                 np.mean((b[2] < ALPHA) & (b[0] > 0))))
+print("  %-6s %6s %8s %15s %16s %20s" % ("genes", "block", "changes", "false positive",
+                                         "power at cutoff", "power, tree ignored"))
+check, worst = np.random.default_rng(SEED + 1), 0.0
+for size, block, rate in CELLS:
+    fp = max(np.mean(gene_p([main], size, rate, block, pref, pref, check)[0][2] < CUT)
+             for pref in (0.5, 0.8))
+    if block < 1:
+        worst = max(worst, fp)
+    a, b = gene_p([main, naive], size, rate, block, 0.90, 0.35, check)
+    print("  %-6d %6.1f %8d %15.4f %16.2f %20.2f"
+          % (size, block, rate, fp, np.mean((a[2] < CUT) & (a[0] > 0)),
+             np.mean((b[2] < ALPHA) & (b[0] > 0))))
+if worst > MAX_FPR:
+    die("rule 5, false positive rate %.4f at the final cutoff" % worst)
+print("  Rows with block 1.0 are the worst case and are covered by the STRICT cutoff.")
+print("  rule 5 passed, highest false positive rate at the cutoff %.4f, target %.4f" % (worst, ALPHA))
 
-# ============================================================= gene sets
-with open(PRES) as fh:
-    head = fh.readline().rstrip("\n").split("\t")[1:]
-    ogs, rows = [], []
-    for line in fh:
-        f = line.rstrip("\n").split("\t")
-        ogs.append(f[0])
-        rows.append([int(v) for v in f[1:]])
-if len(ogs) != EXPECT_OGS or set(head) != set(names):
-    die("presence matrix has %d OGs and %d genomes, expected %d and %d"
-        % (len(ogs), len(head), EXPECT_OGS, n))
-P = np.array(rows, float)[:, [head.index(g) for g in names]]
-ogi = {o: i for i, o in enumerate(ogs)}
 a, r = P[ogi["COG1459"]][host == 1].mean(), P[ogi["COG1459"]][host == 0].mean()
 print("\nCHECK pilC COG1459 prevalence %.3f / %.3f, R8 has 0.908 / 0.346" % (a, r))
 if abs(a - 0.908) > 0.001 or abs(r - 0.346) > 0.001:
     die("presence matrix does not reproduce R8")
-
-ann, hdr = {}, None
-with open(ANN) as fh:
-    for line in fh:
-        if line.startswith("#query"):
-            hdr = line.lstrip("#").rstrip("\n").split("\t")
-        elif not line.startswith("#") and hdr:
-            f = line.rstrip("\n").split("\t")
-            if len(f) >= len(hdr):
-                ann[f[0]] = dict(zip(hdr, f))
-if hdr is None:
-    die("no header line in the eggNOG annotations")
-for c in ("KEGG_Pathway", "Preferred_name", "PFAMs", "COG_category"):
-    if c not in hdr:
-        die("column %s missing from the eggNOG annotations" % c)
-
-
-def marks(x):
-    pf = set(x["PFAMs"].split(","))
-    out = set()
-    if "ko02040" in x["KEGG_Pathway"].split(","):
-        out.add("flagellar_assembly")
-    if re.match(r"^pil[A-Z]", x["Preferred_name"]) or pf & {"T2SSE", "T2SSF"}:
-        out.add("type_IV_pilus_type")
-    if pf & {"GGDEF", "EAL"}:
-        out.add("c_di_GMP")
-    if x["COG_category"] == "J":
-        out.add(CONTROL)
-    return out
-
-
-hits, total, gene = defaultdict(Counter), Counter(), defaultdict(Counter)
-for row in read_tsv(C2OG):
-    o = row["og_bacteria"]
-    if o in ogi and row["cluster"] in ann:
-        x = ann[row["cluster"]]
-        total[o] += 1
-        hits[o].update(marks(x))
-        gene[o][x["Preferred_name"]] += 1
-members = {}
-for s in PRIMARY + [CONTROL]:
-    # an OG joins a set when at least half of its annotated clusters carry the mark
-    m = [o for o in ogs if total[o] and hits[o][s] * 2 >= total[o]]
-    if s == CONTROL:
-        m = [o for o in m if P[ogi[o]].mean() >= 0.5]
-    members[s] = m
-print("\nGENE SETS, from annotation only")
-for s, m in members.items():
-    print("  %-20s %3d OGs%s" % (s, len(m), "  (kept if in half of all genomes)" if s == CONTROL else ""))
-shared = [o for o in ogs if sum(o in members[s] for s in PRIMARY) > 1]
-print("  OGs in more than one primary set: %d" % len(shared))
-if len(members[CONTROL]) < MIN_OGS:
-    die("too few translation OGs for the negative control")
 
 scores = {s: P[[ogi[o] for o in m]].mean(0) for s, m in members.items() if len(m) >= MIN_OGS}
 
@@ -548,11 +673,6 @@ for s, y in scores.items():
     record(s, "main, lambda 1", "context", brown.fit(y, HOST))
     if gut is not None:
         record(s, "main, gut references only", "context", gut.fit(y[keep], HOST))
-    if s != CONTROL:
-        diff = y - scores[CONTROL]
-        d["net"] = record(s, "main, minus control", "used in rule 3", main.fit(diff, HOST))
-        d["net_ok"] = (d["net"]["host_diff"] > 0 and d["net"]["p"] < CUT and
-                       all(solo[g].fit(diff[gidx[g]], 1)[0][0] > 0 for g in GENERA))
     fits[s] = d
 
 print("\nRESULTS. host_diff = amphibian minus reference, as a fraction of the set.")
@@ -578,17 +698,17 @@ for s in PRIMARY:
         d, m = fits[s], fits[s]["main"]
         if m["host_diff"] > 0 and m["p"] < CUT and all(d[g]["host_diff"] > 0 for g in GENERA):
             v = "DETECTED after relatedness and completeness"
-            if ctl_bad and not d["net_ok"]:
-                v = "NOT INTERPRETABLE, recovery bias not excluded"
-            elif ctl_bad:
-                v += "; RECOVERY BIAS FLAG"
-            if v.startswith("DETECTED") and not (d["frag"]["host_diff"] > 0 and d["frag"]["p"] < CUT):
+            v += ("; ALSO PASSES THE STRICT CUTOFF" if m["p"] < STRICT else
+                  "; NOT SHOWN IF ALL GENES MOVE AS ONE BLOCK")
+            if ctl_bad:
+                v += "; RECOVERY BIAS NOT EXCLUDED"
+            if not (d["frag"]["host_diff"] > 0 and d["frag"]["p"] < CUT):
                 v += "; FRAGMENTATION NOT EXCLUDED"
         elif m["p"] < CUT:
             v = "NOT CONSISTENT, significant but negative or opposite in one genus"
         else:
             if d["naive"]["host_diff"] > 0 and d["naive"]["p"] < ALPHA:
-                v = "NOT SEPARABLE FROM ANCESTRY"
+                v = "ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION"
             else:
                 v = "NO DIFFERENCE DETECTED"
             if m["mde"] > TARGET:
@@ -600,6 +720,8 @@ print("         wherever they do not interleave. The host term is an association
 print("         The tree is a protein tree treated as known without error.")
 print("         Translation genes track general recovery, not recovery of the")
 print("         tested genes themselves, so differential recovery stays a limit.")
+print("         Pilus-type machinery is not proven attachment, and GGDEF or EAL")
+print("         domains are not proven signalling.")
 
 with open(OUT, "w") as fh:
     fh.write("set\tn_ogs\tmodel\trole\thost_diff\tse\tdf\tp\tcutoff\tlambda\tmde80\tverdict\n")
@@ -614,7 +736,7 @@ with open(OUT_SETS, "w") as fh:
     for s, m in members.items():
         for o in m:
             prev = [np.mean([P[ogi[o], i] for i in gidx[g] if units[i]["group"] == h]) for g, h in cols]
-            fh.write("%s\t%s\t%s\t%s\n" % (s, o, gene[o].most_common(1)[0][0],
+            fh.write("%s\t%s\t%s\t%s\n" % (s, o, top(o, "Preferred_name"),
                                            "\t".join("%.3f" % v for v in prev)))
 with open(OUT_SCORES, "w") as fh:
     fh.write("genome\tgenus\tgroup\tcompleteness\tn50\t" + "\t".join(scores) + "\n")
@@ -622,6 +744,10 @@ with open(OUT_SCORES, "w") as fh:
         fh.write("%s\t%s\t%s\t%s\t%d\t%s\n" % (u["genome"], u["genus"], u["group"], u["completeness"],
                                               round(10 ** logn50[i]),
                                               "\t".join("%.4f" % scores[s][i] for s in scores)))
-for p in (OUT, OUT_SETS, OUT_SCORES):
+with open(OUT_PROV, "w") as fh:
+    fh.write("item\tvalue\n")
+    for k, v in prov + [("p_cutoff", "%.5g" % CUT), ("p_cutoff_strict", "%.5g" % STRICT)]:
+        fh.write("%s\t%s\n" % (k, v))
+for p in (OUT, OUT_SETS, OUT_SCORES, OUT_PROV):
     print("wrote " + p)
-# WITHIN_GENUS_RELATEDNESS_V1_20261225
+# WITHIN_GENUS_RELATEDNESS_V2_20261225

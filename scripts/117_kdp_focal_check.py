@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # The Kdp potassium transport locus is checked gene by gene in the two focal genera.
-# Output: results/kdp_focal_check.tsv, results/kdp_focal_check_summary.tsv
+# Output: results/kdp_focal_check.tsv, with _summary and _provenance tables beside it
 """Kdp potassium transport check in Anaerotruncus and Paludihabitans (UBA866 in
 GTDB r220), 98 amphibian and 26 reference genomes.
 
@@ -30,17 +30,21 @@ WHY kdpD AND kdpE ARE REPORTED BUT NOT REQUIRED
 
 Reads   ruminococcaceae-agent/work/ (annot_154, cazy_focal, focal_genus_pangenome, rep_tree)
 Writes  herptile-bacillota-project/results/kdp_focal_check.tsv (one row per genome)
-        herptile-bacillota-project/results/kdp_focal_check_summary.tsv
+        and _summary, _provenance (checksums, versions, commit)
 Runs on a login node in about a minute. One thread. Submits nothing.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[_v] = "1"          # must come before numpy on the login nodes
+import hashlib
+import platform
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 
 import numpy as np
+import scipy
 from scipy import stats
 import dendropy
 
@@ -57,6 +61,7 @@ TREE = os.path.join(ROOT, "work/rep_tree/figure_tree.nwk")
 TMETA = os.path.join(ROOT, "work/rep_tree/figure_tree_metadata_genus.tsv")
 OUT = os.path.join(REPO, "results/kdp_focal_check.tsv")
 OUT_SUM = os.path.join(REPO, "results/kdp_focal_check_summary.tsv")
+OUT_PROV = os.path.join(REPO, "results/kdp_focal_check_provenance.tsv")
 
 GENERA = ["Anaerotruncus", "UBA866"]
 EXPECT_CELLS = {("Anaerotruncus", "amphibian"): 46, ("Anaerotruncus", "reference"): 16,
@@ -80,6 +85,7 @@ WHOLE = 0.80
 POWER = 0.80
 LAMBDAS = np.linspace(0.0, 1.0, 51)
 N_SIM_GENES = 2000
+MAX_FPR = 0.08       # rule 4, for simulations that did not set the cutoff
 SEED = 20261225
 
 RULES = """RULES FIXED BEFORE THIS RUN
@@ -97,12 +103,16 @@ RULES = """RULES FIXED BEFORE THIS RUN
      broken assembly can hide a gene.
   4. RELATEDNESS holds if the host coefficient (same model as script 116) for
      the share of kdpA, kdpB, kdpC present is positive, below the simulated p
-     cutoff (starts at 0.05), and positive in each genus. If not, and it is
-     positive at p < 0.05 without the tree: NOT SEPARABLE FROM ANCESTRY.
-     Otherwise NO DIFFERENCE DETECTED. One locus is one evolutionary unit, so
-     power is low and a failure here is not evidence against an association.
-     If adding log10 N50 loses it: FRAGMENTATION NOT EXCLUDED is added.
-     If the cutoff would fall below 0.0001 this part is NOT TESTED.
+     cutoff, and positive in each genus. The cutoff starts at 0.05 and is
+     lowered until simulated false positives are at or below 0.05, both with
+     the three genes changing independently and with the locus moving as one
+     unit. The rate at the final cutoff is measured again in new simulations.
+     If rule 4 fails but the difference is positive at p < 0.05 without the
+     tree: ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION. That does
+     not show that ancestry explains it, and power for one locus is low.
+     Otherwise NO DIFFERENCE DETECTED. If adding log10 N50 loses it:
+     FRAGMENTATION NOT EXCLUDED is added. If the cutoff falls below 0.0001 or
+     the new false positive rate is above 0.08, this part is NOT TESTED.
   5. Wording. Rules 1, 2 and 3 all hold: "the Kdp locus is more prevalent in
      amphibian genomes of both genera". Add "after accounting for relatedness"
      only if rule 4 holds. Rule 2 or 3 fails: report the genes, not a system.
@@ -130,6 +140,44 @@ def read_tsv(path):
 
 def norm(s):
     return re.sub(r"[^A-Za-z0-9.\-]", "_", s)
+
+
+def sha256(paths):
+    h = hashlib.sha256()
+    for p in paths:
+        with open(p, "rb") as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b""):
+                h.update(chunk)
+    return h.hexdigest()
+
+
+def git(*args):
+    r = subprocess.run(("git", "-C", REPO) + args, stdout=subprocess.PIPE,
+                       stderr=subprocess.DEVNULL, universal_newlines=True)
+    return r.stdout.strip() if r.returncode == 0 else "unknown"
+
+
+def provenance(inputs):
+    """What ran, on what. `inputs` maps a label to the files behind it."""
+    me = os.path.abspath(__file__)
+    rows = [("commit", git("rev-parse", "HEAD")),
+            ("branch", git("rev-parse", "--abbrev-ref", "HEAD")),
+            ("script_differs_from_commit", "yes" if git("status", "--porcelain", "--", me) else "no"),
+            ("script_sha256", sha256([me])),
+            ("command", " ".join(sys.argv)),
+            ("host", platform.node()),
+            ("python", platform.python_version()), ("numpy", np.__version__),
+            ("scipy", scipy.__version__), ("dendropy", dendropy.__version__)]
+    rows += [("sha256 " + k, sha256(v)) for k, v in inputs.items()]
+    print("PROVENANCE")
+    for k, v in rows:
+        print("  %-34s %s" % (k, v))
+    if rows[0][1] == "unknown":
+        die("cannot read the git commit of " + REPO)
+    if rows[2][1] == "yes":
+        die("the script is not the committed version")
+    print()
+    return rows
 
 
 def n50(path):
@@ -224,19 +272,22 @@ def host_history(mrca, kids, under, state):
     return score, final
 
 
-def simulate_genes(sub, rate, p_amph, p_ref, n_genes, rng):
+def simulate_genes(sub, rate, p_amph, p_ref, n_genes, block, rng):
     """Set fraction for each genome in one genus, N_SIM_GENES replicates.
     Each gene is redrawn `rate` times on average over the genus tree, from the
-    preference of the host on that branch."""
+    preference of the host on that branch. A share `block` of the genes is
+    gained and lost as one unit; the rest change independently."""
+    together = int(round(block * n_genes))
+    weight = np.array([together] * (together > 0) + [1] * (n_genes - together)) / float(n_genes)
     mrca, kids, blen, under, index, hist = sub
     total = sum(blen[nd] for nd in under if nd != mrca)
-    shape = (N_SIM_GENES, n_genes)
+    shape = (N_SIM_GENES, len(weight))
     want = {0: p_ref, 1: p_amph}
     st = {mrca: rng.random(shape) < want[hist[mrca]]}
     out = np.zeros((len(index), N_SIM_GENES))
     for nd in under:
         if nd in index:
-            out[index[nd]] = st[nd].mean(1)
+            out[index[nd]] = st[nd] @ weight
         for k in kids[nd]:
             redraw = rng.random(shape) < 1 - np.exp(-rate * blen[k] / total)
             st[k] = np.where(redraw, rng.random(shape) < want[hist[k]], st[nd])
@@ -294,9 +345,27 @@ for p in (GDIR, KODIR, PFDIR, REPO):
     if not os.path.isdir(p):
         die("missing folder " + p)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-for p in (OUT, OUT_SUM):
+for p in (OUT, OUT_SUM, OUT_PROV):
     if os.path.exists(p):
         die("output exists, refusing to overwrite " + p)
+
+fastas = sorted(os.path.join(GDIR, f) for f in os.listdir(GDIR) if f.endswith(".fna"))
+focal = [t for t in read_tsv(TARGETS) if t["set"] == "focal125"]
+
+
+def call_files(folder, suffix):
+    return sorted(p for p in (os.path.join(folder, t["genome_id"] + suffix) for t in focal)
+                  if os.path.isfile(p))
+
+
+prov = provenance({"cazy_targets.tsv": [TARGETS], "unit_metadata.tsv": [UNIT],
+                   "presence_og_bacteria.tsv": [PRES], "figure_tree.nwk": [TREE],
+                   "figure_tree_metadata_genus.tsv": [TMETA],
+                   "focal kofam files, by name": call_files(KODIR, ".kofam.tsv"),
+                   "focal pfam files, by name": call_files(PFDIR, ".domtbl"),
+                   "focal proteomes, by name": sorted(t["proteome"] for t in focal
+                                                      if os.path.isfile(t["proteome"])),
+                   "%d genome fastas, by name" % len(fastas): fastas})
 
 units = [u for u in read_tsv(UNIT) if u["group"] in ("amphibian", "reference")]
 cells = Counter((u["genus"], u["group"]) for u in units)
@@ -312,9 +381,8 @@ host = np.array([u["group"] == "amphibian" for u in units], float)
 genus2 = np.array([u["genus"] == GENERA[1] for u in units], float)
 
 target = {}
-for t in read_tsv(TARGETS):
-    if t["set"] == "focal125":
-        target[norm("%s__%s__%s" % (t["genus"], t["arm"], t["genome_id"]))] = t
+for t in focal:
+    target[norm("%s__%s__%s" % (t["genus"], t["arm"], t["genome_id"]))] = t
 lost = [g for g in names if norm(g) not in target]
 if lost:
     die("%d genomes are not in cazy_targets.tsv, first: %s" % (len(lost), lost[0]))
@@ -393,28 +461,33 @@ main = GLS(X_main, C)
 naive = GLS(X_main, C, np.array([0.0]))
 
 
-def gene_p(models, rate, p_amph, p_ref):
-    Y = np.vstack([simulate_genes(subtree[g], rate, p_amph, p_ref, 1, rng) for g in GENERA])
+def gene_p(models, block, rate, p_amph, p_ref, rng):
+    Y = np.vstack([simulate_genes(subtree[g], rate, p_amph, p_ref, 3, block, rng) for g in GENERA])
     Y = Y[:, Y.std(0) > 0]
     return [m.fit(Y, HOST) for m in models]
 
 
-CUT, null_rate = ALPHA, {}
-for rate in (5, 15, 40):
+CELLS = [(block, rate) for block in (0.0, 1.0) for rate in (5, 15, 40)]
+CUT = ALPHA
+for block, rate in CELLS:
     for pref in (0.5, 0.8):
-        p = gene_p([main], rate, pref, pref)[0][2]
-        CUT = min(CUT, np.quantile(p, ALPHA))
-        null_rate[rate] = max(null_rate.get(rate, 0), np.mean(p < ALPHA))
-print("  CUTOFF p < %.4f, set so that simulated false positives stay at or below %.2f" % (CUT, ALPHA))
-print("  Preference 0.87 amphibian and 0.31 reference, as in R8. 'changes' = mean")
-print("  redraws of the locus over a genus tree.")
-print("  %8s %24s %15s %20s" % ("changes", "false positive at 0.05", "power at cutoff",
-                                "power, tree ignored"))
-for rate in (5, 15, 40):
-    a, b = gene_p([main, naive], rate, 0.87, 0.31)
-    print("  %8d %24.3f %15.2f %20.2f"
-          % (rate, null_rate[rate], np.mean((a[2] < CUT) & (a[0] > 0)),
+        CUT = min(CUT, np.quantile(gene_p([main], block, rate, pref, pref, rng)[0][2], ALPHA))
+print("  CUTOFF p < %.5f" % CUT)
+print("  'block' 1 = kdpA, kdpB, kdpC gained and lost as one unit, 0 = independently.")
+print("  'changes' = mean redraws per gene over a genus tree. False positives are at")
+print("  the final cutoff, in NEW simulations that did not set it. Power: preference")
+print("  0.87 amphibian and 0.31 reference, as in R8.")
+print("  %-6s %8s %15s %16s %20s" % ("block", "changes", "false positive", "power at cutoff",
+                                    "power, tree ignored"))
+check, worst = np.random.default_rng(SEED + 1), 0.0
+for block, rate in CELLS:
+    fp = max(np.mean(gene_p([main], block, rate, pref, pref, check)[0][2] < CUT) for pref in (0.5, 0.8))
+    worst = max(worst, fp)
+    a, b = gene_p([main, naive], block, rate, 0.87, 0.31, check)
+    print("  %-6.0f %8d %15.3f %16.2f %20.2f"
+          % (block, rate, fp, np.mean((a[2] < CUT) & (a[0] > 0)),
              np.mean((b[2] < ALPHA) & (b[0] > 0))))
+print("  highest false positive rate at the cutoff %.3f, target %.2f" % (worst, ALPHA))
 
 # =========================================================== read the calls
 HEADER = re.compile(r"^>(\S+)_(\d+) # (\d+) # (\d+) # (-?1) #")
@@ -615,7 +688,7 @@ note("relatedness", "p_cutoff", "%.4g" % CUT)
 
 # ============================================================== verdicts
 b, _, p, _, _, _ = tests["main"]
-if CUT < 0.0001:
+if CUT < 0.0001 or worst > MAX_FPR:
     v4 = "NOT TESTED, the method is not calibrated for one locus on this tree"
 elif b[0] > 0 and p[0] < CUT and all(tests["only_" + g][0][0] > 0 for g in GENERA):
     v4 = "HOLDS"
@@ -623,7 +696,7 @@ elif b[0] > 0 and p[0] < CUT and all(tests["only_" + g][0][0] > 0 for g in GENER
     if not (f[0][0] > 0 and f[2][0] < CUT):
         v4 += "; FRAGMENTATION NOT EXCLUDED"
 elif tests["main, lambda 0"][0][0] > 0 and tests["main, lambda 0"][2][0] < ALPHA:
-    v4 = "NOT SEPARABLE FROM ANCESTRY (low power for one locus)"
+    v4 = "ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION (low power for one locus)"
 else:
     v4 = "NO DIFFERENCE DETECTED (low power for one locus)"
 v1 = "HOLDS" if ok1 else "FAILS, no Kdp claim, ignore the lines below"
@@ -667,6 +740,10 @@ with open(OUT_SUM, "w") as fh:
     fh.write("part\titem\tvalue\n")
     for r in summary:
         fh.write("%s\t%s\t%s\n" % r)
-for p in (OUT, OUT_SUM):
+with open(OUT_PROV, "w") as fh:
+    fh.write("item\tvalue\n")
+    for k, v in prov + [("p_cutoff", "%.5g" % CUT)]:
+        fh.write("%s\t%s\n" % (k, v))
+for p in (OUT, OUT_SUM, OUT_PROV):
     print("wrote " + p)
-# KDP_FOCAL_CHECK_V1_20261225
+# KDP_FOCAL_CHECK_V2_20261225
