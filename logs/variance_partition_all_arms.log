@@ -1,0 +1,116 @@
+RULES FIXED BEFORE THIS RUN
+  1. The lineage statement stands only if the unique genus fraction
+     exceeds the unique arm fraction (adjusted R2) in EVERY model below.
+     One failure and the statement is dropped.
+  2. If the shared fraction exceeds the unique arm fraction in any
+     primary model, genus and arm are NOT cleanly separable and the
+     section is written as a stated limitation.
+  3. The strongest wording allowed is 'adds little beyond genus'.
+     Host and genus are collinear here, so 'host does not matter' is
+     not a possible conclusion whatever the numbers are.
+
+genomes in tree metadata, outgroup excluded: 1640
+
+CHECK AGAINST CHATINDEX R11
+  proteins                      3780443  expected    3780443  ok
+  genomes                          1640  expected       1640  ok
+  clusters                       752943  expected     752943  ok
+  clusters in >=2 genomes        282321  expected     282321  ok
+  clusters in >=51 genomes         8468  expected       8468  ok
+
+genomes by arm: {'gtdb_ref': 1247, 'youngblut': 48, 'herptile': 218, 'ehi': 80, 'ehi_amphibian': 47}
+no genus assignment, excluded: 32 {'herptile': 25, 'youngblut': 2, 'ehi_amphibian': 4, 'ehi': 1}
+genera with >=3 genomes on each side: 10
+  Anaerotruncus               46 amphibian/reptile arms,  17 other
+  Angelakisella               31 amphibian/reptile arms,  26 other
+  Fimivivens                   7 amphibian/reptile arms,  14 other
+  Harryflintia                 8 amphibian/reptile arms,   4 other
+  JAAYCI01                     5 amphibian/reptile arms,   5 other
+  Massiliimalia                3 amphibian/reptile arms,   7 other
+  Negativibacillus             6 amphibian/reptile arms,  20 other
+  RGIG3102                     5 amphibian/reptile arms,  22 other
+  Ruthenibacterium            18 amphibian/reptile arms,  23 other
+  UBA866                      52 amphibian/reptile arms,  10 other
+done ge2_PRIMARY / all_genus_assigned / catalog_5, 37 s
+done ge2_PRIMARY / all_genus_assigned / host_2, 64 s
+done ge2_PRIMARY / both_sided_genera / catalog_5, 64 s
+done ge2_PRIMARY / both_sided_genera / host_2, 64 s
+done ge51_sensitivity / all_genus_assigned / catalog_5, 93 s
+done ge51_sensitivity / all_genus_assigned / host_2, 119 s
+done ge51_sensitivity / both_sided_genera / catalog_5, 120 s
+done ge51_sensitivity / both_sided_genera / host_2, 120 s
+
+========================================================================
+ge2_PRIMARY | all_genus_assigned | catalog_5
+  1608 genomes, 137 genera, df genus 136, arm 4, both 140
+  R2 raw       genus alone 0.4262 | arm alone 0.0191 | both 0.4312
+  R2 raw       genus after arm 0.4121 (p 0.002) | arm after genus 0.0050 (p 0.002)
+  R2 adjusted  genus unique 0.3603 | shared 0.0128 | arm unique 0.0038 | residual 0.6231
+  given size   genus unique 0.3556 | arm unique 0.0037
+
+========================================================================
+ge2_PRIMARY | all_genus_assigned | host_2
+  1608 genomes, 137 genera, df genus 136, arm 1, both 137
+  R2 raw       genus alone 0.4262 | arm alone 0.0144 | both 0.4290
+  R2 raw       genus after arm 0.4146 (p 0.002) | arm after genus 0.0028 (p 0.002)
+  R2 adjusted  genus unique 0.3620 | shared 0.0111 | arm unique 0.0026 | residual 0.6242
+  given size   genus unique 0.3572 | arm unique 0.0026
+
+========================================================================
+ge2_PRIMARY | both_sided_genera | catalog_5
+  329 genomes, 10 genera, df genus 9, arm 4, both 13
+  R2 raw       genus alone 0.2569 | arm alone 0.0352 | both 0.2799
+  R2 raw       genus after arm 0.2447 (p 0.002) | arm after genus 0.0230 (p 0.002)
+  R2 adjusted  genus unique 0.2269 | shared 0.0090 | arm unique 0.0143 | residual 0.7498
+  given size   genus unique 0.2248 | arm unique 0.0128
+
+========================================================================
+ge2_PRIMARY | both_sided_genera | host_2
+  329 genomes, 10 genera, df genus 9, arm 1, both 10
+  R2 raw       genus alone 0.2569 | arm alone 0.0232 | both 0.2716
+  R2 raw       genus after arm 0.2484 (p 0.002) | arm after genus 0.0147 (p 0.002)
+  R2 adjusted  genus unique 0.2285 | shared 0.0074 | arm unique 0.0128 | residual 0.7513
+  given size   genus unique 0.2262 | arm unique 0.0114
+
+========================================================================
+ge51_sensitivity | all_genus_assigned | catalog_5
+  1608 genomes, 137 genera, df genus 136, arm 4, both 140
+  R2 raw       genus alone 0.6067 | arm alone 0.0370 | both 0.6124
+  R2 raw       genus after arm 0.5754 (p 0.002) | arm after genus 0.0056 (p 0.002)
+  R2 adjusted  genus unique 0.5408 | shared 0.0296 | arm unique 0.0050 | residual 0.4246
+  given size   genus unique 0.5133 | arm unique 0.0050
+
+========================================================================
+ge51_sensitivity | all_genus_assigned | host_2
+  1608 genomes, 137 genera, df genus 136, arm 1, both 137
+  R2 raw       genus alone 0.6067 | arm alone 0.0303 | both 0.6105
+  R2 raw       genus after arm 0.5802 (p 0.002) | arm after genus 0.0038 (p 0.002)
+  R2 adjusted  genus unique 0.5445 | shared 0.0259 | arm unique 0.0038 | residual 0.4258
+  given size   genus unique 0.5167 | arm unique 0.0038
+
+========================================================================
+ge51_sensitivity | both_sided_genera | catalog_5
+  329 genomes, 10 genera, df genus 9, arm 4, both 13
+  R2 raw       genus alone 0.4261 | arm alone 0.0529 | both 0.4543
+  R2 raw       genus after arm 0.4014 (p 0.002) | arm after genus 0.0282 (p 0.002)
+  R2 adjusted  genus unique 0.3906 | shared 0.0193 | arm unique 0.0218 | residual 0.5682
+  given size   genus unique 0.3652 | arm unique 0.0202
+
+========================================================================
+ge51_sensitivity | both_sided_genera | host_2
+  329 genomes, 10 genera, df genus 9, arm 1, both 10
+  R2 raw       genus alone 0.4261 | arm alone 0.0405 | both 0.4473
+  R2 raw       genus after arm 0.4068 (p 0.002) | arm after genus 0.0212 (p 0.002)
+  R2 adjusted  genus unique 0.3924 | shared 0.0176 | arm unique 0.0200 | residual 0.5701
+  given size   genus unique 0.3665 | arm unique 0.0183
+
+========================================================================
+RULE 1  genus unique > arm unique in 8 of 8 models: LINEAGE STATEMENT STANDS
+RULE 2  shared > arm unique in 2 of 4 primary models: NOT SEPARABLE, WRITE AS LIMITATION
+CAVEATS  no completeness correction; gene set size is only a proxy for it.
+         Phylogeny within genus is not modelled. PERMANOVA also responds to
+         unequal spread between groups, and the arms are unequal in size.
+p floor with 499 permutations is 0.002, seed 20261225
+wrote /bigdata/stajichlab/lshad003/ruminococcaceae-agent/results/variance_partition_all_arms.tsv
+wrote /bigdata/stajichlab/lshad003/ruminococcaceae-agent/work/all_arms_pangenome/jaccard_ge2_all_arms.npz
+total 120 s

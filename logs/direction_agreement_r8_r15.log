@@ -1,0 +1,58 @@
+RULES FIXED BEFORE THIS RUN
+  1. CONTROL: orthologous groups significant in NEITHER test. If more
+     than 50% of them agree in direction, agreement is reported as a
+     property of the measurement and NO recurrence claim is made.
+  2. If the control is at or below 50%, agreement among groups
+     significant in BOTH tests may be described, but only as descriptive
+     concordance. Host and lineage stay confounded in Angelakisella.
+  3. Every other line below is context and cannot change rules 1 and 2.
+  4. No p-value is given: groups in one genome are not independent.
+
+CHECK AGAINST CHATINDEX R8 AND R15
+  R8 groups fitted                  3278  expected  3278  ok
+  R8 amphibian-higher                293  expected   293  ok
+  R8 reference-higher                325  expected   325  ok
+  R8 passing genus filter, amph      234  expected   234  ok
+  R8 passing genus filter, ref       188  expected   188  ok
+  R15 groups fitted                 3023  expected  3023  ok
+  R15 amphibian-higher               504  expected   504  ok
+  R15 reference-higher               362  expected   362  ok
+
+groups shared by the two tests: 2215
+  dropped, no q value: 0 | zero difference in one test, no direction: 1
+
+  Columns: agree % | % expected from how common each direction is |
+  up/up, down/down, up/down, down/up. Up means higher in amphibian,
+  R8 direction first, then R15.
+
+  stratum                                    n    agree   expected     u/u   d/d   u/d   d/u
+  CONTROL significant in neither          1368    57.2%      48.9%     284   499   146   439
+  significant in both                      194    93.3%      55.3%     122    59     6     7
+  context only:
+  significant in R8 only                   191    78.0%      51.3%      59    90    19    23
+  significant in R15 only                  461    64.4%      48.2%     148   149    38   126
+  all shared groups                       2214    63.7%      48.8%     613   797   209   595
+  control, q > 0.5 in both                 509    51.7%      49.4%      60   203    46   200
+  both, amphibian-higher in R8             128    95.3%      95.3%     122     0     6     0
+  both, reference-higher in R8              66    89.4%      89.4%       0    59     0     7
+  both, and passing R8 genus filter        170    92.4%      57.8%     112    45     6     7
+
+THE 8 NEAR-FIXED ANGELAKISELLA GROUPS IN R8
+  COG3882   R8 prevalence 0.08 amphibian, 0.15 reference, q 0.64
+  COG2060   R8 prevalence 0.87 amphibian, 0.31 reference, q 4.1e-06
+  COG2216   R8 prevalence 0.86 amphibian, 0.31 reference, q 7e-06
+  COG3853   R8 prevalence 0.30 amphibian, 0.27 reference, q 0.95
+  COG4915   R8 prevalence 0.26 amphibian, 0.12 reference, q 0.26
+  30ET7     R8 prevalence 0.10 amphibian, 0.12 reference, q 1
+  32UD1     R8 prevalence 0.21 amphibian, 0.00 reference, q 0.0083
+  33ABJ     R8 prevalence 0.52 amphibian, 0.35 reference, q 0.26
+
+========================================================================
+RULE 1  control agreement 57.2%, above 50%: MEASUREMENT PROPERTY,
+        NO RECURRENCE CLAIM
+CAVEATS  R8 and R15 share gene calling, annotation and reference source.
+         R8 labels a protein cluster by its representative, R15 labels
+         each protein, so a group is not built identically in the two.
+         Single groups are unchecked at gene level in both tests.
+wrote /bigdata/stajichlab/lshad003/ruminococcaceae-agent/results/direction_agreement_r8_r15.tsv
+wrote /bigdata/stajichlab/lshad003/ruminococcaceae-agent/results/direction_agreement_r8_r15_summary.tsv
