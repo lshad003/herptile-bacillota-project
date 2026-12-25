@@ -1,0 +1,84 @@
+RULES FIXED BEFORE THIS RUN
+  A pair is ABOVE or BELOW chance only if the uniform null and the
+  GTDB-weighted null in BOTH directions all agree at p < 0.0083
+  (0.05 over 6 pairs). Anything else is NOT DISTINGUISHABLE FROM CHANCE.
+  1. Section 3.3 leads with replication only if wild herptile vs EHI
+     newt is ABOVE chance. If not, the replication claim is dropped.
+  2. Low wild herptile vs EHI mammal/bird overlap is called lower than
+     expected only if that pair is BELOW chance.
+  3. EHI mammal/bird vs Youngblut is cited as support only if ABOVE.
+  DISCLOSURE: this is a formal rerun, not a blind test. Rough versions were
+  seen before it was written, and the three pairs without newts were run
+  from Table S6 while testing it. The rules were not changed afterwards.
+
+CHECK AGAINST CHATINDEX R3
+  herptile         193 units   23 genera  expected   193   23  ok
+  ehi_amphibian     43 units   14 genera  expected    43   14  ok
+  ehi               79 units   23 genera  expected    79   23  ok
+  youngblut         46 units   20 genera  expected    46   20  ok
+  gtdb_ref        1183 units  133 genera  expected  1183  133  ok
+  genus pool: 133 genera, all catalog genera are inside it
+
+========================================================================
+wild herptile vs EHI newt: 23 and 14 genera, 14 shared
+  uniform null    expected 2.42 | P(this many or more) 2.7e-13 | P(this few or fewer) 1
+  weighted null   fraction of EHI newt genera found in wild herptile: 1.00
+                  null 0.18 [0.07, 0.30] | p high 0.0001 | p low 1.0000
+  weighted null   fraction of wild herptile genera found in EHI newt: 0.61
+                  null 0.13 [0.09, 0.17] | p high 0.0001 | p low 1.0000
+  CALL: ABOVE
+  shared: Anaerotruncus, Angelakisella, Harryflintia, Hydrogenoanaerobacterium, JAGPHI01, JAHHTP01, JAIHAL01, Massiliimalia, Merdimmobilis, Negativibacillus, RGIG3102, RGIG7389, Ruthenibacterium, UBA866
+========================================================================
+wild herptile vs EHI mammal/bird: 23 and 23 genera, 4 shared
+  uniform null    expected 3.98 | P(this many or more) 0.6 | P(this few or fewer) 0.64
+  weighted null   fraction of EHI mammal/bird genera found in wild herptile: 0.17
+                  null 0.19 [0.11, 0.28] | p high 0.6699 | p low 0.3309
+  weighted null   fraction of wild herptile genera found in EHI mammal/bird: 0.17
+                  null 0.31 [0.26, 0.37] | p high 1.0000 | p low 0.0001
+  CALL: NOT DISTINGUISHABLE FROM CHANCE
+  shared: Fournierella, JAHHTP01, Massiliimalia, Negativibacillus
+========================================================================
+wild herptile vs Youngblut: 23 and 20 genera, 6 shared
+  uniform null    expected 3.46 | P(this many or more) 0.099 | P(this few or fewer) 0.97
+  weighted null   fraction of Youngblut genera found in wild herptile: 0.30
+                  null 0.18 [0.08, 0.30] | p high 0.0250 | p low 0.9772
+  weighted null   fraction of wild herptile genera found in Youngblut: 0.26
+                  null 0.29 [0.25, 0.34] | p high 0.9046 | p low 0.0969
+  CALL: NOT DISTINGUISHABLE FROM CHANCE
+  shared: Anaerotruncus, Angelakisella, Fimivivens, Fournierella, Negativibacillus, Ruthenibacterium
+========================================================================
+EHI newt vs EHI mammal/bird: 14 and 23 genera, 3 shared
+  uniform null    expected 2.42 | P(this many or more) 0.45 | P(this few or fewer) 0.8
+  weighted null   fraction of EHI mammal/bird genera found in EHI newt: 0.13
+                  null 0.13 [0.06, 0.21] | p high 0.5511 | p low 0.4504
+  weighted null   fraction of EHI newt genera found in EHI mammal/bird: 0.21
+                  null 0.45 [0.32, 0.58] | p high 0.9998 | p low 0.0004
+  CALL: NOT DISTINGUISHABLE FROM CHANCE
+  shared: JAHHTP01, Massiliimalia, Negativibacillus
+========================================================================
+EHI newt vs Youngblut: 14 and 20 genera, 4 shared
+  uniform null    expected 2.11 | P(this many or more) 0.14 | P(this few or fewer) 0.96
+  weighted null   fraction of Youngblut genera found in EHI newt: 0.20
+                  null 0.13 [0.04, 0.23] | p high 0.0913 | p low 0.9295
+  weighted null   fraction of EHI newt genera found in Youngblut: 0.29
+                  null 0.43 [0.31, 0.56] | p high 0.9902 | p low 0.0121
+  CALL: NOT DISTINGUISHABLE FROM CHANCE
+  shared: Anaerotruncus, Angelakisella, Negativibacillus, Ruthenibacterium
+========================================================================
+EHI mammal/bird vs Youngblut: 23 and 20 genera, 11 shared
+  uniform null    expected 3.46 | P(this many or more) 2.5e-05 | P(this few or fewer) 1
+  weighted null   fraction of Youngblut genera found in EHI mammal/bird: 0.55
+                  null 0.44 [0.32, 0.57] | p high 0.0519 | p low 0.9492
+  weighted null   fraction of EHI mammal/bird genera found in Youngblut: 0.48
+                  null 0.37 [0.29, 0.47] | p high 0.0156 | p low 0.9845
+  CALL: NOT DISTINGUISHABLE FROM CHANCE
+  shared: CAG-115, Faecalibacterium, Faeciplasma, Fournierella, Gemmiger, Negativibacillus, Ruminiclostridium_E, Ruminococcus, Ruminococcus_C, UMGS1601, YE71
+
+========================================================================
+RULE 1  wild herptile vs EHI newt: ABOVE. REPLICATION LEADS 3.3
+RULE 2  wild herptile vs EHI mammal/bird: NOT DISTINGUISHABLE FROM CHANCE. DO NOT WRITE LOWER THAN EXPECTED
+RULE 3  EHI mammal/bird vs Youngblut: NOT DISTINGUISHABLE FROM CHANCE. NOT CITED AS SUPPORT
+CAVEATS  GTDB is an imperfect prior for what a gut catalog samples.
+         Units are treated as independent, but some share a host animal.
+         p floor for the weighted null is 0.0001, seed 20261225
+wrote /bigdata/stajichlab/lshad003/ruminococcaceae-agent/results/genus_overlap_null.tsv
