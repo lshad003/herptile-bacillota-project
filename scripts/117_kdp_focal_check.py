@@ -1,0 +1,672 @@
+#!/usr/bin/env python3
+# The Kdp potassium transport locus is checked gene by gene in the two focal genera.
+# Output: results/kdp_focal_check.tsv, results/kdp_focal_check_summary.tsv
+"""Kdp potassium transport check in Anaerotruncus and Paludihabitans (UBA866 in
+GTDB r220), 98 amphibian and 26 reference genomes.
+
+QUESTION
+  R8 found COG2060 (kdpA) and COG2216 (kdpB) more common in amphibian genomes.
+  Those are orthologous-group labels carried over from cluster representatives.
+  Before the text says "potassium transport": are the genes really kdpA and
+  kdpB, does the difference hold in each genus, is the whole pump there, are
+  the genes next to each other, and does it hold after relatedness?
+
+THIS FOLLOWS UP A RESULT ALREADY SEEN in the same genomes. It checks that
+result. It is not an independent discovery.
+
+EVIDENCE, all from files that already exist (nothing is searched again)
+  KofamScan calls above the per-KO threshold, on every protein of each genome:
+    kdpA K01546, kdpB K01547, kdpC K01548, kdpD K07646, kdpE K07667
+  Pfam 38.2 at gathering thresholds: KdpA PF03814, KdpC PF02669. Pfam has no
+  family specific to kdpB (it is a P-type ATPase), so kdpB rests on KofamScan
+  and on its neighbours.
+  Gene order, strand and contig ends from the Prodigal protein headers.
+
+WHY kdpD AND kdpE ARE REPORTED BUT NOT REQUIRED
+  The pump itself is KdpFABC. kdpD and kdpE are its sensor and regulator, and
+  some Bacillota control kdpFABC without them, through a c-di-AMP riboswitch
+  (Bacillus thuringiensis, PMC6488665). kdpF is about 30 residues, too short
+  for reliable gene calling, so it is not scored.
+
+Reads   ruminococcaceae-agent/work/ (annot_154, cazy_focal, focal_genus_pangenome, rep_tree)
+Writes  herptile-bacillota-project/results/kdp_focal_check.tsv (one row per genome)
+        herptile-bacillota-project/results/kdp_focal_check_summary.tsv
+Runs on a login node in about a minute. One thread. Submits nothing.
+"""
+import os
+for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ[_v] = "1"          # must come before numpy on the login nodes
+import re
+import sys
+from collections import Counter, defaultdict
+
+import numpy as np
+from scipy import stats
+import dendropy
+
+ROOT = "/bigdata/stajichlab/lshad003/ruminococcaceae-agent"        # data, read only
+REPO = "/bigdata/stajichlab/lshad003/herptile-bacillota-project"   # outputs
+WORK = os.path.join(ROOT, "work/focal_genus_pangenome")
+PRES = os.path.join(WORK, "matrices/presence_og_bacteria.tsv")
+UNIT = os.path.join(WORK, "matrices/unit_metadata.tsv")
+GDIR = os.path.join(WORK, "genomes")
+TARGETS = os.path.join(ROOT, "work/cazy_focal/cazy_targets.tsv")
+KODIR = os.path.join(ROOT, "work/annot_154/kofam")
+PFDIR = os.path.join(ROOT, "work/annot_154/pfam")
+TREE = os.path.join(ROOT, "work/rep_tree/figure_tree.nwk")
+TMETA = os.path.join(ROOT, "work/rep_tree/figure_tree_metadata_genus.tsv")
+OUT = os.path.join(REPO, "results/kdp_focal_check.tsv")
+OUT_SUM = os.path.join(REPO, "results/kdp_focal_check_summary.tsv")
+
+GENERA = ["Anaerotruncus", "UBA866"]
+EXPECT_CELLS = {("Anaerotruncus", "amphibian"): 46, ("Anaerotruncus", "reference"): 16,
+                ("UBA866", "amphibian"): 52, ("UBA866", "reference"): 10}
+EXPECT_TIPS = 1652
+AMPH_ARMS = {"herptile", "ehi_amphibian"}
+
+KO = {"K01546": "kdpA", "K01547": "kdpB", "K01548": "kdpC", "K07646": "kdpD", "K07667": "kdpE"}
+GENES = ["kdpA", "kdpB", "kdpC", "kdpD", "kdpE"]
+CORE = ["kdpA", "kdpB", "kdpC"]
+PFAM = {"PF03814": "kdpA", "PF02669": "kdpC"}
+PFAM_NAME = {"PF03814": "KdpA", "PF02669": "KdpC"}
+COG = {"kdpA": "COG2060", "kdpB": "COG2216", "kdpC": "COG2156"}
+R8 = {"COG2060": (0.867, 0.308), "COG2216": (0.857, 0.308), "COG2156": (0.806, 0.308)}
+GAP = 3              # neighbours: gene index at most this far apart, same strand
+EDGE = 3             # a locus this close to a contig end may be cut off
+ALPHA = 0.05         # relatedness test, one planned test
+FISHER = 0.05 / 2    # one test per genus
+AGREE = 0.90
+WHOLE = 0.80
+POWER = 0.80
+LAMBDAS = np.linspace(0.0, 1.0, 51)
+N_SIM_GENES = 2000
+SEED = 20261225
+
+RULES = """RULES FIXED BEFORE THIS RUN
+  1. IDENTITY holds if, among KofamScan kdpA and kdpC proteins, at least 90%
+     carry the matching Pfam family; among kdpA, kdpB and kdpC proteins, at
+     least 90% have that KO as their best scoring call; and at least 90% of
+     genomes agree with R8 on carrying COG2060 and COG2216.
+     If it fails, no Kdp claim is made and the other verdicts do not count.
+  2. EACH GENUS holds if a genome carrying kdpA, kdpB and kdpC is more common
+     in amphibian than reference with Fisher p < 0.025 in each genus alone.
+  3. SYSTEM holds if, among amphibian loci with kdpA or kdpB that lie at least
+     3 genes from both contig ends, at least 80% have kdpA, kdpB and kdpC
+     within 3 genes of each other on one strand. Fewer than 10 such loci:
+     CANNOT BE JUDGED. Loci near a contig end are counted apart, because a
+     broken assembly can hide a gene.
+  4. RELATEDNESS holds if the host coefficient (same model as script 116) for
+     the share of kdpA, kdpB, kdpC present is positive, below the simulated p
+     cutoff (starts at 0.05), and positive in each genus. If not, and it is
+     positive at p < 0.05 without the tree: NOT SEPARABLE FROM ANCESTRY.
+     Otherwise NO DIFFERENCE DETECTED. One locus is one evolutionary unit, so
+     power is low and a failure here is not evidence against an association.
+     If adding log10 N50 loses it: FRAGMENTATION NOT EXCLUDED is added.
+     If the cutoff would fall below 0.0001 this part is NOT TESTED.
+  5. Wording. Rules 1, 2 and 3 all hold: "the Kdp locus is more prevalent in
+     amphibian genomes of both genera". Add "after accounting for relatedness"
+     only if rule 4 holds. Rule 2 or 3 fails: report the genes, not a system.
+     Always a prevalence contrast, never an absence. Function, expression and
+     any benefit to the host are not tested.
+"""
+
+
+def die(msg):
+    print("\nSTOP: " + msg)
+    sys.exit(1)
+
+
+def read_tsv(path):
+    rows = []
+    with open(path) as fh:
+        header = fh.readline().rstrip("\n").split("\t")
+        for line in fh:
+            f = line.rstrip("\n").split("\t")
+            if len(f) < len(header):
+                f += [""] * (len(header) - len(f))
+            rows.append(dict(zip(header, f)))
+    return rows
+
+
+def norm(s):
+    return re.sub(r"[^A-Za-z0-9.\-]", "_", s)
+
+
+def n50(path):
+    lens = []
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith(">"):
+                lens.append(0)
+            elif lens:
+                lens[-1] += len(line.strip())
+    lens.sort(reverse=True)
+    half, run = sum(lens) / 2.0, 0
+    for x in lens:
+        run += x
+        if run >= half:
+            return x
+    return 0
+
+
+# ------------------------------------------------------------------ tree
+def genus_subtree(adj, tip_node, want, outside):
+    """Hang the tree from a tip outside the genus, so the genus root is its
+    stem whatever rooting the file has. Returns the genus MRCA, the children
+    map, branch length to parent, and a preorder of nodes under the MRCA."""
+    start = tip_node[outside]
+    parent, blen, pre = {start: None}, {start: 0.0}, [start]
+    for nd in pre:
+        for other, length in adj[nd]:
+            if other != parent[nd]:
+                parent[other] = nd
+                blen[other] = length
+                pre.append(other)
+    count = Counter(tip_node[t] for t in want)
+    mrca = None
+    for nd in reversed(pre):
+        if count[nd] == len(want):
+            mrca = nd
+            break
+        if parent[nd] is not None:
+            count[parent[nd]] += count[nd]
+    kids = defaultdict(list)
+    for nd in pre:
+        if parent[nd] is not None:
+            kids[parent[nd]].append(nd)
+    under = [mrca]
+    for nd in under:
+        under.extend(kids[nd])
+    return mrca, kids, blen, under
+
+
+def covariance(mrca, kids, blen, under, index):
+    n = len(index)
+    C, desc = np.zeros((n, n)), {}
+    for nd in reversed(under):
+        d = [index[nd]] if nd in index else []
+        for k in kids[nd]:
+            d += desc[k]
+        desc[nd] = d
+        if nd != mrca and d:
+            C[np.ix_(d, d)] += blen[nd]
+    return C / np.mean(np.diag(C))
+
+
+def host_history(mrca, kids, under, state):
+    """Fitch parsimony. Returns the number of host changes and one most
+    parsimonious host state per node (ties follow the parent; reference at
+    the root), used only to simulate genes that follow host."""
+    up, score = {}, 0
+    for nd in reversed(under):
+        if nd in state:
+            up[nd] = {state[nd]}
+            continue
+        ks = [up[k] for k in kids[nd] if up.get(k)]
+        if not ks:
+            up[nd] = None
+            continue
+        cur = ks[0]
+        for s in ks[1:]:
+            if cur & s:
+                cur = cur & s
+            else:
+                cur = cur | s
+                score += 1
+        up[nd] = cur
+    final = {mrca: min(up[mrca])}
+    for nd in under:
+        for k in kids[nd]:
+            if up[k] is None or final[nd] in up[k]:
+                final[k] = final[nd]
+            else:
+                final[k] = min(up[k])
+    return score, final
+
+
+def simulate_genes(sub, rate, p_amph, p_ref, n_genes, rng):
+    """Set fraction for each genome in one genus, N_SIM_GENES replicates.
+    Each gene is redrawn `rate` times on average over the genus tree, from the
+    preference of the host on that branch."""
+    mrca, kids, blen, under, index, hist = sub
+    total = sum(blen[nd] for nd in under if nd != mrca)
+    shape = (N_SIM_GENES, n_genes)
+    want = {0: p_ref, 1: p_amph}
+    st = {mrca: rng.random(shape) < want[hist[mrca]]}
+    out = np.zeros((len(index), N_SIM_GENES))
+    for nd in under:
+        if nd in index:
+            out[index[nd]] = st[nd].mean(1)
+        for k in kids[nd]:
+            redraw = rng.random(shape) < 1 - np.exp(-rate * blen[k] / total)
+            st[k] = np.where(redraw, rng.random(shape) < want[hist[k]], st[nd])
+        del st[nd]
+    return out
+
+
+# ------------------------------------------------------------------- GLS
+class GLS:
+    """REML fit over a fixed lambda grid; Y may hold many responses at once."""
+
+    def __init__(self, X, C, grid=LAMBDAS):
+        self.n, self.p = X.shape
+        self.grid, self.fits = grid, []
+        for lam in grid:
+            V = lam * C
+            np.fill_diagonal(V, np.diag(C) + 1e-8)
+            L = np.linalg.cholesky(V)
+            W = np.linalg.inv(L)
+            WX = W @ X
+            XtXi = np.linalg.inv(WX.T @ WX)
+            logdet = 2 * np.log(np.diag(L)).sum() - np.linalg.slogdet(XtXi)[1]
+            self.fits.append((W, WX, XtXi, logdet))
+
+    def fit(self, Y, col):
+        Y = Y.reshape(self.n, -1)
+        df = self.n - self.p
+        best = np.full(Y.shape[1], -np.inf)
+        beta, se, lam_hat, sd = (np.zeros(Y.shape[1]) for _ in range(4))
+        for lam, (W, WX, XtXi, logdet) in zip(self.grid, self.fits):
+            WY = W @ Y
+            B = XtXi @ (WX.T @ WY)
+            s2 = ((WY - WX @ B) ** 2).sum(0) / df
+            ll = -0.5 * (df * np.log(s2 + 1e-300) + logdet)
+            up = ll > best
+            best[up] = ll[up]
+            beta[up] = B[col][up]
+            se[up] = np.sqrt(s2[up] * XtXi[col, col])
+            lam_hat[up] = lam
+            sd[up] = np.sqrt(s2[up])
+        t = beta / np.where(se > 0, se, np.inf)
+        return beta, se, 2 * stats.t.sf(np.abs(t), df), lam_hat, sd, df
+
+
+def mde(se, df):
+    return (stats.t.ppf(1 - CUT / 2, df) + stats.t.ppf(POWER, df)) * se
+
+
+# ================================================================== inputs
+print(RULES)
+for p in (PRES, UNIT, TARGETS, TREE, TMETA):
+    if not os.path.isfile(p):
+        die("missing input " + p)
+for p in (GDIR, KODIR, PFDIR, REPO):
+    if not os.path.isdir(p):
+        die("missing folder " + p)
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+for p in (OUT, OUT_SUM):
+    if os.path.exists(p):
+        die("output exists, refusing to overwrite " + p)
+
+units = [u for u in read_tsv(UNIT) if u["group"] in ("amphibian", "reference")]
+cells = Counter((u["genus"], u["group"]) for u in units)
+print("INPUT CHECKS")
+for k in sorted(EXPECT_CELLS):
+    print("  %-14s %-10s %3d  expected %3d" % (k + (cells[k], EXPECT_CELLS[k])))
+if dict(cells) != EXPECT_CELLS:
+    die("genome counts differ from CHATINDEX R8")
+units.sort(key=lambda u: (GENERA.index(u["genus"]), u["genome"]))
+names = [u["genome"] for u in units]
+comp = np.array([float(u["completeness"]) for u in units])
+host = np.array([u["group"] == "amphibian" for u in units], float)
+genus2 = np.array([u["genus"] == GENERA[1] for u in units], float)
+
+target = {}
+for t in read_tsv(TARGETS):
+    if t["set"] == "focal125":
+        target[norm("%s__%s__%s" % (t["genus"], t["arm"], t["genome_id"]))] = t
+lost = [g for g in names if norm(g) not in target]
+if lost:
+    die("%d genomes are not in cazy_targets.tsv, first: %s" % (len(lost), lost[0]))
+fna = {norm(f[:-4]): os.path.join(GDIR, f) for f in os.listdir(GDIR) if f.endswith(".fna")}
+lost = [g for g in names if norm(g) not in fna]
+if lost:
+    die("%d genomes have no staged fasta, first: %s" % (len(lost), lost[0]))
+logn50 = np.log10([max(1, n50(fna[norm(g)])) for g in names])
+
+tip_of = defaultdict(list)
+for m in read_tsv(TMETA):
+    if m["genus"] not in GENERA:
+        continue
+    if m["arm"] in AMPH_ARMS:
+        grp, gid = "amphibian", m["genome"]
+    elif m["arm"] == "gtdb_ref":
+        grp, gid = "reference", m["tip"].split("|")[-1]
+    else:
+        continue
+    tip_of[norm("%s__%s__%s" % (m["genus"], grp, gid))].append(m["tip"])
+bad = [g for g in names if len(tip_of.get(norm(g), [])) != 1]
+if bad:
+    die("%d genomes do not match exactly one tree tip, first: %s" % (len(bad), bad[0]))
+
+tree = dendropy.Tree.get(path=TREE, schema="newick", preserve_underscores=True,
+                         rooting="force-unrooted")
+adj, tip_node = defaultdict(list), {}
+for nd in tree.preorder_node_iter():
+    if nd.parent_node is not None:
+        length = max(0.0, nd.edge.length or 0.0)
+        adj[id(nd)].append((id(nd.parent_node), length))
+        adj[id(nd.parent_node)].append((id(nd), length))
+    if nd.is_leaf():
+        tip_node[nd.taxon.label] = id(nd)
+print("  tree tips %d  expected %d" % (len(tip_node), EXPECT_TIPS))
+if len(tip_node) != EXPECT_TIPS:
+    die("tree is not the one described in CHATINDEX")
+tips = [tip_of[norm(g)][0] for g in names]
+if any(t not in tip_node for t in tips):
+    die("a genome is in the tree metadata but not in the tree")
+
+n = len(names)
+C = np.zeros((n, n))
+gidx = {g: [i for i, u in enumerate(units) if u["genus"] == g] for g in GENERA}
+subtree = {}
+print("\nTREE WITHIN EACH GENUS")
+node_tip = {v: k for k, v in tip_node.items()}
+for g in GENERA:
+    ix = gidx[g]
+    other = GENERA[1 - GENERA.index(g)]
+    mrca, kids, blen, under = genus_subtree(
+        adj, tip_node, [tips[i] for i in ix], tips[gidx[other][0]])
+    index = {tip_node[tips[i]]: k for k, i in enumerate(ix)}
+    extra = [node_tip[x] for x in under if x in node_tip and x not in index]
+    ntr, hist = host_history(mrca, kids, under, {tip_node[tips[i]]: int(host[i]) for i in ix})
+    subtree[g] = (mrca, kids, blen, under, index, hist)
+    C[np.ix_(ix, ix)] = covariance(mrca, kids, blen, under, index)
+    print("  %-14s %d genomes, host transitions %d, other tips inside the clade %d"
+          % (g, len(ix), ntr, len(extra)))
+    if len(extra) > 5:
+        die("%s is not close to a single clade in this tree" % g)
+print("  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one")
+print("  extra endotherm genome that is not in the gene tables.")
+
+one = np.ones(n)
+comp_s = (comp - comp.mean()) / 10.0
+n50_s = logn50 - logn50.mean()
+X_main = np.c_[one, genus2, host, comp_s]
+X_frag = np.c_[one, genus2, host, comp_s, n50_s]
+HOST = 2
+
+# =============================================== power, before any gene is read
+print("\nPOWER ON THE REAL TREE for one locus, before any gene is read")
+rng = np.random.default_rng(SEED)
+main = GLS(X_main, C)
+naive = GLS(X_main, C, np.array([0.0]))
+
+
+def gene_p(models, rate, p_amph, p_ref):
+    Y = np.vstack([simulate_genes(subtree[g], rate, p_amph, p_ref, 1, rng) for g in GENERA])
+    Y = Y[:, Y.std(0) > 0]
+    return [m.fit(Y, HOST) for m in models]
+
+
+CUT, null_rate = ALPHA, {}
+for rate in (5, 15, 40):
+    for pref in (0.5, 0.8):
+        p = gene_p([main], rate, pref, pref)[0][2]
+        CUT = min(CUT, np.quantile(p, ALPHA))
+        null_rate[rate] = max(null_rate.get(rate, 0), np.mean(p < ALPHA))
+print("  CUTOFF p < %.4f, set so that simulated false positives stay at or below %.2f" % (CUT, ALPHA))
+print("  Preference 0.87 amphibian and 0.31 reference, as in R8. 'changes' = mean")
+print("  redraws of the locus over a genus tree.")
+print("  %8s %24s %15s %20s" % ("changes", "false positive at 0.05", "power at cutoff",
+                                "power, tree ignored"))
+for rate in (5, 15, 40):
+    a, b = gene_p([main, naive], rate, 0.87, 0.31)
+    print("  %8d %24.3f %15.2f %20.2f"
+          % (rate, null_rate[rate], np.mean((a[2] < CUT) & (a[0] > 0)),
+             np.mean((b[2] < ALPHA) & (b[0] > 0))))
+
+# =========================================================== read the calls
+HEADER = re.compile(r"^>(\S+)_(\d+) # (\d+) # (\d+) # (-?1) #")
+
+
+def read_genome(t):
+    """kdp proteins of one genome: list of dicts, one per starred KO call."""
+    gid = t["genome_id"]
+    kof, pff = os.path.join(KODIR, gid + ".kofam.tsv"), os.path.join(PFDIR, gid + ".domtbl")
+    for p in (kof, pff, t["proteome"]):
+        if not os.path.isfile(p) or os.path.getsize(p) == 0:
+            die("missing or empty " + p)
+    star = defaultdict(dict)
+    with open(kof) as fh:
+        for line in fh:
+            if line[0] == "*":
+                f = line.rstrip("\n").split("\t")
+                star[f[1]][f[2]] = float(f[4])
+    fam = defaultdict(set)
+    with open(pff) as fh:
+        for line in fh:
+            if line[0] != "#" and ("PF03814" in line or "PF02669" in line):
+                f = line.split(None, 5)
+                acc = f[4].split(".")[0]
+                if acc in PFAM:
+                    if f[3] != PFAM_NAME[acc]:
+                        die("%s is named %s in the Pfam table" % (acc, f[3]))
+                    fam[f[0]].add(acc)
+    want = {g for g, k in star.items() if set(k) & set(KO)} | set(fam)
+    place, last = {}, {}
+    with open(t["proteome"]) as fh:
+        for line in fh:
+            if line[0] == ">":
+                m = HEADER.match(line)
+                if m is None:
+                    die("protein header is not Prodigal style in " + t["proteome"])
+                contig, idx = m.group(1), int(m.group(2))
+                last[contig] = max(last.get(contig, 0), idx)
+                pid = "%s_%s" % (contig, m.group(2))
+                if pid in want:
+                    place[pid] = (contig, idx, int(m.group(5)),
+                                  (int(m.group(4)) - int(m.group(3)) + 1) // 3)
+    if want - set(place):
+        die("a called protein is not in the proteome of " + gid)
+    rows = []
+    for pid in sorted(want):
+        for ko in KO:
+            if ko in star.get(pid, {}):
+                contig, idx, strand, aa = place[pid]
+                rows.append(dict(pid=pid, gene=KO[ko], contig=contig, idx=idx, strand=strand,
+                                 aa=aa, best=max(star[pid], key=star[pid].get) == ko,
+                                 pfam={PFAM[a] for a in fam.get(pid, ())},
+                                 to_end=min(idx - 1, last[contig] - idx)))
+    only_pfam = [PFAM[a] for pid in fam for a in fam[pid]
+                 if not any(r["pid"] == pid and r["gene"] == PFAM[a] for r in rows)]
+    return rows, only_pfam
+
+
+def loci(rows):
+    """Group neighbouring calls: same contig and strand, index gap <= GAP."""
+    out = []
+    for r in sorted(rows, key=lambda r: (r["contig"], r["strand"], r["idx"])):
+        q = out[-1][-1] if out else None
+        if q and (q["contig"], q["strand"]) == (r["contig"], r["strand"]) and r["idx"] - q["idx"] <= GAP:
+            out[-1].append(r)
+        else:
+            out.append([r])
+    return [g for g in out if {"kdpA", "kdpB"} & {r["gene"] for r in g}]
+
+
+calls, only_pfam = [], Counter()
+for g in names:
+    rows, extra = read_genome(target[norm(g)])
+    calls.append(rows)
+    only_pfam.update(extra)
+has = {x: np.array([any(r["gene"] == x for r in rows) for rows in calls], float) for x in GENES}
+core = has["kdpA"] * has["kdpB"] * has["kdpC"]
+share = (has["kdpA"] + has["kdpB"] + has["kdpC"]) / 3.0
+summary = []
+
+
+def note(part, item, value):
+    summary.append((part, item, value))
+
+
+# ============================================================ 1. identity
+print("\n1. GENE IDENTITY")
+flat = [r for rows in calls for r in rows]
+ok1 = True
+print("  %-6s %9s %15s %16s %11s %22s" % ("gene", "proteins", "best KO is this", "Pfam family too",
+                                         "median aa", "Pfam without KO call"))
+for x in GENES:
+    v = [r for r in flat if r["gene"] == x]
+    best = np.mean([r["best"] for r in v]) if v else float("nan")
+    pf = np.mean([x in r["pfam"] for r in v]) if v and x in PFAM.values() else None
+    print("  %-6s %9d %15s %16s %11s %22s"
+          % (x, len(v), "%.1f%%" % (100 * best) if v else "-",
+             "%.1f%%" % (100 * pf) if pf is not None else "no family",
+             "%d" % np.median([r["aa"] for r in v]) if v else "-",
+             only_pfam[x] if x in PFAM.values() else "-"))
+    note("identity", x + "_proteins", len(v))
+    note("identity", x + "_best_ko_share", "%.4f" % best)
+    if pf is not None:
+        note("identity", x + "_pfam_share", "%.4f" % pf)
+    if x in CORE and not (v and best >= AGREE and (pf is None or pf >= AGREE)):
+        ok1 = False
+want = set(COG.values())
+with open(PRES) as fh:
+    header = fh.readline().rstrip("\n").split("\t")[1:]
+    og = {}
+    for line in fh:
+        k = line.split("\t", 1)[0]
+        if k in want:
+            og[k] = dict(zip(header, line.rstrip("\n").split("\t")[1:]))
+print("  Agreement with the R8 orthologous groups, genome by genome:")
+for x in CORE:
+    c = COG[x]
+    if c not in og:
+        die(c + " is not in the presence matrix")
+    v = np.array([og[c][g] == "1" for g in names], float)
+    pa, pr = v[host == 1].mean(), v[host == 0].mean()
+    if abs(pa - R8[c][0]) > 0.001 or abs(pr - R8[c][1]) > 0.001:
+        die("%s is %.3f / %.3f, R8 has %.3f / %.3f" % ((c, pa, pr) + R8[c]))
+    agree = np.mean(v == has[x])
+    print("    %s %s  both %3d, only R8 %3d, only KofamScan %3d, agree %.1f%%"
+          % (c, x, (v * has[x]).sum(), (v * (1 - has[x])).sum(), ((1 - v) * has[x]).sum(), 100 * agree))
+    note("identity", c + "_agreement", "%.4f" % agree)
+    if x in ("kdpA", "kdpB") and agree < AGREE:
+        ok1 = False
+
+# ========================================================== 2. each genus
+print("\n2. EACH GENUS ALONE, genomes carrying each gene")
+print("  %-14s %-10s %4s " % ("genus", "group", "n") + " ".join("%6s" % x for x in GENES)
+      + "  %6s %6s" % ("A+B+C", "none"))
+ok2 = []
+for g in GENERA:
+    tab = []
+    for lab, h in (("amphibian", 1), ("reference", 0)):
+        ix = [i for i in gidx[g] if host[i] == h]
+        k = int(core[ix].sum())
+        tab.append([k, len(ix) - k])
+        print("  %-14s %-10s %4d " % (g, lab, len(ix))
+              + " ".join("%6d" % has[x][ix].sum() for x in GENES)
+              + "  %6d %6d" % (k, (share[ix] == 0).sum()))
+        for x in GENES:
+            note(g, "%s_%s" % (x, lab), "%d/%d" % (has[x][ix].sum(), len(ix)))
+        note(g, "core_ABC_" + lab, "%d/%d" % (k, len(ix)))
+    p = stats.fisher_exact(tab)[1]
+    higher = tab[0][0] / sum(tab[0]) > tab[1][0] / sum(tab[1])
+    ok2.append(higher and p < FISHER)
+    print("  %-14s kdpA+kdpB+kdpC, amphibian %s, Fisher p %.2g" % (g, "higher" if higher else "NOT higher", p))
+    note(g, "core_ABC_fisher_p", "%.4g" % p)
+
+# ============================================================== 3. system
+print("\n3. GENE ORDER. A locus = neighbours at most %d genes apart on one strand" % GAP)
+print("  %-14s %-10s %6s %13s %14s %15s" % ("genus", "group", "loci", "away from end",
+                                           "of those A+B+C", "with kdpD/kdpE"))
+free_amph = whole_amph = 0
+orders = Counter()
+for g in GENERA:
+    for lab, h in (("amphibian", 1), ("reference", 0)):
+        L = [x for i in gidx[g] if host[i] == h for x in loci(calls[i])]
+        free = [x for x in L if min(r["to_end"] for r in x) >= EDGE]
+        whole = [x for x in free if set(CORE) <= {r["gene"] for r in x}]
+        reg = [x for x in free if {"kdpD", "kdpE"} & {r["gene"] for r in x}]
+        print("  %-14s %-10s %6d %13d %14d %15d" % (g, lab, len(L), len(free), len(whole), len(reg)))
+        note(g, "loci_away_from_end_" + lab, len(free))
+        note(g, "loci_away_from_end_ABC_" + lab, len(whole))
+        if h == 1:
+            free_amph += len(free)
+            whole_amph += len(whole)
+        for x in L:
+            seq = [r["gene"] for r in x]
+            orders["-".join(seq if x[0]["strand"] == 1 else seq[::-1])] += 1
+print("  Most common gene orders, read along the coding strand:")
+for o, k in orders.most_common(8):
+    print("    %4d  %s" % (k, o))
+
+# ========================================================= 4. relatedness
+print("\n4. RELATEDNESS. host_diff = amphibian minus reference, share of kdpA, kdpB, kdpC")
+tests = {}
+if share.std() == 0:
+    die("every genome has the same Kdp score")
+tests["main"] = main.fit(share, HOST)
+tests["main+log10_N50"] = GLS(X_frag, C).fit(share, HOST)
+for g in GENERA:
+    ix = gidx[g]
+    if share[ix].std() == 0:
+        die("every %s genome has the same Kdp score" % g)
+    tests["only_" + g] = GLS(np.c_[one, host, comp_s][ix], C[np.ix_(ix, ix)]).fit(share[ix], 1)
+tests["main, lambda 0"] = naive.fit(share, HOST)
+tests["main, lambda 1"] = GLS(X_main, C, np.array([1.0])).fit(share, HOST)
+print("  %-20s %9s %7s %9s %7s %6s" % ("model", "host_diff", "SE", "p", "lambda", "MDE"))
+for k, (b, se, p, lam, _, df) in tests.items():
+    print("  %-20s %+9.3f %7.3f %9.2g %7.2f %6.2f" % (k, b[0], se[0], p[0], lam[0], mde(se[0], df)))
+    note("relatedness", k, "diff=%.4f;se=%.4f;p=%.4g;lambda=%.2f" % (b[0], se[0], p[0], lam[0]))
+note("relatedness", "p_cutoff", "%.4g" % CUT)
+
+# ============================================================== verdicts
+b, _, p, _, _, _ = tests["main"]
+if CUT < 0.0001:
+    v4 = "NOT TESTED, the method is not calibrated for one locus on this tree"
+elif b[0] > 0 and p[0] < CUT and all(tests["only_" + g][0][0] > 0 for g in GENERA):
+    v4 = "HOLDS"
+    f = tests["main+log10_N50"]
+    if not (f[0][0] > 0 and f[2][0] < CUT):
+        v4 += "; FRAGMENTATION NOT EXCLUDED"
+elif tests["main, lambda 0"][0][0] > 0 and tests["main, lambda 0"][2][0] < ALPHA:
+    v4 = "NOT SEPARABLE FROM ANCESTRY (low power for one locus)"
+else:
+    v4 = "NO DIFFERENCE DETECTED (low power for one locus)"
+v1 = "HOLDS" if ok1 else "FAILS, no Kdp claim, ignore the lines below"
+v2 = "HOLDS in both genera" if all(ok2) else (
+    "ONLY IN " + GENERA[ok2.index(True)] if any(ok2) else "FAILS in both genera")
+ok3 = free_amph >= 10 and whole_amph >= WHOLE * free_amph
+v3 = ("CANNOT BE JUDGED, only %d loci away from contig ends" % free_amph if free_amph < 10 else
+      "%s, %d of %d amphibian loci are whole" % ("HOLDS" if ok3 else "FAILS", whole_amph, free_amph))
+print("\n" + "=" * 74)
+for k, v in (("1 identity", v1), ("2 each genus", v2), ("3 system", v3), ("4 relatedness", v4)):
+    print("VERDICT  %-14s %s" % (k, v))
+    note("verdict", k, v)
+if ok1 and all(ok2) and ok3:
+    w = "the Kdp locus is more prevalent in amphibian genomes of both genera"
+    if v4.startswith("HOLDS"):
+        w += ", after accounting for relatedness"
+        if "FRAGMENTATION" in v4:
+            w += " (fragmentation not excluded)"
+    else:
+        w += "; do not write that it holds after accounting for relatedness"
+elif ok1:
+    w = "report single genes as a prevalence contrast, not a potassium transport system"
+else:
+    w = "no Kdp claim"
+print("WORDING  " + w)
+print("CAVEATS  A gene missing from a genome assembled from metagenomes may be")
+print("         unrecovered, not absent. Completeness is in the model of part 4 but")
+print("         not in the Fisher tests of part 2. Differential recovery of this")
+print("         locus is not controlled. Presence is not function or expression.")
+
+with open(OUT, "w") as fh:
+    fh.write("genome\tgenus\tgroup\tcompleteness\tn50\t" + "\t".join(GENES)
+             + "\tcore_ABC\tloci\n")
+    for i, u in enumerate(units):
+        txt = ";".join("%s:%s" % (x[0]["contig"], ",".join("%s_%d" % (r["gene"], r["idx"]) for r in x))
+                       for x in loci(calls[i])) or "-"
+        fh.write("%s\t%s\t%s\t%s\t%d\t%s\t%d\t%s\n"
+                 % (u["genome"], u["genus"], u["group"], u["completeness"], round(10 ** logn50[i]),
+                    "\t".join("%d" % has[x][i] for x in GENES), core[i], txt))
+with open(OUT_SUM, "w") as fh:
+    fh.write("part\titem\tvalue\n")
+    for r in summary:
+        fh.write("%s\t%s\t%s\n" % r)
+for p in (OUT, OUT_SUM):
+    print("wrote " + p)
+# KDP_FOCAL_CHECK_V1_20261225
