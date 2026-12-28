@@ -15,11 +15,14 @@ TWO LAYERS, both with HMMER 3.4 and Pfam 38.2 models
   contigs   the raw contigs translated in all six frames, stop to stop, pieces
             of 30 or more residues. This finds genes that gene prediction
             missed or that a contig end cut. Hits are taken at gathering
-            thresholds, and weak hits down to E 1e-3 are followed up.
-  WEAK HITS  A piece that hits the model below its threshold is compared with
-            the whole of Pfam. If another family claims it at that family's
-            threshold it is a relative, not the gene. Otherwise it is an
-            UNRESOLVED TRACE and is reported.
+            thresholds, and weak hits are followed up.
+  WEAK HITS  A piece is a weak hit if it is below the model's threshold but has
+            E 1e-3 or better, either for the whole piece or for one domain in
+            it. It is compared with the whole of Pfam. It is called a relative
+            only if another family passes its own threshold, covers at least
+            half of the weak hit, scores at least 10 bits more there, and is
+            not described as the same enzyme. Everything else stays an
+            UNRESOLVED TRACE. Every competing family is written to _hits.
 
 MODELS  pyrG CTP_synth_N PF06418, thyX Thy1 PF02511.
   thyA Thymidylat_synt PF00303 is context only. It makes the same product as
@@ -38,6 +41,7 @@ SECOND, SEPARATE PART
 Reads   ruminococcaceae-agent/results/ and work/ (paths below), Pfam 38.2
 Writes  herptile-bacillota-project/results/pyrg_thyx_check.tsv (one row per
         Angelakisella genome) and _summary, _hits, _lists, _provenance
+Tests   scripts/test_119_pyrg_thyx_check.py (translation, parser, weak hits)
 Four threads, some minutes, under 4 GB of memory. Submits nothing.
 """
 import os
@@ -83,6 +87,8 @@ WORD = {"pyrG": "ctp synth", "thyX": "thymidylate synthase", "thyA": "thymidylat
         "eno": "enolase", "pgk": "phosphoglycerate kinase"}
 MIN_PIECE = 30       # shortest translated piece, residues
 WEAK_E = 1e-3
+MARGIN = 10.0        # bits by which another family must win a weak hit
+COVER = 0.5          # and the share of the weak hit it must cover
 Z = "1000000"        # fixed search space, so E values do not depend on file size
 MIN_CARRIERS = 10
 CONFIRM = 0.90
@@ -236,12 +242,13 @@ gene_of, model_len = {}, {}
 want = {a: g for g, a in ACC.items()}
 print("\nMODELS from " + PFAMDB)
 with open(PFAMDB, errors="replace") as fh, open(MODELS, "w") as out:
-    rec, field = [], {}
+    rec, field, threshold = [], {}, {}
     for line in fh:
         rec.append(line)
         if line[:4] in ("NAME", "ACC ", "DESC", "LENG", "GA  "):
             field[line[:4].strip()] = line[4:].strip()
         elif line[:2] == "//":
+            threshold[field.get("ACC", "")] = field.get("GA", "none").rstrip(";")
             g = want.get(field.get("ACC", "").split(".")[0])
             if g:
                 print("  %-5s %-11s %-18s GA %-13s %s"
@@ -263,9 +270,11 @@ AMINO = np.frombuffer(b"FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAA
 
 
 def translate(seq):
-    """Pieces between stops in all six frames, as (strand and frame, position in the frame, residues)."""
+    """Pieces between stops in all six frames: frame, position in the frame,
+    residues, and whether the piece runs into an end of the contig."""
     fwd = code[np.frombuffer(seq.encode(), np.uint8)]
-    rev = np.where(fwd < 4, np.array([2, 3, 0, 1, 4], np.uint8)[fwd], 4)[::-1]   # T-A, C-G
+    # codes are T 0, C 1, A 2, G 3, other 4, so the complement is A 2, G 3, T 0, C 1, 4
+    rev = np.array([2, 3, 0, 1, 4], np.uint8)[fwd][::-1]
     for strand, x in (("+", fwd), ("-", rev)):
         for frame in range(3):
             n = (len(x) - frame) // 3
@@ -274,7 +283,7 @@ def translate(seq):
             at = 0
             for piece in aa.split("*"):
                 if len(piece) >= MIN_PIECE:
-                    yield "%s%d" % (strand, frame + 1), at, piece
+                    yield "%s%d" % (strand, frame + 1), at, piece, at == 0 or at + len(piece) == n
                 at += len(piece) + 1
 
 
@@ -304,59 +313,109 @@ with open(PFAA, "w") as out:
 with open(CFAA, "w") as out:
     for i, g in enumerate(names):
         for name, seq in read_fasta(contigs[g]):
-            for frame, at, piece in translate(seq):
-                out.write(">%d|c%d|%s|%s|%d\n%s\n" % (i, n_piece, frame, name, at, piece))
+            for frame, at, piece, at_end in translate(seq):
+                out.write(">%d|c%d|%s|%s|%d|%s\n%s\n" % (i, n_piece, frame, name, at,
+                                                        "end" if at_end else "inside", piece))
                 n_piece += 1
 print("  %d proteins, %d translated pieces of %d or more residues" % (n_prot, n_piece, MIN_PIECE))
 
 
 def locate(target):
-    """genome and readable position of a hit"""
+    """genome, readable position, and whether the piece runs into a contig end"""
     if target in where:
-        return where[target]
+        return where[target] + ("-",)
     i, _, frame, rest = target.split("|", 3)
-    name, at = rest.rsplit("|", 1)
-    return names[int(i)], "%s frame %s residue %s" % (name, frame, at)
+    name, at, at_end = rest.rsplit("|", 2)
+    return names[int(i)], "%s frame %s residue %s" % (name, frame, at), "yes" if at_end == "end" else "no"
+
+
+def parse_domtbl(lines, program):
+    """HMMER 3 domain table to {(sequence, model accession): hit}. Whole-sequence
+    and domain numbers are kept apart. hmmsearch writes the sequence in column
+    1 and the model in 4 and 5, hmmscan the model in 1 and 2 and the sequence
+    in 4. One line per domain; the whole-sequence numbers repeat on each."""
+    hits = {}
+    for line in lines:
+        if line[0] == "#" or not line.strip():
+            continue
+        f = line.split(None, 22)
+        seq, name, acc = (f[0], f[3], f[4]) if program == "hmmsearch" else (f[3], f[0], f[1])
+        h = hits.setdefault((seq, acc), dict(seq=seq, name=name, acc=acc, desc=f[22].strip(),
+                                             seq_evalue=float(f[6]), seq_score=float(f[7]), domains=[]))
+        h["domains"].append(dict(evalue=float(f[12]), score=float(f[13]), model_from=int(f[15]),
+                                 model_to=int(f[16]), seq_from=int(f[17]), seq_to=int(f[18])))
+    return hits
+
+
+def best_domain(h):
+    return max(h["domains"], key=lambda d: d["score"])
+
+
+def is_weak(h):
+    """Whole piece or any single domain at E 1e-3 or better. i-Evalue for domains."""
+    return h["seq_evalue"] <= WEAK_E or min(d["evalue"] for d in h["domains"]) <= WEAK_E
+
+
+def residues(domains):
+    out = set()
+    for d in domains:
+        out.update(range(d["seq_from"], d["seq_to"] + 1))
+    return out
+
+
+def judge(gene, h, claims):
+    """Is a weak hit explained by another family? `claims` passed their own
+    gathering thresholds on the same piece. Returns status and the evidence."""
+    top = best_domain(h)
+    region = residues([d for d in h["domains"] if d["evalue"] <= 1] + [top])   # chance matches left out
+    status, evidence = "UNRESOLVED TRACE", []
+    for c in sorted(claims, key=lambda c: c["acc"]):
+        if c["acc"].split(".")[0] == ACC[gene]:
+            continue
+        inside = [d for d in c["domains"] if residues([d]) & region]
+        if not inside:
+            continue
+        cover = len(residues(inside) & region) / float(len(region))
+        score = max(d["score"] for d in inside)
+        same = WORD[gene] in c["desc"].lower()
+        wins = cover >= COVER and score >= top["score"] + MARGIN and not same
+        if wins:
+            status = "relative"
+        evidence.append("%s %s score %.1f E %.2g threshold %s covers %.0f%% residues %s: %s"
+                        % (c["acc"], c["name"], score, min(d["evalue"] for d in inside),
+                           threshold.get(c["acc"], "unknown"), 100 * cover,
+                           ",".join("%d-%d" % (d["seq_from"], d["seq_to"]) for d in inside),
+                           "wins" if wins else "same enzyme" if same else "not decisive"))
+    return status, "; ".join(evidence)
 
 
 def search(program, first, second, options):
-    """Best domain per target and model. hmmsearch writes the sequence in
-    column 1 and the model in 4 and 5, hmmscan the other way round."""
     table = os.path.join(tmp.name, "hits.txt")
     run([os.path.join(BIN, program), "--cpu", THREADS, "-Z", Z, "--domtblout", table, "-o", os.devnull]
         + options + [first, second])
-    best = {}
     with open(table) as fh:
-        for line in fh:
-            if line[0] == "#":
-                continue
-            f = line.split()
-            seq, name, acc = (f[0], f[3], f[4]) if program == "hmmsearch" else (f[3], f[0], f[1])
-            hit = dict(seq=seq, name=name, acc=acc, evalue=float(f[6]), score=float(f[13]),
-                       model_from=int(f[15]), model_to=int(f[16]), seq_from=int(f[17]), seq_to=int(f[18]))
-            k = (seq, acc)
-            if k not in best or hit["score"] > best[k]["score"]:
-                best[k] = hit
-    return list(best.values())
+        return parse_domtbl(fh, program)
 
 
+# --cut_ga applies the model's two gathering thresholds, one to the whole
+# sequence and one to each domain. The weak search reports almost everything
+# and is_weak() decides, so that neither number alone can drop a partial gene.
 GA = ["--cut_ga"]
 strong = {"proteins": search("hmmsearch", MODELS, PFAA, GA), "contigs": search("hmmsearch", MODELS, CFAA, GA)}
-weak = [h for h in search("hmmsearch", MODELS, CFAA, ["-E", str(WEAK_E), "--domE", str(WEAK_E)])
-        if gene_of[h["acc"]] in GENES]
+passed = set(strong["contigs"])
+weak = [h for k, h in sorted(search("hmmsearch", MODELS, CFAA, ["-E", "10", "--domE", "10"]).items())
+        if gene_of[h["acc"]] in GENES and k not in passed and is_weak(h)]
 found = {layer: defaultdict(set) for layer in strong}
 rows = []
 for layer, hits in strong.items():
-    for h in hits:
-        g, pos = locate(h["seq"])
+    for h in hits.values():
+        g, pos, at_end = locate(h["seq"])
         gene = gene_of[h["acc"]]
         found[layer][gene].add(g)
         if gene in GENES:
-            rows.append((g, group[g], gene, layer, "at threshold", pos, h, ""))
+            rows.append((g, group[g], gene, layer, "at threshold", pos, at_end, h, ""))
 
 # weak hits: does another family claim the piece?
-passed = {(h["seq"], h["acc"]) for h in strong["contigs"]}
-weak = [h for h in weak if (h["seq"], h["acc"]) not in passed]
 trace = defaultdict(set)
 if weak:
     ids, sub = {h["seq"] for h in weak}, os.path.join(tmp.name, "weak.faa")
@@ -368,19 +427,16 @@ if weak:
             if keep:
                 out.write(line)
     claims = defaultdict(list)
-    for c in search("hmmscan", PFAMDB, sub, GA):
+    for c in search("hmmscan", PFAMDB, sub, GA).values():
         claims[c["seq"]].append(c)
     for h in weak:
-        g, pos = locate(h["seq"])
+        g, pos, at_end = locate(h["seq"])
         gene = gene_of[h["acc"]]
-        # the claim must overlap at least half of the weak hit
-        length = h["seq_to"] - h["seq_from"] + 1
-        other = [c["name"] for c in claims[h["seq"]]
-                 if min(c["seq_to"], h["seq_to"]) - max(c["seq_from"], h["seq_from"]) + 1 >= length / 2.0]
-        if not other:
+        status, evidence = judge(gene, h, claims[h["seq"]])
+        if status != "relative":
             trace[gene].add(g)
-        rows.append((g, group[g], gene, "contigs", "relative" if other else "UNRESOLVED TRACE", pos, h,
-                     ",".join(sorted(other))))
+        rows.append((g, group[g], gene, "contigs", status, pos, at_end, h, evidence))
+print("  weak hits followed up: %d, called relatives: %d" % (len(weak), sum(r[4] == "relative" for r in rows)))
 
 has = {x: found["proteins"][x] | found["contigs"][x] for x in ACC}
 trace = {x: trace[x] - has[x] for x in GENES}
@@ -502,6 +558,7 @@ summary += [("lists", "K01937", len(A)), ("lists", "PF06418", len(B)), ("lists",
             ("lists", "verdict", v)]
 print("CAVEATS  Not detected is not lost: a gene can sit in sequence that was not")
 print("         assembled or binned, or be too divergent for the model.")
+print("         Short pieces of a gene, below about 70 residues, can also be missed.")
 print("         The 31 amphibian Angelakisella genomes are one clade, so the contrast")
 print("         is clade-associated and cannot be tied to host.")
 
@@ -515,12 +572,15 @@ with open(OUT, "w") as fh:
                                             "\t".join(str(int(g in found[layer][x])) for x, layer in cols),
                                             "\t".join(str(int(g in trace[x])) for x in GENES)))
 with open(OUT_HITS, "w") as fh:
-    fh.write("genome\tgroup\tgene\tlayer\tstatus\tposition\tevalue\tdomain_score\tmodel_from\tmodel_to\t"
-             "model_length\tother_family\n")
-    for g, k, x, layer, status, pos, h, other in sorted(rows, key=lambda r: r[:6]):
-        fh.write("%s\t%s\t%s\t%s\t%s\t%s\t%.2g\t%.1f\t%d\t%d\t%d\t%s\n"
-                 % (g, k, x, layer, status, pos, h["evalue"], h["score"], h["model_from"], h["model_to"],
-                    model_len[x], other or "-"))
+    fh.write("genome\tgroup\tgene\tlayer\tstatus\tposition\truns_into_contig_end\tsequence_evalue\t"
+             "sequence_score\tdomains\tbest_domain_evalue\tbest_domain_score\tmodel_from\tmodel_to\t"
+             "model_length\tresidues\tcompeting_families\n")
+    for g, k, x, layer, status, pos, at_end, h, evidence in sorted(rows, key=lambda r: r[:6]):
+        d = best_domain(h)
+        fh.write("%s\t%s\t%s\t%s\t%s\t%s\t%s\t%.2g\t%.1f\t%d\t%.2g\t%.1f\t%d\t%d\t%d\t%d-%d\t%s\n"
+                 % (g, k, x, layer, status, pos, at_end, h["seq_evalue"], h["seq_score"], len(h["domains"]),
+                    d["evalue"], d["score"], d["model_from"], d["model_to"], model_len[x],
+                    d["seq_from"], d["seq_to"], evidence or "-"))
 with open(OUT_SUM, "w") as fh:
     fh.write("part\titem\tvalue\n")
     for r in summary:
@@ -536,4 +596,4 @@ with open(OUT_PROV, "w") as fh:
 for p in (OUT, OUT_SUM, OUT_HITS, OUT_LISTS, OUT_PROV):
     print("wrote " + p)
 tmp.cleanup()
-# PYRG_THYX_CHECK_V1_20261228
+# PYRG_THYX_CHECK_V2_20261228
