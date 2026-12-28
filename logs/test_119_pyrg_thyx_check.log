@@ -1,0 +1,19 @@
+test_hmmscan_columns (__main__.Parser) ... ok
+test_sequence_and_domain_numbers_stay_apart (__main__.Parser) ... ok
+test_weak_by_either_number (__main__.Parser) ... ok
+test_complement_of_each_base (__main__.Translation) ... ok
+test_contig_end (__main__.Translation) ... ok
+test_known_gene_in_every_frame (__main__.Translation) ... ok
+test_same_as_plain_translator (__main__.Translation) ... ok
+test_clear_relative_keeps_its_evidence (__main__.WeakHits) ... ok
+test_no_competitor (__main__.WeakHits) ... ok
+test_other_part_of_the_piece (__main__.WeakHits) ... ok
+test_same_enzyme_blocks_another_winner (__main__.WeakHits) ... ok
+test_same_enzyme_or_same_model (__main__.WeakHits) ... ok
+test_similar_score (__main__.WeakHits) ... ok
+test_small_overlap (__main__.WeakHits) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.114s
+
+OK

@@ -1,0 +1,27 @@
+item	value
+commit	7a7aa6d99813231d0025540f522249d199a800ef
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	0c80cb463c786ceb27cdb3c09b3567d1bf3e1e443d9d2d1fc9f2f965814e86fe
+command	scripts/119_pyrg_thyx_check.py
+host	r41
+python	3.9.23
+numpy	1.26.4
+hmmer	HMMER 3.4 (Aug 2023); http://hmmer.org/
+sha256 angelakisella_matrix_genomes_v2.tsv	c80d7a06bc36bcfd348b699d4797c63c395bb0025aa3b47dbce3e797c32a9e52
+sha256 angelakisella_matrix_og_v2.tsv	c61022f7731fba975d4dc3749e0fbc4e2063abf1fe7bacc67ba131c23008f7e5
+sha256 angelakisella_happi_metadata.tsv	5addcc5ce34b1c9ceaf203488f8ea2709de6e7745fb61f8b49ed0405244b157b
+sha256 genome_arms.tsv	4f9f91b5950d9a9dda2a47d762898e4b690bc555e9f4c1f69d02e979c5c1e060
+sha256 cazy_targets.tsv	dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+sha256 annot_154_kofam_presence.tsv	790a18f1a20091e88ce056d5edaf7aabc7aa7b50869dedc28db11297c2b73075
+sha256 annot_154_pfam_presence.tsv	89f612697698e7fa73ddb23794fa282b7614148e69ddacda40c0d3ad5a72bb4c
+sha256 57 proteomes, by name	43653990cddeac15b4b1a8590a13e38aff880f82f9b7ea0af7cb1eb1b15ea66e
+sha256 57 genome fastas, by name	1f7b03213a7262d9eb2e2b2c5d491442b7cc9b3a00d7ba372b4d4df28682093f
+model eno	PF00113.29
+model recA	PF00154.28
+model pgk	PF00162.25
+model rpsC	PF00189.26
+model thyA	PF00303.25
+model purA	PF00709.28
+model thyX	PF02511.21
+model pyrG	PF06418.21

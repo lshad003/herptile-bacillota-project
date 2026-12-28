@@ -1,0 +1,37 @@
+part	item	value
+pyrG	labelled_non_amphibian	21
+pyrG	confirmed_by_protein_search	21
+pyrG	labelled_amphibian	0
+thyX	labelled_non_amphibian	21
+thyX	confirmed_by_protein_search	21
+thyX	labelled_amphibian	0
+housekeeping	share_found_amphibian	0.6516
+housekeeping	share_found_non_amphibian	0.7846
+pyrG	proteins_amphibian	0
+pyrG	contigs_amphibian	0
+pyrG	either_amphibian	0
+pyrG	unresolved_traces_amphibian	0
+pyrG	proteins_non_amphibian	21
+pyrG	contigs_non_amphibian	21
+pyrG	either_non_amphibian	21
+pyrG	unresolved_traces_non_amphibian	0
+thyX	proteins_amphibian	0
+thyX	contigs_amphibian	0
+thyX	either_amphibian	0
+thyX	unresolved_traces_amphibian	0
+thyX	proteins_non_amphibian	21
+thyX	contigs_non_amphibian	21
+thyX	either_non_amphibian	21
+thyX	unresolved_traces_non_amphibian	0
+thyA	proteins_amphibian	0
+thyA	contigs_amphibian	0
+thyA	either_amphibian	0
+thyA	proteins_non_amphibian	0
+thyA	contigs_non_amphibian	0
+thyA	either_non_amphibian	0
+pyrG	verdict	CANNOT BE JUDGED, too few housekeeping genes recovered; found in 21 of 26 others
+thyX	verdict	CANNOT BE JUDGED, too few housekeeping genes recovered; found in 21 of 26 others
+lists	K01937	24
+lists	PF06418	24
+lists	both	24
+lists	verdict	THE SAME 24 GENOMES
