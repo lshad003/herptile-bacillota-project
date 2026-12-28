@@ -17,16 +17,20 @@ result. It is not an independent discovery.
 EVIDENCE, all from files that already exist (nothing is searched again)
   KofamScan calls above the per-KO threshold, on every protein of each genome:
     kdpA K01546, kdpB K01547, kdpC K01548, kdpD K07646, kdpE K07667
-  Pfam 38.2 at gathering thresholds: KdpA PF03814, KdpC PF02669. Pfam has no
-  family specific to kdpB (it is a P-type ATPase), so kdpB rests on KofamScan
-  and on its neighbours.
+  Pfam 38.2 at gathering thresholds: KdpA PF03814, KdpC PF02669, KdpF PF09604.
+  Pfam has no family specific to kdpB (it is a P-type ATPase), so kdpB rests
+  on KofamScan and on its neighbours.
   Gene order, strand and contig ends from the Prodigal protein headers.
 
-WHY kdpD AND kdpE ARE REPORTED BUT NOT REQUIRED
-  The pump itself is KdpFABC. kdpD and kdpE are its sensor and regulator, and
+WHAT "CORE" MEANS HERE
+  The transporter is KdpFABC. This script scores the KdpABC core, three genes.
+  It does not test recovery of the whole KdpFABC complex.
+  kdpF (K01545 or Pfam PF09604) is looked for and reported, never required.
+  It is about 30 residues, at the lower limit of what Prodigal calls, so not
+  finding it says nothing about whether the genome has it.
+  kdpD and kdpE are the sensor and regulator, not part of the transporter, and
   some Bacillota control kdpFABC without them, through a c-di-AMP riboswitch
-  (Bacillus thuringiensis, PMC6488665). kdpF is about 30 residues, too short
-  for reliable gene calling, so it is not scored.
+  (Bacillus thuringiensis, PMC6488665). They are reported, not required.
 
 Reads   ruminococcaceae-agent/work/ (annot_154, cazy_focal, focal_genus_pangenome, rep_tree)
 Writes  herptile-bacillota-project/results/kdp_focal_check.tsv (one row per genome)
@@ -69,10 +73,10 @@ EXPECT_CELLS = {("Anaerotruncus", "amphibian"): 46, ("Anaerotruncus", "reference
 EXPECT_TIPS = 1652
 AMPH_ARMS = {"herptile", "ehi_amphibian"}
 
-KO = {"K01546": "kdpA", "K01547": "kdpB", "K01548": "kdpC", "K07646": "kdpD", "K07667": "kdpE"}
-GENES = ["kdpA", "kdpB", "kdpC", "kdpD", "kdpE"]
+KO = {"K01545": "kdpF", "K01546": "kdpA", "K01547": "kdpB", "K01548": "kdpC", "K07646": "kdpD", "K07667": "kdpE"}
+GENES = ["kdpF", "kdpA", "kdpB", "kdpC", "kdpD", "kdpE"]
 CORE = ["kdpA", "kdpB", "kdpC"]
-PFAM = {"PF03814": "kdpA", "PF02669": "kdpC"}
+PFAM = {"PF03814": "kdpA", "PF02669": "kdpC", "PF09604": "kdpF"}
 PFAM_NAME = {"PF03814": "KdpA", "PF02669": "KdpC"}
 COG = {"kdpA": "COG2060", "kdpB": "COG2216", "kdpC": "COG2156"}
 R8 = {"COG2060": (0.867, 0.308), "COG2216": (0.857, 0.308), "COG2156": (0.806, 0.308)}
@@ -84,8 +88,8 @@ AGREE = 0.90
 WHOLE = 0.80
 POWER = 0.80
 LAMBDAS = np.linspace(0.0, 1.0, 51)
-N_SIM_GENES = 2000
-MAX_FPR = 0.08       # rule 4, for simulations that did not set the cutoff
+N_SIM_GENES = 10000
+CALIBRATE = 0.75     # the cutoff is set at this share of the nominal rate
 SEED = 20261225
 
 RULES = """RULES FIXED BEFORE THIS RUN
@@ -96,7 +100,7 @@ RULES = """RULES FIXED BEFORE THIS RUN
      If it fails, no Kdp claim is made and the other verdicts do not count.
   2. EACH GENUS holds if a genome carrying kdpA, kdpB and kdpC is more common
      in amphibian than reference with Fisher p < 0.025 in each genus alone.
-  3. SYSTEM holds if, among amphibian loci with kdpA or kdpB that lie at least
+  3. CORE LOCUS holds if, among amphibian loci with kdpA or kdpB that lie at least
      3 genes from both contig ends, at least 80% have kdpA, kdpB and kdpC
      within 3 genes of each other on one strand. Fewer than 10 such loci:
      CANNOT BE JUDGED. Loci near a contig end are counted apart, because a
@@ -104,19 +108,22 @@ RULES = """RULES FIXED BEFORE THIS RUN
   4. RELATEDNESS holds if the host coefficient (same model as script 116) for
      the share of kdpA, kdpB, kdpC present is positive, below the simulated p
      cutoff, and positive in each genus. The cutoff starts at 0.05 and is
-     lowered until simulated false positives are at or below 0.05, both with
-     the three genes changing independently and with the locus moving as one
-     unit. The rate at the final cutoff is measured again in new simulations.
+     lowered until simulated false positives are at or below three quarters of
+     that (0.0375), both with the three genes changing independently and with
+     the locus moving as one unit. The rate at the final cutoff is measured
+     again in 10,000 new simulations per cell, and none may exceed the nominal
+     0.05. There is no tolerance above it.
      If rule 4 fails but the difference is positive at p < 0.05 without the
      tree: ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION. That does
      not show that ancestry explains it, and power for one locus is low.
      Otherwise NO DIFFERENCE DETECTED. If adding log10 N50 loses it:
-     FRAGMENTATION NOT EXCLUDED is added. If the cutoff falls below 0.0001 or
-     the new false positive rate is above 0.08, this part is NOT TESTED.
-  5. Wording. Rules 1, 2 and 3 all hold: "the Kdp locus is more prevalent in
-     amphibian genomes of both genera". Add "after accounting for relatedness"
+     FRAGMENTATION NOT EXCLUDED is added. If a new false positive rate is above
+     0.05, this part is NOT TESTED.
+  5. Wording. Rules 1, 2 and 3 all hold: "the KdpABC core genes are more
+     prevalent in amphibian genomes of both genera". Add "after accounting for relatedness"
      only if rule 4 holds. Rule 2 or 3 fails: report the genes, not a system.
-     Always a prevalence contrast, never an absence. Function, expression and
+     Never "the KdpFABC complex", because kdpF is not required. Always a
+     prevalence contrast, never an absence. Function, expression and
      any benefit to the host are not tested.
 """
 
@@ -471,7 +478,7 @@ CELLS = [(block, rate) for block in (0.0, 1.0) for rate in (5, 15, 40)]
 CUT = ALPHA
 for block, rate in CELLS:
     for pref in (0.5, 0.8):
-        CUT = min(CUT, np.quantile(gene_p([main], block, rate, pref, pref, rng)[0][2], ALPHA))
+        CUT = min(CUT, np.quantile(gene_p([main], block, rate, pref, pref, rng)[0][2], CALIBRATE * ALPHA))
 print("  CUTOFF p < %.5f" % CUT)
 print("  'block' 1 = kdpA, kdpB, kdpC gained and lost as one unit, 0 = independently.")
 print("  'changes' = mean redraws per gene over a genus tree. False positives are at")
@@ -487,7 +494,7 @@ for block, rate in CELLS:
     print("  %-6.0f %8d %15.3f %16.2f %20.2f"
           % (block, rate, fp, np.mean((a[2] < CUT) & (a[0] > 0)),
              np.mean((b[2] < ALPHA) & (b[0] > 0))))
-print("  highest false positive rate at the cutoff %.3f, target %.2f" % (worst, ALPHA))
+print("  highest false positive rate at the cutoff %.4f, limit %.2f" % (worst, ALPHA))
 
 # =========================================================== read the calls
 HEADER = re.compile(r"^>(\S+)_(\d+) # (\d+) # (\d+) # (-?1) #")
@@ -506,16 +513,22 @@ def read_genome(t):
             if line[0] == "*":
                 f = line.rstrip("\n").split("\t")
                 star[f[1]][f[2]] = float(f[4])
-    fam = defaultdict(set)
+    # hmmsearch writes the protein in column 1 and the Pfam model in columns 4
+    # and 5. hmmscan swaps them, so the program named in the file is checked.
+    fam, program = defaultdict(set), ""
     with open(pff) as fh:
         for line in fh:
-            if line[0] != "#" and ("PF03814" in line or "PF02669" in line):
+            if line.startswith("# Program:"):
+                program = line.split()[2]
+            if line[0] != "#" and any(a in line for a in PFAM):
                 f = line.split(None, 5)
                 acc = f[4].split(".")[0]
                 if acc in PFAM:
-                    if f[3] != PFAM_NAME[acc]:
+                    if f[3] != PFAM_NAME.get(acc, f[3]):
                         die("%s is named %s in the Pfam table" % (acc, f[3]))
                     fam[f[0]].add(acc)
+    if program != "hmmsearch":
+        die("Pfam table of %s was written by '%s', expected hmmsearch" % (gid, program))
     want = {g for g, k in star.items() if set(k) & set(KO)} | set(fam)
     place, last = {}, {}
     with open(t["proteome"]) as fh:
@@ -535,10 +548,11 @@ def read_genome(t):
     rows = []
     for pid in sorted(want):
         for ko in KO:
-            if ko in star.get(pid, {}):
+            called = star.get(pid, {})
+            if ko in called or (KO[ko] == "kdpF" and "PF09604" in fam.get(pid, ())):
                 contig, idx, strand, aa = place[pid]
                 rows.append(dict(pid=pid, gene=KO[ko], contig=contig, idx=idx, strand=strand,
-                                 aa=aa, best=max(star[pid], key=star[pid].get) == ko,
+                                 aa=aa, best=not called or max(called, key=called.get) == ko,
                                  pfam={PFAM[a] for a in fam.get(pid, ())},
                                  to_end=min(idx - 1, last[contig] - idx)))
     only_pfam = [PFAM[a] for pid in fam for a in fam[pid]
@@ -688,8 +702,8 @@ note("relatedness", "p_cutoff", "%.4g" % CUT)
 
 # ============================================================== verdicts
 b, _, p, _, _, _ = tests["main"]
-if CUT < 0.0001 or worst > MAX_FPR:
-    v4 = "NOT TESTED, the method is not calibrated for one locus on this tree"
+if worst > ALPHA:
+    v4 = "NOT TESTED, a simulated false positive rate is above the nominal 0.05"
 elif b[0] > 0 and p[0] < CUT and all(tests["only_" + g][0][0] > 0 for g in GENERA):
     v4 = "HOLDS"
     f = tests["main+log10_N50"]
@@ -706,11 +720,11 @@ ok3 = free_amph >= 10 and whole_amph >= WHOLE * free_amph
 v3 = ("CANNOT BE JUDGED, only %d loci away from contig ends" % free_amph if free_amph < 10 else
       "%s, %d of %d amphibian loci are whole" % ("HOLDS" if ok3 else "FAILS", whole_amph, free_amph))
 print("\n" + "=" * 74)
-for k, v in (("1 identity", v1), ("2 each genus", v2), ("3 system", v3), ("4 relatedness", v4)):
+for k, v in (("1 identity", v1), ("2 each genus", v2), ("3 core locus", v3), ("4 relatedness", v4)):
     print("VERDICT  %-14s %s" % (k, v))
     note("verdict", k, v)
 if ok1 and all(ok2) and ok3:
-    w = "the Kdp locus is more prevalent in amphibian genomes of both genera"
+    w = "the KdpABC core genes are more prevalent in amphibian genomes of both genera"
     if v4.startswith("HOLDS"):
         w += ", after accounting for relatedness"
         if "FRAGMENTATION" in v4:
@@ -746,4 +760,4 @@ with open(OUT_PROV, "w") as fh:
         fh.write("%s\t%s\n" % (k, v))
 for p in (OUT, OUT_SUM, OUT_PROV):
     print("wrote " + p)
-# KDP_FOCAL_CHECK_V2_20261225
+# KDP_FOCAL_CHECK_V3_20261228

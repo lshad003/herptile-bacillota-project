@@ -15,9 +15,13 @@ THIS IS A ROBUSTNESS CHECK, NOT AN INDEPENDENT TEST
   not new evidence from new data.
 
 METHOD
-  1. Each system is a set of orthologous groups (OGs), picked from annotation
-     only, never from the direction or q value of the R8 result.
-  2. Score of a genome = fraction of the OGs in the set that it carries.
+  1. Each system is a set of orthologous groups (OGs) from a fixed candidate
+     list. An OG is kept only if at least 80% of its own proteins in these
+     genomes carry direct evidence for the function (KofamScan call above
+     threshold, or a Pfam 38.2 domain at gathering threshold). The direction
+     and q value of the R8 result play no part.
+  2. A genome carries an OG only through a protein that has that evidence.
+     Score of a genome = fraction of the kept OGs that it carries.
   3. Generalised least squares, score ~ genus + host + completeness. Residual
      covariance comes from the protein tree within each genus (rooted at the
      genus stem, scaled to mean height 1). Pagel's lambda is estimated by REML:
@@ -38,25 +42,31 @@ THREE SEPARATE LIMITATIONS, KEPT SEPARATE
                          correct any score, and recovery of the tested genes
                          themselves is NOT controlled.
 
+WHY PROTEIN EVIDENCE
+  The eggNOG table gives domains and KOs gathered over a whole orthologous
+  group in many species. COG1490 (dtd) is listed with GGDEF that way. Those
+  labels do not show what the proteins in these genomes contain. The KofamScan
+  and Pfam files of work/annot_154 were made from the proteins themselves.
+
 WHAT THE GENE SETS CAN AND CANNOT SAY
-  type_IV_pilus_type  OGs whose most common gene name is pil*, the naming R8
-                      used. Pilus ATPases and platform proteins are related to
-                      those of type II secretion, competence and Tad pili, so
-                      every OG is listed with its names, KOs and domains. This
-                      is pilus-type machinery, not proven attachment.
-  c_di_GMP_domains    OGs with GGDEF or EAL domains. These suggest c-di-GMP
-                      metabolism. They do not show active signalling.
+  type_IV_pilus_core  best KO is a type IV pilus KO, not its type II secretion
+                      or competence relative. Pilus-type machinery, not proven
+                      attachment.
+  c_di_GMP_domains    proteins with a GGDEF or EAL domain. Possible c-di-GMP
+                      metabolism, not proven enzyme activity or signalling.
 
 TWO WAYS TO RUN
-  --sets-only  lists the members of each set and stops. No prevalence by host,
-               no score and no test, so membership can be audited blind.
-  (no option)  the full test.
+  --sets-only  tests every candidate OG against the protein evidence, writes
+               the include/exclude table and stops. Nothing is split by host.
+  (no option)  the full test. It needs that table committed, and stops if it
+               would now choose different OGs.
 
-Reads   ruminococcaceae-agent/work/focal_genus_pangenome/ and work/rep_tree/
+Reads   ruminococcaceae-agent/work/ (focal_genus_pangenome, annot_154,
+        cazy_focal, rep_tree)
 Writes  herptile-bacillota-project/results/within_genus_relatedness.tsv
         and _sets, _scores, _provenance (checksums, versions, commit)
-        with --sets-only: within_genus_relatedness_set_members.tsv only
-Runs on a login node in about a minute. One thread. Submits nothing.
+        with --sets-only: within_genus_relatedness_curation.tsv only
+Runs on a login node in a few minutes. One thread. Submits nothing.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -81,12 +91,17 @@ PRES = os.path.join(MATD, "presence_og_bacteria.tsv")
 UNIT = os.path.join(MATD, "unit_metadata.tsv")
 C2OG = os.path.join(MATD, "cluster_to_og.tsv")
 ANN = os.path.join(WORK, "eggnog/focal.emapper.annotations")
+CLU = os.path.join(WORK, "clu_covmode1_cluster.tsv")
+PDIR = os.path.join(WORK, "proteomes")
+TARGETS = os.path.join(ROOT, "work/cazy_focal/cazy_targets.tsv")
+KODIR = os.path.join(ROOT, "work/annot_154/kofam")
+PFDIR = os.path.join(ROOT, "work/annot_154/pfam")
 GDIR = os.path.join(WORK, "genomes")
 TREE = os.path.join(ROOT, "work/rep_tree/figure_tree.nwk")
 TMETA = os.path.join(ROOT, "work/rep_tree/figure_tree_metadata_genus.tsv")
 OUT = os.path.join(REPO, "results/within_genus_relatedness.tsv")
 OUT_PROV = os.path.join(REPO, "results/within_genus_relatedness_provenance.tsv")
-OUT_MEMB = os.path.join(REPO, "results/within_genus_relatedness_set_members.tsv")
+OUT_CUR = os.path.join(REPO, "results/within_genus_relatedness_curation.tsv")
 OUT_SETS = os.path.join(REPO, "results/within_genus_relatedness_sets.tsv")
 OUT_SCORES = os.path.join(REPO, "results/within_genus_relatedness_scores.tsv")
 
@@ -97,7 +112,7 @@ EXPECT_OGS = 3345
 EXPECT_TIPS = 1652
 AMPH_ARMS = {"herptile", "ehi_amphibian"}
 
-PRIMARY = ["flagellar_assembly", "type_IV_pilus_type", "c_di_GMP_domains"]
+PRIMARY = ["flagellar_assembly", "type_IV_pilus_core", "c_di_GMP_domains"]
 CONTROL = "translation_control"
 ALPHA = 0.05 / len(PRIMARY)
 TARGET = 0.25        # an MDE above this set fraction is marked LOW POWER
@@ -105,20 +120,51 @@ POWER = 0.80
 MIN_OGS = 3
 LAMBDAS = np.linspace(0.0, 1.0, 51)
 N_SIM = 2000
-N_SIM_GENES = 2000
-SIZES, RATES, BLOCKS = (6, 11, 25), (5, 15, 40), (0.0, 0.5, 1.0)
-MAX_FPR = 0.03       # rule 5, for simulations that did not set the cutoff
+N_SIM_GENES = 10000
+RATES, BLOCKS = (5, 15, 40), (0.0, 0.5, 1.0)
+CALIBRATE = 0.75     # cutoffs are set at this share of the nominal rate
 SEED = 20261225
 SETS_ONLY = "--sets-only" in sys.argv[1:]
+
+KEEP_SHARE = 0.80    # an OG is kept if this share of its proteins has evidence
+CANDIDATES = {
+    "flagellar_assembly": """COG0373 COG1157 COG1256 COG1291 COG1298 COG1317 COG1338
+        COG1344 COG1345 COG1360 COG1377 COG1516 COG1536 COG1558 COG1648 COG1677 COG1684
+        COG1749 COG1766 COG1815 COG1843 COG1868 COG1886 COG1987 COG3190 COG4786""".split(),
+    "type_IV_pilus_core": """COG1459 COG2165 COG2804 COG2805 COG3850 COG4968 COG4969
+        COG4972""".split(),
+    "c_di_GMP_domains": """COG0705 COG1490 COG1587 COG1691 COG1776 COG2199 COG2200 COG2202
+        COG2203 COG3287 COG3292 COG3434 COG3437 COG3629 COG3706 COG3887 COG4252
+        COG5001""".split()}
+# Left out whatever the evidence says, because the main function is another one.
+EXCLUDE = {
+    "COG0373": "hemA, tetrapyrrole synthesis",
+    "COG1648": "cysG/hemA, tetrapyrrole synthesis",
+    "COG3850": "mixes pilJ with other sensor kinases, sensing and not pilus machinery",
+    "COG1490": "dtd, D-aminoacyl-tRNA deacylase",
+    "COG1587": "cobA/hemC, tetrapyrrole synthesis",
+    "COG1691": "larB/cpmA, AIR carboxylase family",
+    "COG3887": "gdpP/yybT, degenerate GGDEF, cleaves c-di-AMP (PMID 19901023)"}
+# KOs that name the function itself. Relatives with their own KO do not count.
+FLAGELLAR_KO = set("""K02387 K02388 K02389 K02390 K02391 K02392 K02396 K02397 K02400 K02401
+    K02406 K02407 K02408 K02409 K02410 K02411 K02412 K02416 K02417 K02418 K02419 K02420
+    K02421 K02422 K02556 K02557""".split())
+PILUS_KO = set("K02650 K02652 K02653 K02655 K02662 K02669".split())
+# Pfam families specific to flagella. Families shared with type III secretion
+# or with other motors (FliP, Bac_export, FHIPEP, MotA_ExbB, OmpA) are not used.
+FLAGELLAR_PFAM = set("""Flagellin_N Flagellin_C FliD_N FliD_C Flg_bb_rod Flg_bbr_C FlaE FlgD
+    FlgD_ig FLgD_tudor FliE FliS FliO FliG_N FliG_M FliG_C FliM""".split())
+CDG_PFAM = {"PF00990": "GGDEF", "PF00563": "EAL"}
 
 RULES = """RULES FIXED BEFORE THIS RUN
   1. DETECTED: host coefficient positive (higher in amphibian), p below the
      cutoff in the pooled model with lambda estimated, AND positive in each
      genus fitted alone. Significance is not required in each genus.
      CUTOFF: 0.05/3, lowered to whatever value keeps the simulated false
-     positive rate at or below 0.05/3 in every cell of the gene gain and loss
-     table with none or half of the genes moving as one block. A second,
-     STRICT cutoff also covers all genes moving as one block, the worst case.
+     positive rate at or below three quarters of 0.05/3 (0.0125) in every cell
+     of the gene gain and loss table with none or half of the genes moving as
+     one block. A second, STRICT cutoff also covers all genes moving as one
+     block, the worst case.
      Both are set before any gene score is made. DETECTED is decided by the
      first and says whether the second is also passed.
   2. If rule 1 fails and the difference is positive with p below 0.05/3 when
@@ -133,13 +179,20 @@ RULES = """RULES FIXED BEFORE THIS RUN
      reported with it. No score is corrected.
   4. If adding log10 N50 loses p below the cutoff or the positive sign,
      DETECTED must be reported with FRAGMENTATION NOT EXCLUDED.
-  5. The false positive rate at the final cutoff is measured again in new
-     simulations with a different seed. If it is above 0.03 in any cell with
-     none or half of the genes in a block, or if the cutoff has to go below
-     0.0001, the script stops before any score.
+  5. The false positive rates at both cutoffs are measured again in 10,000 new
+     simulations per cell with a different seed. None may exceed the nominal
+     0.05/3. There is no tolerance above it: the margin comes from setting the
+     cutoffs at 0.0125. If one does exceed it, the script stops before any
+     score.
   6. A set with fewer than 3 OGs is not tested.
   7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
      cannot change a verdict. One-genus rows are used for their sign only.
+  8. GENE SETS. A candidate OG is kept if at least 80% of its proteins have
+     direct evidence: flagellar, best KO is a flagellar KO or a flagellum
+     specific Pfam domain; pilus, best KO is a type IV pilus KO; c-di-GMP, a
+     GGDEF (PF00990) or EAL (PF00563) domain in the protein itself. Below 80%
+     it is AMBIGUOUS and only listed. Seven OGs are excluded beforehand
+     because their main function is another one.
 """
 
 
@@ -171,6 +224,43 @@ def sha256(paths):
             for chunk in iter(lambda: fh.read(1 << 20), b""):
                 h.update(chunk)
     return h.hexdigest()
+
+
+def read_calls(gid):
+    """Direct evidence for each protein of one genome: the best KofamScan KO
+    above its threshold (highest score) and the Pfam accessions and names."""
+    ko, score, pfam, program = {}, {}, defaultdict(set), ""
+    with open(os.path.join(KODIR, gid + ".kofam.tsv")) as fh:
+        for line in fh:
+            if line[0] == "*":
+                f = line.rstrip("\n").split("\t")
+                if float(f[4]) > score.get(f[1], -1e9):
+                    ko[f[1]], score[f[1]] = f[2], float(f[4])
+    with open(os.path.join(PFDIR, gid + ".domtbl")) as fh:
+        for line in fh:
+            if line[0] == "#":
+                if line.startswith("# Program:"):
+                    program = line.split()[2]
+                continue
+            f = line.split(None, 5)
+            pfam[f[0]].add((f[4].split(".")[0], f[3]))
+    # hmmsearch puts the protein in column 1 and the Pfam model in columns 4
+    # and 5. hmmscan swaps them.
+    if program != "hmmsearch":
+        die("Pfam table of %s was written by '%s', expected hmmsearch" % (gid, program))
+    return ko, pfam
+
+
+def read_faa(path):
+    seqs, name = {}, None
+    with open(path) as fh:
+        for line in fh:
+            if line[0] == ">":
+                name = line[1:].split()[0]
+                seqs[name] = []
+            else:
+                seqs[name].append(line.strip())
+    return {k: "".join(v) for k, v in seqs.items()}
 
 
 def git(*args):
@@ -360,21 +450,33 @@ def mde(se, df):
 
 # ================================================================== inputs
 print(RULES)
-for p in (PRES, UNIT, C2OG, ANN, TREE, TMETA):
+for p in (PRES, UNIT, C2OG, ANN, CLU, TARGETS, TREE, TMETA):
     if not os.path.isfile(p):
         die("missing input " + p)
-if not os.path.isdir(GDIR):
-    die("missing folder " + GDIR)
+for p in (GDIR, PDIR, KODIR, PFDIR):
+    if not os.path.isdir(p):
+        die("missing folder " + p)
 if not os.path.isdir(REPO):
     die("missing folder " + REPO)
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
-for p in ((OUT_MEMB,) if SETS_ONLY else (OUT, OUT_SETS, OUT_SCORES, OUT_PROV)):
+for p in ((OUT_CUR,) if SETS_ONLY else (OUT, OUT_SETS, OUT_SCORES, OUT_PROV)):
     if os.path.exists(p):
         die("output exists, refusing to overwrite " + p)
 
 fastas = sorted(os.path.join(GDIR, f) for f in os.listdir(GDIR) if f.endswith(".fna"))
+focal = [t for t in read_tsv(TARGETS) if t["set"] == "focal125"]
+for t in focal:
+    for p in (os.path.join(KODIR, t["genome_id"] + ".kofam.tsv"),
+              os.path.join(PFDIR, t["genome_id"] + ".domtbl"), t["proteome"]):
+        if not os.path.isfile(p) or os.path.getsize(p) == 0:
+            die("missing or empty " + p)
 prov = provenance({"presence_og_bacteria.tsv": [PRES], "unit_metadata.tsv": [UNIT],
                    "cluster_to_og.tsv": [C2OG], "focal.emapper.annotations": [ANN],
+                   "clu_covmode1_cluster.tsv": [CLU], "cazy_targets.tsv": [TARGETS],
+                   "focal kofam files, by name": sorted(
+                       os.path.join(KODIR, t["genome_id"] + ".kofam.tsv") for t in focal),
+                   "focal pfam files, by name": sorted(
+                       os.path.join(PFDIR, t["genome_id"] + ".domtbl") for t in focal),
                    "figure_tree.nwk": [TREE], "figure_tree_metadata_genus.tsv": [TMETA],
                    "%d genome fastas, by name" % len(fastas): fastas})
 
@@ -426,82 +528,142 @@ with open(ANN) as fh:
                 ann[f[0]] = dict(zip(hdr, f))
 if hdr is None:
     die("no header line in the eggNOG annotations")
-for c in ("KEGG_Pathway", "Preferred_name", "PFAMs", "COG_category"):
+for c in ("Preferred_name", "COG_category"):
     if c not in hdr:
         die("column %s missing from the eggNOG annotations" % c)
 
-
-def marks(x):
-    pf = set(x["PFAMs"].split(","))
-    out = set()
-    if "ko02040" in x["KEGG_Pathway"].split(","):
-        out.add("flagellar_assembly")
-    if pf & {"GGDEF", "EAL"}:
-        out.add("c_di_GMP_domains")
-    if x["COG_category"] == "J":
-        out.add(CONTROL)
-    return out
-
-
-FIELDS = ("Preferred_name", "KEGG_ko", "PFAMs", "Description")
-hits, total = defaultdict(Counter), Counter()
-seen = defaultdict(lambda: {c: Counter() for c in FIELDS})
+gene, total, trans = defaultdict(Counter), Counter(), Counter()
+cluster_og = {}
+wanted = {o for v in CANDIDATES.values() for o in v}
 for row in read_tsv(C2OG):
     o = row["og_bacteria"]
+    if o in wanted:
+        cluster_og[row["cluster"]] = o
     if o in ogi and row["cluster"] in ann:
         x = ann[row["cluster"]]
         total[o] += 1
-        hits[o].update(marks(x))
-        for c in FIELDS:
-            if x.get(c, "-").strip() not in ("", "-"):
-                seen[o][c][x[c].strip()] += 1
-
-
-def top(o, field, k=1):
-    return "; ".join("%s (%d)" % v if k > 1 else v[0] for v in seen[o][field].most_common(k)) or "-"
-
-
-members = {}
-for s in PRIMARY + [CONTROL]:
-    if s == "type_IV_pilus_type":
-        # same naming as R8: the most common gene name among the OG's clusters
-        m = [o for o in ogs if re.match(r"^pil[A-Z]", top(o, "Preferred_name"))]
-    else:
-        # at least half of the OG's annotated clusters carry the mark
-        m = [o for o in ogs if total[o] and hits[o][s] * 2 >= total[o]]
-    if s == CONTROL:
-        m = [o for o in m if P[ogi[o]].mean() >= 0.5]
-    members[s] = m
-print("\nGENE SETS, from annotation only, host not used")
-for s, m in members.items():
-    print("  %-20s %3d OGs%s" % (s, len(m), "  (kept if in half of all genomes)" if s == CONTROL else ""))
-shared = [o for o in ogs if sum(o in members[s] for s in PRIMARY) > 1]
-print("  OGs in more than one primary set: %d %s" % (len(shared), " ".join(shared)))
-if len(members[CONTROL]) < 5:
+        trans[o] += x["COG_category"] == "J"
+        if x["Preferred_name"].strip() not in ("", "-"):
+            gene[o][x["Preferred_name"].strip()] += 1
+lost = sorted(wanted - set(ogi))
+if lost:
+    die("candidate OGs missing from the presence matrix: " + " ".join(lost))
+name_of = {o: gene[o].most_common(1)[0][0] if gene[o] else "-" for o in ogs}
+# negative control: at least half of the clusters are COG category J, and the
+# OG is in at least half of all genomes
+control = [o for o in ogs if total[o] and trans[o] * 2 >= total[o] and P[ogi[o]].mean() >= 0.5]
+if len(control) < 5:
     die("too few translation OGs for the negative control")
-print("\n  Members of the two sets whose specificity was questioned. Numbers are")
-print("  clusters carrying that label.")
-for s in ("type_IV_pilus_type", "c_di_GMP_domains"):
-    print("  " + s)
-    for o in members[s]:
-        print("    %-9s %3d clusters | %s | %s | %s | %s"
-              % (o, total[o], top(o, "Preferred_name", 4), top(o, "KEGG_ko", 3),
-                 top(o, "PFAMs", 2), top(o, "Description")[:70]))
-near = [o for o in ogs if o not in members["type_IV_pilus_type"] and
-        any(set(k.split(",")) & {"T2SSE", "T2SSF"} for k in seen[o]["PFAMs"])]
-print("  Left out: OGs with secretion ATPase or platform domains not named pil*")
-for o in near:
-    print("    %-9s %3d clusters | %s | %s" % (o, total[o], top(o, "Preferred_name", 4), top(o, "KEGG_ko", 3)))
+
+# ---------------------------------------------- evidence from the proteins
+unit_ix = {g: i for i, g in enumerate(names)}
+proteins = defaultdict(dict)          # genome -> protein -> candidate OG
+with open(CLU) as fh:
+    for line in fh:
+        rep, mem = line.rstrip("\n").split("\t")[:2]
+        if rep in cluster_og:
+            g, pid = mem.split("|", 1)
+            if g in unit_ix:
+                proteins[g][pid] = cluster_og[rep]
+target = {norm("%s__%s__%s" % (t["genus"], t["arm"], t["genome_id"])): t for t in focal}
+lost = [g for g in names if norm(g) not in target]
+if lost:
+    die("%d genomes are not in cazy_targets.tsv, first: %s" % (len(lost), lost[0]))
+
+
+def has_evidence(kind, ko, pfam):
+    if kind == "flagellar_assembly":
+        return ko in FLAGELLAR_KO or bool({n for _, n in pfam} & FLAGELLAR_PFAM)
+    if kind == "type_IV_pilus_core":
+        return ko in PILUS_KO
+    return bool({a for a, _ in pfam} & set(CDG_PFAM))
+
+
+kind_of = {o: s for s, v in CANDIDATES.items() for o in v}
+n_prot, n_good = Counter(), Counter()
+kos, fams = defaultdict(Counter), defaultdict(Counter)
+verified = {o: np.zeros(len(names)) for o in wanted}
+unmatched = n_all = 0
+cdg_all, cdg_in = 0, Counter()
+for g in names:
+    t = target[norm(g)]
+    ko, pfam = read_calls(t["genome_id"])
+    for pid, v in pfam.items():
+        for a, nm in v:
+            if a in CDG_PFAM and nm != CDG_PFAM[a]:
+                die("%s is named %s in the Pfam table" % (a, nm))
+    cdg_all += sum(bool({a for a, _ in v} & set(CDG_PFAM)) for v in pfam.values())
+    # The clusters and the annotation come from two Prodigal runs on the same
+    # genome, so proteins are matched by sequence, not by name.
+    clustered, annotated = read_faa(os.path.join(PDIR, g + ".faa")), defaultdict(list)
+    for pid, q in read_faa(t["proteome"]).items():
+        annotated[q].append(pid)
+    for pid, o in proteins[g].items():
+        if pid not in clustered:
+            die("protein %s of %s is not in its proteome" % (pid, g))
+        n_all += 1
+        same = annotated.get(clustered[pid])
+        if not same:
+            unmatched += 1
+            continue
+        q = pid if pid in same else same[0]
+        n_prot[o] += 1
+        kos[o][ko.get(q, "no KO")] += 1
+        fams[o].update({nm for _, nm in pfam.get(q, ())} or {"no Pfam"})
+        if has_evidence(kind_of[o], ko.get(q), pfam.get(q, set())):
+            n_good[o] += 1
+            verified[o][unit_ix[g]] = 1
+        cdg_in[o] += bool({a for a, _ in pfam.get(q, set())} & set(CDG_PFAM))
+print("\nPROTEIN EVIDENCE, all genomes together, host not used")
+print("  candidate proteins %d, without an identical annotated protein %d" % (n_all, unmatched))
+if unmatched > 0.01 * n_all:
+    die("more than 1% of the candidate proteins cannot be matched to the annotation")
+
+members, curation = {}, []
+for s in PRIMARY:
+    members[s] = []
+    for o in CANDIDATES[s]:
+        share = n_good[o] / float(n_prot[o]) if n_prot[o] else 0.0
+        if o in EXCLUDE:
+            what, why = "EXCLUDED", EXCLUDE[o]
+        elif share >= KEEP_SHARE:
+            what, why = "INCLUDED", "at least 80% of its proteins have direct evidence"
+            members[s].append(o)
+        else:
+            what, why = "AMBIGUOUS", "fewer than 80% of its proteins have direct evidence, not scored"
+        show = lambda c, k: "; ".join("%s (%d)" % v for v in c.most_common(k)) or "-"
+        curation.append((s, o, name_of[o], what, why, n_prot[o], n_good[o], "%.3f" % share,
+                         int(P[ogi[o]].sum()), int(verified[o].sum()), show(kos[o], 5), show(fams[o], 6)))
+members[CONTROL] = control
+CUR_COLS = ("set", "og", "eggnog_name", "decision", "reason", "n_proteins", "n_with_evidence",
+            "share", "genomes_in_R8_matrix", "genomes_with_evidence", "best_KOs", "pfam_domains")
+for s in PRIMARY:
+    print("\n  %s, %d kept" % (s, len(members[s])))
+    print("    %-9s %-8s %-10s %8s %6s %13s  %s" % ("og", "name", "decision", "proteins", "share",
+                                                "genomes", "best KOs | Pfam domains"))
+    for r in curation:
+        if r[0] == s:
+            print("    %-9s %-8s %-10s %8d %6s %5d of %4d  %s | %s"
+                  % (r[1], r[2][:8], r[3], r[5], r[7], r[9], r[8],
+                     "; ".join(r[10].split("; ")[:3]), "; ".join(r[11].split("; ")[:3])))
+print("\n  genomes = with an evidenced protein, of those carrying the OG in the R8 matrix")
+print("  %s, %d OGs" % (CONTROL, len(control)))
+print("  proteins with a GGDEF or EAL domain in these genomes: %d, of which in kept OGs: %d"
+      % (cdg_all, sum(cdg_in[o] for o in members["c_di_GMP_domains"])))
 if SETS_ONLY:
-    with open(OUT_MEMB, "w") as fh:
-        fh.write("set\tog\tn_clusters\tnames\tkos\tpfams\tdescription\n")
-        for s, m in list(members.items()) + [("left_out_secretion_domains", near)]:
-            for o in m:
-                fh.write("\t".join((s, o, str(total[o]), top(o, "Preferred_name", 6), top(o, "KEGG_ko", 6),
-                                    top(o, "PFAMs", 4), top(o, "Description"))) + "\n")
-    print("wrote " + OUT_MEMB)
+    with open(OUT_CUR, "w") as fh:
+        fh.write("\t".join(CUR_COLS) + "\n")
+        for r in curation:
+            fh.write("\t".join(map(str, r)) + "\n")
+    print("wrote " + OUT_CUR)
     print("SETS ONLY, stopped before any score, prevalence by host or test")
     sys.exit(0)
+rel = os.path.relpath(OUT_CUR, REPO)
+if not os.path.isfile(OUT_CUR) or not git("ls-files", "--", rel) or git("status", "--porcelain", "--", rel):
+    die("the gene set table must be made with --sets-only and committed first")
+if [(r["og"], r["decision"]) for r in read_tsv(OUT_CUR)] != [(r[1], r[3]) for r in curation]:
+    die("the gene sets differ from the committed table " + rel)
+print("  gene sets are the same as in the committed table")
 
 tip_of = defaultdict(list)
 for m in read_tsv(TMETA):
@@ -572,23 +734,9 @@ for g in GENERA:
               % (g, lab, np.median(comp[ix]), 10 ** np.median(logn50[ix])))
 
 # =============================================== power, before any score
-print("\nPOWER ON THE REAL TREE, before any gene score is made")
-print("  %d simulated traits per cell, p < %.4f, lambda estimated each time." % (N_SIM, ALPHA))
-print("  Effects are in residual standard deviations.")
-rng = np.random.default_rng(SEED)
-main = GLS(X_main, C)
-print("  %-12s %14s %9s %9s %9s" % ("true lambda", "false positive", "0.5 SD", "1.0 SD", "1.5 SD"))
-for lam in (0.0, 0.25, 0.5, 0.75, 1.0):
-    V = lam * C
-    np.fill_diagonal(V, np.diag(C) + 1e-8)
-    noise = np.linalg.cholesky(V) @ rng.standard_normal((n, N_SIM))
-    line = []
-    for eff in (0.0, 0.5, 1.0, 1.5):
-        b, _, p, _, _, _ = main.fit(noise + eff * host[:, None], HOST)
-        line.append(np.mean(p < ALPHA) if eff == 0 else np.mean((p < ALPHA) & (b > 0)))
-    print("  %-12.2f %14.3f %9.2f %9.2f %9.2f" % ((lam,) + tuple(line)))
-
 naive = GLS(X_main, C, np.array([0.0]))
+main = GLS(X_main, C)
+rng = np.random.default_rng(SEED)
 
 
 def gene_p(model, size, rate, block, p_amph, p_ref, rng):
@@ -597,46 +745,64 @@ def gene_p(model, size, rate, block, p_amph, p_ref, rng):
     return [m.fit(Y, HOST) for m in model]
 
 
+SIZES = sorted({len(members[s]) for s in PRIMARY if len(members[s]) >= MIN_OGS})
+if not SIZES:
+    die("no gene set has %d or more OGs left" % MIN_OGS)
 CELLS = [(size, block, rate) for size in SIZES for block in BLOCKS for rate in RATES]
 CUT = STRICT = ALPHA
 for size, block, rate in CELLS:
     for pref in (0.5, 0.8):
-        q = np.quantile(gene_p([main], size, rate, block, pref, pref, rng)[0][2], ALPHA)
+        q = np.quantile(gene_p([main], size, rate, block, pref, pref, rng)[0][2], CALIBRATE * ALPHA)
         STRICT = min(STRICT, q)
         if block < 1:
             CUT = min(CUT, q)
-print("\n  Genes gained and lost along the tree, %d sets per cell. 'changes' = mean" % N_SIM_GENES)
-print("  redraws per gene over a genus tree. 'block' = share of the genes gained")
-print("  and lost as one unit.")
-print("  CUTOFF used from here on: p < %.5f. STRICT cutoff: p < %.5f" % (CUT, STRICT))
-if CUT < 0.0001:
-    die("rule 5, the cutoff would have to be %.2g" % CUT)
-print("  False positives: same preference in both hosts, 0.5 or 0.8, worse of the")
-print("  two, at the final cutoff, in NEW simulations that did not set it.")
-print("  Power: preference 0.90 amphibian, 0.35 reference, close to R8 pilC.")
-print("  %-6s %6s %8s %15s %16s %20s" % ("genes", "block", "changes", "false positive",
-                                         "power at cutoff", "power, tree ignored"))
-check, worst = np.random.default_rng(SEED + 1), 0.0
+print("\nPOWER ON THE REAL TREE, before any gene score is made")
+print("  CUTOFF used from here on: p < %.3g. STRICT cutoff: p < %.3g" % (CUT, STRICT))
+print("\n  Normally distributed traits, %d per cell, at the cutoff, lambda estimated" % N_SIM)
+print("  each time. Effects are in residual standard deviations.")
+print("  %-12s %14s %9s %9s %9s" % ("true lambda", "false positive", "0.5 SD", "1.0 SD", "1.5 SD"))
+for lam in (0.0, 0.25, 0.5, 0.75, 1.0):
+    V = lam * C
+    np.fill_diagonal(V, np.diag(C) + 1e-8)
+    noise = np.linalg.cholesky(V) @ rng.standard_normal((n, N_SIM))
+    line = []
+    for eff in (0.0, 0.5, 1.0, 1.5):
+        b, _, p, _, _, _ = main.fit(noise + eff * host[:, None], HOST)
+        line.append(np.mean(p < CUT) if eff == 0 else np.mean((p < CUT) & (b > 0)))
+    print("  %-12.2f %14.4f %9.2f %9.2f %9.2f" % ((lam,) + tuple(line)))
+print("\n  Genes gained and lost along the tree, %d sets per cell. 'genes' = the real" % N_SIM_GENES)
+print("  set sizes. 'changes' = mean redraws per gene over a genus tree. 'block' =")
+print("  share of the genes gained and lost as one unit. False positives: same")
+print("  preference in both hosts, 0.5 or 0.8, worse of the two, in NEW simulations")
+print("  that did not set the cutoffs. Power: preference 0.90 amphibian, 0.35")
+print("  reference, close to R8 pilC.")
+print("  %-6s %6s %8s %16s %16s %10s %13s" % ("genes", "block", "changes", "false positive",
+                                               "at STRICT", "power", "tree ignored"))
+check, worst, worst_strict = np.random.default_rng(SEED + 1), 0.0, 0.0
 for size, block, rate in CELLS:
-    fp = max(np.mean(gene_p([main], size, rate, block, pref, pref, check)[0][2] < CUT)
-             for pref in (0.5, 0.8))
+    ps = [gene_p([main], size, rate, block, pref, pref, check)[0][2] for pref in (0.5, 0.8)]
+    fp, fs = (max(np.mean(p < c) for p in ps) for c in (CUT, STRICT))
+    worst_strict = max(worst_strict, fs)
     if block < 1:
         worst = max(worst, fp)
     a, b = gene_p([main, naive], size, rate, block, 0.90, 0.35, check)
-    print("  %-6d %6.1f %8d %15.4f %16.2f %20.2f"
-          % (size, block, rate, fp, np.mean((a[2] < CUT) & (a[0] > 0)),
+    print("  %-6d %6.1f %8d %16.4f %16.4f %10.2f %13.2f"
+          % (size, block, rate, fp, fs, np.mean((a[2] < CUT) & (a[0] > 0)),
              np.mean((b[2] < ALPHA) & (b[0] > 0))))
-if worst > MAX_FPR:
-    die("rule 5, false positive rate %.4f at the final cutoff" % worst)
-print("  Rows with block 1.0 are the worst case and are covered by the STRICT cutoff.")
-print("  rule 5 passed, highest false positive rate at the cutoff %.4f, target %.4f" % (worst, ALPHA))
+print("  Rows with block 1.0 are covered by the STRICT cutoff only.")
+print("  highest false positive rate %.4f at the cutoff, %.4f at STRICT, limit %.4f"
+      % (worst, worst_strict, ALPHA))
+if max(worst, worst_strict) > ALPHA:
+    die("rule 5, a false positive rate is above the nominal %.4f" % ALPHA)
+print("  rule 5 passed")
 
 a, r = P[ogi["COG1459"]][host == 1].mean(), P[ogi["COG1459"]][host == 0].mean()
 print("\nCHECK pilC COG1459 prevalence %.3f / %.3f, R8 has 0.908 / 0.346" % (a, r))
 if abs(a - 0.908) > 0.001 or abs(r - 0.346) > 0.001:
     die("presence matrix does not reproduce R8")
 
-scores = {s: P[[ogi[o] for o in m]].mean(0) for s, m in members.items() if len(m) >= MIN_OGS}
+V_OG = {o: verified[o] if o in verified else P[ogi[o]] for m in members.values() for o in m}
+scores = {s: np.mean([V_OG[o] for o in m], axis=0) for s, m in members.items() if len(m) >= MIN_OGS}
 
 # ================================================================= tests
 frag = GLS(X_frag, C)
@@ -676,7 +842,7 @@ for s, y in scores.items():
     fits[s] = d
 
 print("\nRESULTS. host_diff = amphibian minus reference, as a fraction of the set.")
-print("  MDE = smallest difference this model finds with 80%% power at p < %.4f." % CUT)
+print("  MDE = smallest difference this model finds with 80%% power at p < %.3g." % CUT)
 print("  %-20s %-26s %9s %7s %9s %7s %6s" % ("set", "model", "host_diff", "SE", "p", "lambda", "MDE"))
 for t in table:
     print("  %-20s %-26s %+9.3f %7.3f %9.2g %7.2f %6.2f"
@@ -735,8 +901,8 @@ with open(OUT_SETS, "w") as fh:
     fh.write("set\tog\tgene\t" + "\t".join("%s_%s" % c for c in cols) + "\n")
     for s, m in members.items():
         for o in m:
-            prev = [np.mean([P[ogi[o], i] for i in gidx[g] if units[i]["group"] == h]) for g, h in cols]
-            fh.write("%s\t%s\t%s\t%s\n" % (s, o, top(o, "Preferred_name"),
+            prev = [np.mean([V_OG[o][i] for i in gidx[g] if units[i]["group"] == h]) for g, h in cols]
+            fh.write("%s\t%s\t%s\t%s\n" % (s, o, name_of[o],
                                            "\t".join("%.3f" % v for v in prev)))
 with open(OUT_SCORES, "w") as fh:
     fh.write("genome\tgenus\tgroup\tcompleteness\tn50\t" + "\t".join(scores) + "\n")
@@ -750,4 +916,4 @@ with open(OUT_PROV, "w") as fh:
         fh.write("%s\t%s\n" % (k, v))
 for p in (OUT, OUT_SETS, OUT_SCORES, OUT_PROV):
     print("wrote " + p)
-# WITHIN_GENUS_RELATEDNESS_V2_20261225
+# WITHIN_GENUS_RELATEDNESS_V3_20261228
