@@ -303,6 +303,16 @@ The gene sets in this step were selected from Step 5, so these are robustness
 checks and not independent discoveries. They describe associations with host
 origin, and differential recovery of the tested genes is not excluded.
 
+**Protein counts.** The same amphibian genomes also encode more proteins with
+GGDEF or EAL domains (count plus one 3.80 times higher, 95% interval 2.87 to
+5.02, p = 2.9e-16) and more distinct domain combinations on them (2.91 times,
+2.18 to 3.88, p = 3.5e-11). Both differences hold in each genus, when only
+complete proteins are counted, and with relatedness fixed at its maximum.
+Whether the combinations are more numerous than the number of proteins predicts
+cannot be judged, because too few genomes of the two groups have similar
+protein numbers. This test followed from the medians of the same genomes. It
+describes predicted proteins, not signaling activity.
+
 | File | Purpose |
 |---|---|
 | `scripts/113_variance_partition_all_arms.py` | Variation in protein-cluster content split between genus and genome set |
@@ -313,6 +323,8 @@ origin, and differential recovery of the tested genes is not excluded.
 | `scripts/118_genome_size_within_genus.py` | Genome size compared within the focal genera |
 | `scripts/119_pyrg_thyx_check.py` | Sequence check of pyrG and thyX in Angelakisella, and the two pyrG lists |
 | `scripts/test_119_pyrg_thyx_check.py` | Unit tests for the script above |
+| `scripts/120_cdg_protein_counts.py` | Number of GGDEF/EAL proteins and of their domain combinations, tested with relatedness and completeness |
+| `scripts/test_120_cdg_protein_counts.py` | Unit tests for the script above |
 
 Output: tables in `results/` and run logs in `logs/`
 
