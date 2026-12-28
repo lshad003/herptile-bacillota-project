@@ -202,9 +202,11 @@ permuted-label controls produced zero significant groups. Eight orthologous
 groups were near-fixed in the amphibian clade and near-absent elsewhere,
 including an adjacent kdpAB potassium-transport locus, which also occurs
 in 2 of the 26 non-amphibian genomes, and an FkbH-like family, which occurs
-in none of them. Reference-enriched groups also showed coordinated differences in
-biosynthetic functions, including chorismate- and pyrimidine-synthesis
-genes.
+in none of them. Reference-enriched groups included the chorismate-synthesis genes aroB, aroC
+and aroF, which were not detected in the amphibian genomes by profile search.
+The distribution of pyrG and thyX is not interpreted, because housekeeping
+gene recovery in the amphibian genomes fell below the preset threshold
+(Step 8).
 
 | File | Purpose |
 | --- | --- |
@@ -262,6 +264,57 @@ contiguity within sets.
 | `scripts/86_make_step7_table.py` | Supplementary table S10 |
 
 Output: `figures/Figure_bgc_contiguity.pdf`, `tables/TableS10`
+
+
+### Step 8. Closing checks
+
+These analyses test how far the earlier comparisons hold once genus, genome
+completeness and relatedness are taken into account. Each script prints its
+decision rules before its results, and a rule that is not met is reported as
+such.
+
+**Main result.** Across 1,608 genomes, genus explains far more variation in
+protein-cluster content than genome set does after genus (adjusted R2 0.360
+against 0.004), although most variation is unexplained and the two terms are
+not cleanly separable. All 14 EHI newt genera also occur in the wild catalog
+(2.4 expected by chance), while the overlap of the wild and EHI mammal genera
+is not distinguishable from chance. Direction agreement between the focal
+genera and Angelakisella does not establish independent recurrence, because
+groups significant in neither comparison also agreed more often than the fixed
+50% limit (57.2%).
+
+In Anaerotruncus and UBA866 (98 amphibian and 26 reference genomes), two gene
+sets and one locus chosen from Step 5 remain more prevalent in amphibian
+genomes after genus, completeness and relatedness are modelled: genes with
+GGDEF or EAL domains (+0.338 of the set, p = 2.5e-10), flagellar genes (+0.339,
+p = 9.9e-05) and the kdpABC core genes (+0.520, p = 6.0e-07). The flagellar
+difference is not significant in UBA866 alone (p = 0.099). With relatedness
+fixed at its maximum, the flagellar (p = 0.0065) and kdpABC (p = 0.18)
+differences no longer pass their cutoffs. The type IV pilus set was not tested,
+because no orthologous group met the evidence rule. No genome size difference
+was detected (+7.5%, 95% interval -4.3 to +20.8%, p = 0.22), which does not
+show that sizes are the same.
+
+In Angelakisella, pyrG and thyX cannot be judged: housekeeping gene recovery in
+the amphibian genomes was 65.2%, below the preset 70%. KofamScan and Pfam
+identify pyrG in the same 24 of the 125 focal genomes.
+
+The gene sets in this step were selected from Step 5, so these are robustness
+checks and not independent discoveries. They describe associations with host
+origin, and differential recovery of the tested genes is not excluded.
+
+| File | Purpose |
+|---|---|
+| `scripts/113_variance_partition_all_arms.py` | Variation in protein-cluster content split between genus and genome set |
+| `scripts/114_genus_overlap_null.py` | Genus overlap between catalogs against two chance models |
+| `scripts/115_direction_agreement_r8_r15.py` | Direction agreement between focal genera and Angelakisella |
+| `scripts/116_within_genus_relatedness.py` | Gene sets tested with relatedness and completeness |
+| `scripts/117_kdp_focal_check.py` | Kdp gene identity, prevalence, locus structure and relatedness |
+| `scripts/118_genome_size_within_genus.py` | Genome size compared within the focal genera |
+| `scripts/119_pyrg_thyx_check.py` | Sequence check of pyrG and thyX in Angelakisella, and the two pyrG lists |
+| `scripts/test_119_pyrg_thyx_check.py` | Unit tests for the script above |
+
+Output: tables in `results/` and run logs in `logs/`
 
 
 ## Software
