@@ -13,7 +13,8 @@ QUESTION
 ESTIMATED SIZE = assembled length x (1 - contamination) / completeness, with
   CheckM2 1.1.0 values for every genome. Assembled length alone would make the
   less complete group look smaller. The estimate is still an estimate: it
-  assumes that missing marker genes and missing sequence go together.
+  assumes that missing marker genes and missing sequence go together. It is a
+  proxy, not a reconstruction of the true genome length.
 
 WHY ONLY TWO GENERA ARE TESTED
   They are the only ones where amphibian and reference genomes interleave in
@@ -24,6 +25,8 @@ WHY ONLY TWO GENERA ARE TESTED
 SAME GENOMES AND MODEL AS SCRIPT 116
   log2 size ~ genus + host + completeness, 98 amphibian and 26 reference
   genomes, covariance from the tree within each genus, Pagel lambda by REML.
+  Two CheckM2 reports are read. The two tested genera use the report made for
+  the 125 focal genomes. The other genera use the report made for all arms.
   results/assembly_quality_all_arms.tsv is not used, because it has no
   completeness. Lengths here come from the fasta files and CheckM2.
 
@@ -99,10 +102,16 @@ RULES = """RULES FIXED BEFORE THIS RUN
   5. If the sign changes among near-complete genomes (completeness at least
      90%, contamination at most 5%): DEPENDS ON INCOMPLETE GENOMES is added.
      Fewer than 5 such genomes in one of the four groups: that check CANNOT BE
-     JUDGED, and this is added instead.
+     JUDGED, and this is added instead. The size difference, 95% interval and
+     p value in these genomes are always reported, with whether p is below the
+     same cutoff. That does not change the verdict: fewer genomes give less
+     power, so losing significance alone is not evidence against a difference.
   6. Rows marked "context" cannot change the verdict. The other genera are
      described only.
-  7. Size is an association with host. No cause (genome reduction, gene gain,
+  7. INPUT LIMITS. 0 < completeness <= 100, 0 <= contamination < 100, assembled
+     length and N50 above 0, and a finite estimate above 0, for every genome of
+     both CheckM2 reports that is used. One value outside stops the script.
+  8. Size is an association with host. No cause (genome reduction, gene gain,
      host adaptation) can be read from it.
 """
 
@@ -311,10 +320,19 @@ prov = provenance({"unit_metadata.tsv": [UNIT], "focal quality_report.tsv": [QUA
 
 def read_quality(path):
     rows = read_tsv(path)
-    for c in ("Name", "Completeness", "Contamination", "Genome_Size"):
+    for c in ("Name", "Completeness", "Contamination", "Genome_Size", "Contig_N50"):
         if not rows or c not in rows[0]:
             die("%s has no column %s" % (path, c))
     return rows
+
+
+def valid(name, length, completeness, contamination, n50):
+    """Stops on a value that would give a meaningless size. nan fails every test."""
+    if not (0 < completeness <= 100 and 0 <= contamination < 100
+            and 0 < length < np.inf and 0 < n50 < np.inf
+            and 0 < size(length, completeness, contamination) < np.inf):
+        die("value outside the limits of rule 7 for %s: length %s, completeness %s, "
+            "contamination %s, N50 %s" % (name, length, completeness, contamination, n50))
 
 
 def size(length, completeness, contamination):
@@ -339,9 +357,6 @@ lost = [g for g in names if norm(g) not in fna]
 if lost:
     die("%d genomes have no staged fasta, first: %s" % (len(lost), lost[0]))
 size_bp, n50 = (np.array(v, float) for v in zip(*[length_and_n50(fna[norm(g)]) for g in names]))
-if size_bp.min() <= 0:
-    die("a genome fasta has no sequence")
-logn50 = np.log10(n50)
 quality = {norm(re.sub(r"\.(fna|fa)(\.gz)?$", "", q["Name"])): q for q in read_quality(QUAL)}
 lost = [g for g in names if norm(g) not in quality]
 if lost:
@@ -350,6 +365,12 @@ rows = [quality[norm(g)] for g in names]
 cont = np.array([float(q["Contamination"]) for q in rows])
 if np.abs(comp - [float(q["Completeness"]) for q in rows]).max() > 0.05:
     die("completeness differs between unit_metadata.tsv and the CheckM2 report")
+for i, g in enumerate(names):
+    valid(g, size_bp[i], comp[i], cont[i], n50[i])
+logn50 = np.log10(n50)
+print("  quality source, tested genera: " + os.path.relpath(QUAL, ROOT))
+print("  completeness %.1f to %.1f, contamination %.1f to %.1f, all %d genomes inside the limits"
+      % (comp.min(), comp.max(), cont.min(), cont.max(), len(names)))
 off = np.abs(size_bp / [float(q["Genome_Size"]) for q in rows] - 1).max()
 print("  fasta length against CheckM2 Genome_Size, largest difference %.3f%%" % (100 * off))
 if off > 0.01:
@@ -414,6 +435,36 @@ n50_s = logn50 - logn50.mean()
 X_main = np.c_[one, genus2, host, comp_s]
 HOST = 2
 near = (comp >= NEAR_COMP) & (cont <= NEAR_CONT)
+
+# =============== other genera, read and validated before anything is compared
+def bare(raw, arm):
+    x = re.sub(r"\.(fna|fa)(\.gz)?$", "", raw.strip())
+    x = x.split("|")[-1] if arm == "gtdb_ref" else x
+    return norm(re.sub(r"^(RS_|GB_)", "", x))
+
+
+arm_of = {v: k for k, v in PREFIX.items()}
+quality_all = read_quality(QUAL_ALL)
+if len(quality_all) != EXPECT_QUAL_ALL:
+    die("expected %d rows in the all arms CheckM2 report, got %d" % (EXPECT_QUAL_ALL, len(quality_all)))
+by_id = {}
+for q in quality_all:
+    pre, _, rest = q["Name"].partition("__")
+    if pre in arm_of:
+        by_id[(arm_of[pre], bare(rest, arm_of[pre]))] = q
+groups, lost = defaultdict(list), Counter()
+for t in read_tsv(TMETA):
+    if t["arm"] not in PREFIX or t["genus"] in UNASSIGNED or t["genus"] in GENERA:
+        continue
+    key = (t["genus"], "amphibian" if t["arm"] in AMPH_ARMS else "reference")
+    q = by_id.get((t["arm"], bare(t["genome"], t["arm"])))
+    if q is None:
+        lost[key] += 1
+    else:
+        bp, c, k = float(q["Genome_Size"]), float(q["Completeness"]), float(q["Contamination"])
+        valid(q["Name"], bp, c, k, float(q["Contig_N50"]))
+        groups[key].append((size(bp, c, k) / 1e6, c))
+print("  other genera: %d genomes inside the limits" % sum(len(v) for v in groups.values()))
 
 # ============================================== power, before any size is made
 print("\nPOWER ON THE REAL TREE, before any genome size is compared")
@@ -508,34 +559,10 @@ else:
     verdict = "NO DIFFERENCE DETECTED, which does not show that sizes are the same"
 
 # ============================================================== other genera
-def bare(raw, arm):
-    x = re.sub(r"\.(fna|fa)(\.gz)?$", "", raw.strip())
-    x = x.split("|")[-1] if arm == "gtdb_ref" else x
-    return norm(re.sub(r"^(RS_|GB_)", "", x))
-
-
-arm_of = {v: k for k, v in PREFIX.items()}
-quality_all = read_quality(QUAL_ALL)
-if len(quality_all) != EXPECT_QUAL_ALL:
-    die("expected %d rows in the all arms CheckM2 report, got %d" % (EXPECT_QUAL_ALL, len(quality_all)))
-by_id = {}
-for q in quality_all:
-    pre, _, rest = q["Name"].partition("__")
-    if pre in arm_of:
-        by_id[(arm_of[pre], bare(rest, arm_of[pre]))] = q
-groups, lost = defaultdict(list), Counter()
-for t in read_tsv(TMETA):
-    if t["arm"] not in PREFIX or t["genus"] in UNASSIGNED or t["genus"] in GENERA:
-        continue
-    key = (t["genus"], "amphibian" if t["arm"] in AMPH_ARMS else "reference")
-    q = by_id.get((t["arm"], bare(t["genome"], t["arm"])))
-    if q is None:
-        lost[key] += 1
-    else:
-        c, k = float(q["Completeness"]), float(q["Contamination"])
-        groups[key].append((size(float(q["Genome_Size"]), c, k) / 1e6, c))
 print("\nOTHER GENERA with at least %d genomes on each side, medians only, NOT TESTED" % MIN_SIDE)
 print("  Host and lineage cannot be separated in these genera.")
+print("  quality source, other genera: " + os.path.relpath(QUAL_ALL, ROOT))
+print("  This is a different CheckM2 report from the one used for the tested genera.")
 print("  %-18s %11s %11s %13s %13s %9s" % ("genus", "n amphibian", "n reference", "Mb amphibian",
                                           "Mb reference", "no match"))
 other = []
@@ -550,6 +577,17 @@ for g in sorted({k[0] for k in list(groups) + list(lost)}):
 
 print("\n" + "=" * 74)
 print("VERDICT  genome size  " + verdict)
+if near_ok:
+    t = table["near-complete genomes only"]
+    near_text = ("%d genomes, %+.1f%%, 95%% interval %.1f%% to %.1f%%, p %.2g, %s the cutoff"
+                 % (t["n"], percent(t["b"]), percent(t["lo"]), percent(t["hi"]), t["p"],
+                    "below" if t["p"] < CUT else "not below"))
+else:
+    near_text = "cannot be judged, fewer than %d genomes in one of the four groups" % MIN_CELL
+print("NEAR-COMPLETE GENOMES  " + near_text)
+if near_ok and t["p"] >= CUT:
+    print("         Fewer genomes give less power. This alone is not evidence against a difference.")
+print("QUALITY SOURCES  The tested genera and the other genera use different CheckM2 reports.")
 print("CAVEATS  Seven and five host changes are few, and the tree is treated as known.")
 print("         Completeness from marker genes does not see missing accessory genes, so")
 print("         sizes of genomes assembled from metagenomes may be underestimated.")
@@ -575,8 +613,9 @@ with open(OUT_OTHER, "w") as fh:
         fh.write("\t".join(map(str, r)) + "\n")
 with open(OUT_PROV, "w") as fh:
     fh.write("item\tvalue\n")
-    for k, v in prov + [("p_cutoff", "%.5g" % CUT)]:
+    for k, v in prov + [("p_cutoff", "%.5g" % CUT), ("near_complete_check", near_text),
+                        ("quality_source_tested_genera", QUAL), ("quality_source_other_genera", QUAL_ALL)]:
         fh.write("%s\t%s\n" % (k, v))
 for p in (OUT, OUT_GEN, OUT_OTHER, OUT_PROV):
     print("wrote " + p)
-# GENOME_SIZE_WITHIN_GENUS_V1_20261228
+# GENOME_SIZE_WITHIN_GENUS_V2_20261228
