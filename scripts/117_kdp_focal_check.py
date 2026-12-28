@@ -27,15 +27,21 @@ WHAT "CORE" MEANS HERE
   It does not test recovery of the whole KdpFABC complex.
   kdpF (K01545 or Pfam PF09604) is looked for and reported, never required.
   It is about 30 residues, at the lower limit of what Prodigal calls, so not
-  finding it says nothing about whether the genome has it.
+  finding it says nothing about whether the genome has it. A genome without a
+  call gets NA in the table, never 0.
   kdpD and kdpE are the sensor and regulator, not part of the transporter, and
   some Bacillota control kdpFABC without them, through a c-di-AMP riboswitch
   (Bacillus thuringiensis, PMC6488665). They are reported, not required.
 
+ONE OPTION
+  --check-only  confirms the kdpF identifiers in the installed KEGG and Pfam
+                databases and stops. The full run does the same check first.
+
 Reads   ruminococcaceae-agent/work/ (annot_154, cazy_focal, focal_genus_pangenome, rep_tree)
+        /srv/projects/db KEGG 97.0 ko_list and Pfam 38.2 Pfam-A.hmm (identifiers only)
 Writes  herptile-bacillota-project/results/kdp_focal_check.tsv (one row per genome)
         and _summary, _provenance (checksums, versions, commit)
-Runs on a login node in about a minute. One thread. Submits nothing.
+One thread, a few minutes, under 1 GB of memory. Submits nothing.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -54,6 +60,10 @@ import dendropy
 
 ROOT = "/bigdata/stajichlab/lshad003/ruminococcaceae-agent"        # data, read only
 REPO = "/bigdata/stajichlab/lshad003/herptile-bacillota-project"   # outputs
+DB = "/srv/projects/db"                                            # installed databases
+KOLIST = os.path.join(DB, "KEGG/97.0/ko_list")
+KOPROF = os.path.join(DB, "KEGG/97.0/profiles")
+PFAMDB = os.path.join(DB, "pfam/2026-01-27-Pfam38.2/Pfam-A.hmm")
 WORK = os.path.join(ROOT, "work/focal_genus_pangenome")
 PRES = os.path.join(WORK, "matrices/presence_og_bacteria.tsv")
 UNIT = os.path.join(WORK, "matrices/unit_metadata.tsv")
@@ -360,12 +370,69 @@ fastas = sorted(os.path.join(GDIR, f) for f in os.listdir(GDIR) if f.endswith(".
 focal = [t for t in read_tsv(TARGETS) if t["set"] == "focal125"]
 
 
+def check_databases():
+    """Do the installed databases call K01545 and PF09604 KdpF? Stops if not."""
+    print("DATABASE CHECK, before any genome is read")
+    for p in (KOLIST, PFAMDB):
+        if not os.path.isfile(p):
+            die("database file not found: " + p)
+    kos = {r["knum"]: r for r in read_tsv(KOLIST) if r.get("knum") in KO}
+    for k in KO:
+        r = kos.get(k, {})
+        print("  %s %s  threshold %-8s profile %-7s %s"
+              % (k, KO[k], r.get("threshold", "none"),
+                 "present" if os.path.isfile(os.path.join(KOPROF, k + ".hmm")) else "MISSING",
+                 r.get("definition", "NOT IN ko_list")))
+    if "kdpf" not in kos.get("K01545", {}).get("definition", "").lower():
+        die("K01545 is not described as KdpF in " + KOLIST)
+    if kos["K01545"]["threshold"].strip() in ("", "-"):
+        print("  K01545 has no threshold, so KofamScan can never call it. Only Pfam can.")
+    fams, cur = {}, {}
+    with open(PFAMDB, errors="replace") as fh:
+        for line in fh:
+            if line[:4] in ("NAME", "ACC ", "DESC", "GA  "):
+                cur[line[:4].strip()] = line[4:].strip()
+            elif line[:2] == "//":
+                acc = cur.get("ACC", "").split(".")[0]
+                if acc in PFAM:
+                    fams[acc] = cur
+                    if len(fams) == len(PFAM):
+                        break
+                cur = {}
+    for a in PFAM:
+        c = fams.get(a, {})
+        print("  %s %s  %-10s %-12s GA %-14s %s"
+              % (a, PFAM[a], c.get("ACC", "NOT FOUND"), c.get("NAME", ""), c.get("GA", ""), c.get("DESC", "")))
+    f = fams.get("PF09604", {})
+    if "kdpf" not in (f.get("NAME", "") + " " + f.get("DESC", "")).lower():
+        die("PF09604 is not described as KdpF in " + PFAMDB)
+    # The same model version in the existing tables shows they came from this release.
+    seen = {}
+    for p in call_files(PFDIR, ".domtbl"):
+        with open(p) as fh:
+            for line in fh:
+                if line[0] != "#" and "PF03814" in line:
+                    seen[line.split(None, 5)[4]] = os.path.basename(p)
+        if seen:
+            break
+    print("  PF03814 version in the existing Pfam tables: %s" % (", ".join(seen) or "no hit"))
+    if set(seen) != {fams.get("PF03814", {}).get("ACC")}:
+        die("the existing Pfam tables were not made with this Pfam release")
+    print("  K01545 and PF09604 both confirmed as KdpF")
+
+
+
+
 def call_files(folder, suffix):
     return sorted(p for p in (os.path.join(folder, t["genome_id"] + suffix) for t in focal)
                   if os.path.isfile(p))
 
 
-prov = provenance({"cazy_targets.tsv": [TARGETS], "unit_metadata.tsv": [UNIT],
+check_databases()
+if "--check-only" in sys.argv[1:]:
+    print("CHECK ONLY, stopped before any genome was compared")
+    sys.exit(0)
+prov = provenance({"ko_list": [KOLIST], "cazy_targets.tsv": [TARGETS], "unit_metadata.tsv": [UNIT],
                    "presence_og_bacteria.tsv": [PRES], "figure_tree.nwk": [TREE],
                    "figure_tree_metadata_genus.tsv": [TMETA],
                    "focal kofam files, by name": call_files(KODIR, ".kofam.tsv"),
@@ -647,7 +714,8 @@ for g in GENERA:
               + " ".join("%6d" % has[x][ix].sum() for x in GENES)
               + "  %6d %6d" % (k, (share[ix] == 0).sum()))
         for x in GENES:
-            note(g, "%s_%s" % (x, lab), "%d/%d" % (has[x][ix].sum(), len(ix)))
+            note(g, "%s_%s" % (x, lab), "%d/%d" % (has[x][ix].sum(), len(ix))
+                 + (" called, the rest cannot be interpreted" if x == "kdpF" else ""))
         note(g, "core_ABC_" + lab, "%d/%d" % (k, len(ix)))
     p = stats.fisher_exact(tab)[1]
     higher = tab[0][0] / sum(tab[0]) > tab[1][0] / sum(tab[1])
@@ -655,6 +723,8 @@ for g in GENERA:
     print("  %-14s kdpA+kdpB+kdpC, amphibian %s, Fisher p %.2g" % (g, "higher" if higher else "NOT higher", p))
     note(g, "core_ABC_fisher_p", "%.4g" % p)
 
+print("  kdpF: only a call counts. No call is NOT a result, because Prodigal can miss")
+print("  a gene this short. The kdpF numbers must not be compared between hosts.")
 # ============================================================== 3. system
 print("\n3. GENE ORDER. A locus = neighbours at most %d genes apart on one strand" % GAP)
 print("  %-14s %-10s %6s %13s %14s %15s" % ("genus", "group", "loci", "away from end",
@@ -749,7 +819,8 @@ with open(OUT, "w") as fh:
                        for x in loci(calls[i])) or "-"
         fh.write("%s\t%s\t%s\t%s\t%d\t%s\t%d\t%s\n"
                  % (u["genome"], u["genus"], u["group"], u["completeness"], round(10 ** logn50[i]),
-                    "\t".join("%d" % has[x][i] for x in GENES), core[i], txt))
+                    "\t".join("NA" if x == "kdpF" and not has[x][i] else "%d" % has[x][i]
+                              for x in GENES), core[i], txt))
 with open(OUT_SUM, "w") as fh:
     fh.write("part\titem\tvalue\n")
     for r in summary:
@@ -760,4 +831,4 @@ with open(OUT_PROV, "w") as fh:
         fh.write("%s\t%s\n" % (k, v))
 for p in (OUT, OUT_SUM, OUT_PROV):
     print("wrote " + p)
-# KDP_FOCAL_CHECK_V3_20261228
+# KDP_FOCAL_CHECK_V4_20261228

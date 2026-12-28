@@ -50,8 +50,12 @@ WHY PROTEIN EVIDENCE
 
 WHAT THE GENE SETS CAN AND CANNOT SAY
   type_IV_pilus_core  best KO is a type IV pilus KO, not its type II secretion
-                      or competence relative. Pilus-type machinery, not proven
-                      attachment.
+                      or competence relative. No candidate OG reached 80%, so
+                      this system is NOT TESTED. That is a limit of the
+                      annotation, not evidence that the genes are absent, and
+                      no attachment claim can be made from this script.
+                      COG2804 (pilB) was added as a candidate after its host
+                      difference was known (post hoc). It did not pass.
   c_di_GMP_domains    proteins with a GGDEF or EAL domain. Possible c-di-GMP
                       metabolism, not proven enzyme activity or signalling.
 
@@ -66,7 +70,7 @@ Reads   ruminococcaceae-agent/work/ (focal_genus_pangenome, annot_154,
 Writes  herptile-bacillota-project/results/within_genus_relatedness.tsv
         and _sets, _scores, _provenance (checksums, versions, commit)
         with --sets-only: within_genus_relatedness_curation.tsv only
-Runs on a login node in a few minutes. One thread. Submits nothing.
+One thread, a few minutes, under 1 GB of memory. Submits nothing.
 """
 import os
 for _v in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
@@ -118,6 +122,7 @@ ALPHA = 0.05 / len(PRIMARY)
 TARGET = 0.25        # an MDE above this set fraction is marked LOW POWER
 POWER = 0.80
 MIN_OGS = 3
+POST_HOC = {"COG2804": "pilB, added as a candidate after its host difference was known"}
 LAMBDAS = np.linspace(0.0, 1.0, 51)
 N_SIM = 2000
 N_SIM_GENES = 10000
@@ -184,7 +189,9 @@ RULES = """RULES FIXED BEFORE THIS RUN
      0.05/3. There is no tolerance above it: the margin comes from setting the
      cutoffs at 0.0125. If one does exceed it, the script stops before any
      score.
-  6. A set with fewer than 3 OGs is not tested.
+  6. A set with fewer than 3 kept OGs is reported as NOT TESTED: insufficient
+     verified OGs. That says nothing about whether the genes are present. The
+     cutoff stays at 0.05/3 although fewer sets are tested, which is stricter.
   7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
      cannot change a verdict. One-genus rows are used for their sign only.
   8. GENE SETS. A candidate OG is kept if at least 80% of its proteins have
@@ -859,7 +866,8 @@ print("CONTROL  translation genes %+.3f, p %.2g: %s"
 verdict = {}
 for s in PRIMARY:
     if s not in fits:
-        verdict[s] = "NOT TESTED, fewer than %d OGs" % MIN_OGS
+        verdict[s] = ("NOT TESTED: insufficient verified OGs (%d kept, %d needed). "
+                      "Not evidence of biological absence" % (len(members[s]), MIN_OGS))
     else:
         d, m = fits[s], fits[s]["main"]
         if m["host_diff"] > 0 and m["p"] < CUT and all(d[g]["host_diff"] > 0 for g in GENERA):
@@ -881,13 +889,17 @@ for s in PRIMARY:
                 v += "; LOW POWER"
         verdict[s] = v
     print("VERDICT  %-20s %s" % (s, verdict[s]))
+post_hoc = ["%s post hoc candidate (%s), decision %s" % (r[1], POST_HOC[r[1]], r[3])
+            for r in curation if r[1] in POST_HOC]
+for x in post_hoc:
+    print("NOTE     " + x)
 print("CAVEATS  Seven and five transitions are few, and host is tied to lineage")
 print("         wherever they do not interleave. The host term is an association.")
 print("         The tree is a protein tree treated as known without error.")
 print("         Translation genes track general recovery, not recovery of the")
 print("         tested genes themselves, so differential recovery stays a limit.")
-print("         Pilus-type machinery is not proven attachment, and GGDEF or EAL")
-print("         domains are not proven signalling.")
+print("         GGDEF or EAL domains are not proven signalling. This is a")
+print("         robustness check of R8, not an independent discovery.")
 
 with open(OUT, "w") as fh:
     fh.write("set\tn_ogs\tmodel\trole\thost_diff\tse\tdf\tp\tcutoff\tlambda\tmde80\tverdict\n")
@@ -896,6 +908,10 @@ with open(OUT, "w") as fh:
                  % (t["set"], t["n_ogs"], t["model"], t["role"], t["host_diff"], t["se"], t["df"],
                     t["p"], CUT, t["lam"], t["mde"],
                     verdict.get(t["set"], "") if t["role"] == "decision" else ""))
+    for s in PRIMARY:
+        if s not in fits:
+            fh.write("%s\t%d\tnone\tnot tested\t%s\t%s\n"
+                     % (s, len(members[s]), "\t".join(["NA"] * 7), verdict[s]))
 with open(OUT_SETS, "w") as fh:
     cols = [(g, h) for g in GENERA for h in ("amphibian", "reference")]
     fh.write("set\tog\tgene\t" + "\t".join("%s_%s" % c for c in cols) + "\n")
@@ -912,8 +928,9 @@ with open(OUT_SCORES, "w") as fh:
                                               "\t".join("%.4f" % scores[s][i] for s in scores)))
 with open(OUT_PROV, "w") as fh:
     fh.write("item\tvalue\n")
-    for k, v in prov + [("p_cutoff", "%.5g" % CUT), ("p_cutoff_strict", "%.5g" % STRICT)]:
+    for k, v in prov + [("p_cutoff", "%.5g" % CUT), ("p_cutoff_strict", "%.5g" % STRICT)] + [
+            ("post_hoc_candidate", x) for x in post_hoc]:
         fh.write("%s\t%s\n" % (k, v))
 for p in (OUT, OUT_SETS, OUT_SCORES, OUT_PROV):
     print("wrote " + p)
-# WITHIN_GENUS_RELATEDNESS_V3_20261228
+# WITHIN_GENUS_RELATEDNESS_V4_20261228
