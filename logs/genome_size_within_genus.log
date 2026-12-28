@@ -1,0 +1,122 @@
+srun: job 33780713 queued and waiting for resources
+srun: job 33780713 has been allocated resources
+RULES FIXED BEFORE THIS RUN
+  1. LARGER or SMALLER IN AMPHIBIAN: the host coefficient in the pooled model has
+     p below the cutoff AND the same sign in each genus fitted alone. The
+     cutoff starts at 0.05 and is lowered until simulated false positives are
+     at or below 0.0375 for every strength of relatedness tried. The rate is
+     measured again in 10,000 new simulations per setting. If one exceeds 0.05,
+     the script stops before any genome size is compared.
+  2. p below the cutoff but opposite signs: NOT CONSISTENT, no size claim.
+  3. Otherwise NO DIFFERENCE DETECTED, reported with the 95% interval and the
+     smallest difference the model finds with 80% power (MDE). It is never
+     written as "genome size is the same".
+  4. If adding log10 N50 loses the p value or the sign: FRAGMENTATION NOT
+     EXCLUDED is added. This check is strict, because N50 itself rises with
+     genome size when the number of contigs is similar.
+  5. If the sign changes among near-complete genomes (completeness at least
+     90%, contamination at most 5%): DEPENDS ON INCOMPLETE GENOMES is added.
+     Fewer than 5 such genomes in one of the four groups: that check CANNOT BE
+     JUDGED, and this is added instead. The size difference, 95% interval and
+     p value in these genomes are always reported, with whether p is below the
+     same cutoff. That does not change the verdict: fewer genomes give less
+     power, so losing significance alone is not evidence against a difference.
+  6. Rows marked "context" cannot change the verdict. The other genera are
+     described only.
+  7. INPUT LIMITS. 0 < completeness <= 100, 0 <= contamination < 100, assembled
+     length and N50 above 0, and a finite estimate above 0, for every genome of
+     both CheckM2 reports that is used. One value outside stops the script.
+  8. Size is an association with host. No cause (genome reduction, gene gain,
+     host adaptation) can be read from it.
+
+PROVENANCE
+  commit                             ed8ad4ca425ebd6019072b9d280bcc470ac3b3a0
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      ddc329ea1d3e834a877620826f272c5ab54c13194b165f102f267bdbcc0896fd
+  command                            scripts/118_genome_size_within_genus.py
+  host                               r41
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 unit_metadata.tsv           5cd2979a1e27553c715ed489d1b5acd080faaa22166cb74324d3edbf29808870
+  sha256 focal quality_report.tsv    41a5a3331a4d01aea1b86acd7b1e9246b1654d38dc3cc88a680327af35215642
+  sha256 all arms quality_report.tsv 867a1a0c4d79e59f25dd30068983113d4ca99aad464beac9f6fe78900ac31e2e
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   52  expected  52
+  UBA866         reference   10  expected  10
+  quality source, tested genera: work/focal_genus_pangenome/checkm2_out/quality_report.tsv
+  completeness 66.8 to 100.0, contamination 0.0 to 12.3, all 124 genomes inside the limits
+  fasta length against CheckM2 Genome_Size, largest difference 0.000%
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         62 genomes, host transitions 5, other tips inside the clade 0
+  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one
+  extra endotherm genome that is not in the gene tables.
+  other genera: 1359 genomes inside the limits
+
+POWER ON THE REAL TREE, before any genome size is compared
+  CUTOFF p < 0.0288
+  Effects are in residual standard deviations, 10000 new simulations per row.
+  true lambda  false positive    0.5 SD    1.0 SD    1.5 SD
+  0.00                 0.0249      0.51      0.99      1.00
+  0.25                 0.0313      0.45      0.97      1.00
+  0.50                 0.0281      0.42      0.97      1.00
+  0.75                 0.0318      0.43      0.96      1.00
+  1.00                 0.0296      0.49      0.98      1.00
+  highest false positive rate 0.0318, limit 0.05, passed
+
+MEDIANS. Mb estimated = corrected for completeness and contamination
+  genus          group         n   Mb estimated   Mb assembled  completeness  near-complete
+  Anaerotruncus  amphibian    46           2.82           2.50          85.5             15
+  Anaerotruncus  reference    16           3.07           2.89          95.7             13
+  UBA866         amphibian    52           3.01           2.74          93.1             29
+  UBA866         reference    10           2.60           2.29          98.1              6
+
+RESULTS. difference = amphibian against reference, in percent of the reference size
+  model                               n  difference         95% interval         p  lambda     MDE
+  genus+host+completeness           124       +7.5%      -4.3 to  +20.8%      0.22    0.72   19.7%
+  main+log10_N50                    124      +13.2%       0.6 to  +27.3%     0.039    0.70   19.9%
+  only_Anaerotruncus                 62       +2.7%     -11.8 to  +19.5%      0.73    0.78   26.5%
+  only_UBA866                        62      +14.9%      -4.6 to  +38.5%      0.14    0.66   33.4%
+  near-complete genomes only         63       +3.5%     -11.0 to  +20.3%      0.65    0.86   26.3%
+  main, lambda 0                    124       +5.9%      -3.4 to  +16.2%      0.22    0.00   15.3%
+  main, lambda 1                    124      +12.1%      -7.7 to  +36.2%      0.25    1.00   35.1%
+  assembled length, not corrected   124       +8.5%      -3.7 to  +22.2%      0.18    0.68   20.2%
+
+OTHER GENERA with at least 3 genomes on each side, medians only, NOT TESTED
+  Host and lineage cannot be separated in these genera.
+  quality source, other genera: work/checkm2_all_arms/checkm2_out_v2/quality_report.tsv
+  This is a different CheckM2 report from the one used for the tested genera.
+  genus              n amphibian n reference  Mb amphibian  Mb reference  no match
+  Angelakisella               31          25          2.76          2.37         0
+  Fimivivens                   7          13          2.94          2.85         0
+  Harryflintia                 8           4          3.25          2.97         0
+  JAAYCI01                     5           5          3.34          2.77         0
+  Massiliimalia                3           6          3.21          2.62         0
+  Negativibacillus             6          16          2.80          2.14         0
+  RGIG3102                     5          22          2.57          1.99         0
+  Ruthenibacterium            18          20          3.16          2.63         0
+
+==========================================================================
+VERDICT  genome size  NO DIFFERENCE DETECTED, which does not show that sizes are the same
+NEAR-COMPLETE GENOMES  63 genomes, +3.5%, 95% interval -11.0% to 20.3%, p 0.65, not below the cutoff
+         Fewer genomes give less power. This alone is not evidence against a difference.
+QUALITY SOURCES  The tested genera and the other genera use different CheckM2 reports.
+CAVEATS  Seven and five host changes are few, and the tree is treated as known.
+         Completeness from marker genes does not see missing accessory genes, so
+         sizes of genomes assembled from metagenomes may be underestimated.
+         An association with host is not evidence of adaptation.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/genome_size_within_genus.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/genome_size_within_genus_genomes.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/genome_size_within_genus_other_genera.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/genome_size_within_genus_provenance.tsv
