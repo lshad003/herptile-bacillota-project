@@ -186,6 +186,18 @@ class WeakHits(unittest.TestCase):
         self.assertIn("same enzyme", text)
         self.assertEqual(self.status(weak(), claim(90.0, 5, 120, acc="PF06418.17")), ("UNRESOLVED TRACE", ""))
 
+    def test_same_enzyme_blocks_another_winner(self):
+        winner = claim(90.0, 5, 120, acc="PF13500.12")
+        for acc in ("PF00001.1", "PF99999.1"):           # listed before and after the winner
+            same = claim(25.0, 90, 130, acc=acc, desc="CTP synthase, other domain")
+            for order in ((winner, same), (same, winner)):
+                status, text = self.status(weak(), *order)
+                self.assertEqual(status, "UNRESOLVED TRACE")
+                self.assertIn("wins", text)
+                self.assertIn("same enzyme", text)
+        elsewhere = claim(90.0, 200, 300, acc="PF99999.1", desc="CTP synthase, other domain")
+        self.assertEqual(self.status(weak(), winner, elsewhere)[0], "relative")   # no overlap, no say
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

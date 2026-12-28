@@ -20,9 +20,9 @@ TWO LAYERS, both with HMMER 3.4 and Pfam 38.2 models
             E 1e-3 or better, either for the whole piece or for one domain in
             it. It is compared with the whole of Pfam. It is called a relative
             only if another family passes its own threshold, covers at least
-            half of the weak hit, scores at least 10 bits more there, and is
-            not described as the same enzyme. Everything else stays an
-            UNRESOLVED TRACE. Every competing family is written to _hits.
+            half of the weak hit and scores at least 10 bits more there, and no
+            overlapping family is described as the same enzyme. Everything else
+            stays an UNRESOLVED TRACE. Every competing family is written to _hits.
 
 MODELS  pyrG CTP_synth_N PF06418, thyX Thy1 PF02511.
   thyA Thymidylat_synt PF00303 is context only. It makes the same product as
@@ -368,7 +368,7 @@ def judge(gene, h, claims):
     gathering thresholds on the same piece. Returns status and the evidence."""
     top = best_domain(h)
     region = residues([d for d in h["domains"] if d["evalue"] <= 1] + [top])   # chance matches left out
-    status, evidence = "UNRESOLVED TRACE", []
+    won, blocked, evidence = False, False, []
     for c in sorted(claims, key=lambda c: c["acc"]):
         if c["acc"].split(".")[0] == ACC[gene]:
             continue
@@ -379,14 +379,14 @@ def judge(gene, h, claims):
         score = max(d["score"] for d in inside)
         same = WORD[gene] in c["desc"].lower()
         wins = cover >= COVER and score >= top["score"] + MARGIN and not same
-        if wins:
-            status = "relative"
+        won, blocked = won or wins, blocked or same
         evidence.append("%s %s score %.1f E %.2g threshold %s covers %.0f%% residues %s: %s"
                         % (c["acc"], c["name"], score, min(d["evalue"] for d in inside),
                            threshold.get(c["acc"], "unknown"), 100 * cover,
                            ",".join("%d-%d" % (d["seq_from"], d["seq_to"]) for d in inside),
                            "wins" if wins else "same enzyme" if same else "not decisive"))
-    return status, "; ".join(evidence)
+    # one overlapping family that suggests the same enzyme keeps the hit unresolved
+    return "relative" if won and not blocked else "UNRESOLVED TRACE", "; ".join(evidence)
 
 
 def search(program, first, second, options):
@@ -596,4 +596,4 @@ with open(OUT_PROV, "w") as fh:
 for p in (OUT, OUT_SUM, OUT_HITS, OUT_LISTS, OUT_PROV):
     print("wrote " + p)
 tmp.cleanup()
-# PYRG_THYX_CHECK_V2_20261228
+# PYRG_THYX_CHECK_V3_20261228
