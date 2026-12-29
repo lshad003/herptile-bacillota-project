@@ -297,7 +297,8 @@ fixed at its maximum, the flagellar (p = 0.0048) and kdpABC (p = 0.15)
 differences no longer pass their cutoffs. The type IV pilus set was not tested,
 because no orthologous group met the evidence rule. No genome size difference
 was detected (+6.9%, 95% interval -4.8 to +20.0%, p = 0.26), which does not
-show that sizes are the same.
+show that sizes are the same. With log10 N50 in the model the estimate is +12.7%
+(0.2 to 26.7%, p = 0.047), which also misses the cutoff of 0.030.
 
 In Angelakisella, pyrG and thyX cannot be judged: housekeeping gene recovery in
 the amphibian genomes was 65.2%, below the preset 70%. KofamScan and Pfam
@@ -382,7 +383,9 @@ draws of the same size that ignore animal vary about as much (64%). With one
 genome per animal across both genera (34 amphibian genomes), the flagellar result
 misses the cutoff (35% of draws) and the other four meet it in every draw. The
 flagellar association is therefore treated as secondary. The flagellar and KdpABC
-results do not meet the cutoff with lambda fixed at 1.
+results do not meet the cutoff with lambda fixed at 1. In UBA866 alone, with one
+genome per animal, the KdpABC difference has the same direction but a median p of
+0.040, above the cutoff of 0.030 (36% of draws below it).
 
 | File | Purpose |
 |---|---|
@@ -407,8 +410,9 @@ barrnap 0.9, tRNAscan-SE 2.0.12, happi (R).
     scripts/   analysis code
     figures/   final manuscript figures
     tables/    supplementary tables
-    config/    input lists and batch files
-    docs/      extended notes
+    config/    input lists
+    results/   result tables; results/README.md says which are superseded
+    logs/      run logs; logs/README.md says which are superseded
 
 ## Manuscript figure map
 

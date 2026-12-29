@@ -26,3 +26,8 @@
 
 # Supplementary tables are committed, in tables/ only.
 !tables/*.tsv
+
+# Small result tables, run logs and input lists are committed.
+!results/**/*.tsv
+!logs/*.log
+!config/*.tsv
