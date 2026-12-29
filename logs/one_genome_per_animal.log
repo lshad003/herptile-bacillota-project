@@ -1,0 +1,247 @@
+srun: job 33841671 queued and waiting for resources
+srun: job 33841671 has been allocated resources
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 0.299s
+
+OK
+Section 3.5 with one genome per animal.
+
+WHY
+  Several amphibian genomes can come from one animal (81 wild genomes from 19
+  animals). The models of scripts 116, 117 and 120 account for relatedness
+  between bacteria, not for genomes sharing an animal. This script asks whether
+  their results remain when an animal contributes one genome to a genus.
+
+THIS IS A ROBUSTNESS CHECK. It uses the same genomes and the same values as
+  results/amphibian_only/. No gene is counted again and nothing there is changed.
+
+QUESTIONS, within Anaerotruncus and Paludihabitans (UBA866 in GTDB r220)
+  number     GGDEF/EAL proteins per genome, log2(count + 1), both filters
+  kinds      combinations of GGDEF/EAL with other domains, same scale, both filters
+  cdg_set    share of the 6 GGDEF/EAL orthologous groups (script 116)
+  flagellar  share of the 22 flagellar orthologous groups (script 116)
+  kdp        share of kdpA, kdpB and kdpC (script 117)
+
+METHOD
+  One amphibian genome is drawn at random per animal within each genus. All 26
+  reference genomes stay. The same model is fitted: value ~ genus + host +
+  completeness, covariance from the tree, Pagel lambda by REML. This is done for
+  100 draws. The draws share genomes, so they are not 100 independent tests.
+  They are summarized by ONE number, the median p over the draws, and the cutoff
+  for that number comes from simulated data put through the same 100 draws.
+
+ANIMALS
+  Wild catalog: the text before the first period of the genome ID (UHM207).
+  EHI newts: only from config/ehi_animals.tsv (genome, animal, source), a
+  mapping that was reviewed by a person and committed. The script never picks a
+  sample column by itself. Without that file the 16 newt genomes are LEFT OUT of
+  every draw and the output says so. A genome with animal "not_known" is left out
+  too. The file is refused if a genome is missing or repeated, if an ID is a
+  placeholder such as "unknown", if one animal has two host species, or if
+  genomes of one assembly have different animals.
+
+  --animals-only  lists what the metadata on the cluster say about the 16 newt
+                  genomes, for that review, and stops. It also looks for the
+                  script of an earlier host-animal count and
+                  for the tables it reads. Compares nothing, writes nothing.
+
+Reads   results/amphibian_only/, config/ehi_animals.tsv if present, and
+        ruminococcaceae-agent/work/rep_tree
+Writes  herptile-bacillota-project/results/one_per_animal/
+Four processes, under 2 GB of memory. Submits nothing.
+
+RULES FIXED BEFORE THIS RUN
+  1. The models with all 123 genomes must first reproduce the committed results.
+     Otherwise the script stops.
+  2. HOLDS WITH ONE GENOME PER ANIMAL if the median p over the draws is below the
+     cutoff, the median difference is positive, and the median difference is
+     positive in each genus fitted alone. For number and kinds both filters must
+     do this. Otherwise NOT SUPPORTED WITH ONE GENOME PER ANIMAL.
+  3. CUTOFFS start at the level of the original scripts (0.05/3, and 0.05 for
+     kdp) and are lowered until simulated false positives are at or below 3/4 of
+     it. New simulations measure the rate again. If one is above the level, the
+     script stops before any host comparison with one genome per animal.
+  4. ADDED TO THE VERDICT
+     VARIES WITH THE GENOMES DRAWN if fewer than 90% of the draws are below the
+       cutoff with a positive difference (when it holds);
+     FEW HOST CHANGES if the median number of host changes in a genus is below 5,
+       the criterion of Table S8. The result is then not used for a claim about
+       that genus;
+     LOW POWER if simulated power is below 0.80 in any setting (when it does not
+       hold). Nonsupport is then not evidence that there is no difference;
+     SMALLER SAMPLE ALONE LOSES IT if the same number of amphibian genomes drawn
+       without regard to animal also fails (when it does not hold).
+  5. Context rows cannot change a verdict. They are lambda fixed at 1, log10 N50
+     in the model, draws of the same size without regard to animal, and one
+     genome per animal across both genera. The lambda 1 row must be quoted beside
+     any claim, as before.
+  6. The result is reported whatever it is. If a result does not hold, the text of
+     section 3.5 must say so beside that result.
+
+PROVENANCE
+  commit                             40f52c02c1e1c7403e3d2772d7cda363dec59f5e
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      199eda58fcd021125f469e624af03d474f768665524a4b4d0781843b220ea98c
+  command                            scripts/123_one_genome_per_animal.py
+  host                               r42
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 cdg_protein_counts_genomes.tsv ca52f03f51750c3cbe49b3c4989f3886657b55e13baecf45b1d10c2c2178cc33
+  sha256 within_genus_relatedness_scores.tsv 67d1218c95d298419ae931ae6d5e107a1231046b5915d512fd9f81655d4fe339
+  sha256 kdp_focal_check.tsv         fc80763b1ff7a023e0d1310575f8ac9c49b2bc41d5d70fc0e23822e5a83c3e57
+  sha256 cdg_protein_counts.tsv      583cf90a50311c08464a5f09ac6ff798a39c252f5187adedff9934b734bb3e9b
+  sha256 within_genus_relatedness.tsv c72245a8422b6c202e24fe20410536cd266b6a5d0d74a1e88543fc6dfd51c34e
+  sha256 kdp_focal_check_summary.tsv fb4ee7065895fece28beb134b7b3315cdebc2813aeeb5048c4e634e8324c8d8a
+  sha256 host_check.tsv              24d8c8b5f2535b2c46aa2b998f460d8f7008f4e69e0ad865135c974172ef52af
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 120_cdg_protein_counts.py   4ce799947879637c0bb9b50a70f81cb726001efbfc5db2b786995409ebd42f0d
+  sha256 ehi_animals.tsv             f044a858812fd6c90d3e8b292f3e6521f076826cb7262d39740fad88896bc934
+
+INPUT CHECKS
+  genomes: Anaerotruncus amphibian 46, Anaerotruncus reference 16, UBA866 amphibian 51, UBA866 reference 10
+
+ANIMALS
+  wild catalog: 81 genomes from 19 animals, at most 10 from one
+  EHI newts: reviewed mapping config/ehi_animals.tsv, 16 genomes from 15 animals, 0 LEFT OUT
+    EHM034521  AAP49
+    EHM034637  AAP86
+    EHM034644  AAQ20
+    EHM034939  AAP87
+    EHM047738  AJP56
+    EHM047749  AJP56
+    EHM047780  AJP38
+    EHM047878  AJP55
+    EHM048015  AJP48
+    EHM058487  AGP52
+    EHM058892  AGO98
+    EHM059138  AGP42
+    EHM059337  AGO89
+    EHM059578  AGO12
+    EHM060105  AJP54
+    EHM062139  AJP53
+  Anaerotruncus  46 amphibian genomes from 21 animals
+  UBA866         51 amphibian genomes from 27 animals
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         61 genomes, host transitions 5, other tips inside the clade 1
+
+RULE 1, all 123 genomes, against the committed results
+  number all_hits              difference 1.9314 (committed 1.9314)  p 3.9e-16 (3.9e-16)  same
+  number complete_nonoverlap   difference 1.9366 (committed 1.9366)  p 4.95e-16 (4.95e-16)  same
+  kinds all_hits               difference 1.5531 (committed 1.5531)  p 3.26e-11 (3.26e-11)  same
+  kinds complete_nonoverlap    difference 1.4485 (committed 1.4485)  p 9.65e-11 (9.66e-11)  same
+  cdg_set                      difference 0.3435 (committed 0.3435)  p 1.61e-10 (1.61e-10)  same
+  flagellar                    difference 0.3508 (committed 0.3508)  p 5.75e-05 (5.75e-05)  same
+  kdp                          difference 0.5291 (committed 0.5291)  p 3.54e-07 (3.54e-07)  same
+
+DRAWS  100, each 48 amphibian and 26 reference genomes. Across both genera: 34 amphibian
+  Anaerotruncus  host changes: median 6, range 5 to 7
+  UBA866         host changes: median 5, range 3 to 5
+
+CUTOFFS FOR THE MEDIAN P, AND POWER, before any host comparison with one genome per animal
+  Power: lowest and highest over the settings. It is low for genes that change
+  slowly along the tree, as before. Counts: amphibian counts three times higher.
+  Sets: gene preference 0.90 against 0.35, kdp 0.87 against 0.31, as before.
+  family         cutoff   worst false positive    level    power       to
+  counts        0.00679                 0.0142   0.0167     0.92     1.00
+  cdg_set       0.00516                 0.0108   0.0167     0.08     1.00
+  flagellar     0.00461                 0.0102   0.0167     0.12     1.00
+  kdp            0.0298                 0.0412   0.0500     0.08     0.97
+  rule 3 passed
+  simulations took 7 minutes
+
+RESULTS. number and kinds: ratio of count + 1. Sets: percentage points.
+  'middle 95%' is the spread over the draws, not a confidence interval.
+
+  number all_hits, cutoff 0.00679. All genomes: 3.81, p 3.9e-16
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                           3.43     3.12 to   3.75    1.2e-09         100%  decision
+    one per animal, only Anaerotruncus       3.76     3.36 to   4.26      1e-05         100%  sign, rule 2
+    one per animal, only UBA866              3.15     2.70 to   3.44    4.9e-05         100%  sign, rule 2
+    one per animal, main+log10_N50           3.42     3.06 to   3.75    3.3e-09         100%  context
+    one per animal, lambda 1                 3.43     3.09 to   3.77    1.8e-08         100%  context
+    same size, any animal                    3.68     3.36 to   4.11    1.2e-10         100%  rule 4
+    one per animal across both genera        3.40     2.98 to   3.73    1.1e-07         100%  context
+
+  number complete_nonoverlap, cutoff 0.00679. All genomes: 3.83, p 4.9e-16
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                           3.44     3.11 to   3.71    6.2e-10         100%  decision
+    one per animal, only Anaerotruncus       4.00     3.59 to   4.48    2.4e-06         100%  sign, rule 2
+    one per animal, only UBA866              3.00     2.56 to   3.34    0.00015         100%  sign, rule 2
+    one per animal, main+log10_N50           3.68     3.29 to   4.02    3.4e-10         100%  context
+    one per animal, lambda 1                 3.48     2.99 to   4.16    9.1e-07         100%  context
+    same size, any animal                    3.63     3.24 to   4.17    8.8e-11         100%  rule 4
+    one per animal across both genera        3.37     3.03 to   3.74    8.2e-08         100%  context
+
+  kinds all_hits, cutoff 0.00679. All genomes: 2.93, p 3.3e-11
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                           2.67     2.46 to   2.92      1e-06         100%  decision
+    one per animal, only Anaerotruncus       2.89     2.57 to   3.19    0.00021         100%  sign, rule 2
+    one per animal, only UBA866              2.49     2.20 to   2.77     0.0018          95%  sign, rule 2
+    one per animal, main+log10_N50           2.73     2.51 to   2.99    8.6e-07         100%  context
+    one per animal, lambda 1                 2.70     2.45 to   2.94    2.5e-06         100%  context
+    same size, any animal                    2.90     2.55 to   3.23    4.1e-08         100%  rule 4
+    one per animal across both genera        2.55     2.30 to   2.79    4.2e-05         100%  context
+
+  kinds complete_nonoverlap, cutoff 0.00679. All genomes: 2.73, p 9.7e-11
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                           2.65     2.42 to   2.86    8.1e-08         100%  decision
+    one per animal, only Anaerotruncus       2.94     2.64 to   3.20    2.8e-06         100%  sign, rule 2
+    one per animal, only UBA866              2.40     2.07 to   2.82     0.0029          77%  sign, rule 2
+    one per animal, main+log10_N50           2.78     2.56 to   3.04    5.3e-08         100%  context
+    one per animal, lambda 1                 2.68     2.35 to   3.04    3.9e-05         100%  context
+    same size, any animal                    2.72     2.35 to   3.09    1.6e-08         100%  rule 4
+    one per animal across both genera        2.54     2.31 to   2.81    6.2e-06         100%  context
+
+  cdg_set, cutoff 0.00516. All genomes: 34.35, p 1.6e-10
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                          33.15    30.60 to  34.92    1.8e-06         100%  decision
+    one per animal, only Anaerotruncus      38.41    35.67 to  42.53    0.00019         100%  sign, rule 2
+    one per animal, only UBA866             27.89    21.64 to  30.39     0.0037          74%  sign, rule 2
+    one per animal, main+log10_N50          34.36    31.27 to  35.94    1.3e-06         100%  context
+    one per animal, lambda 1                32.49    29.90 to  34.14    1.4e-05         100%  context
+    same size, any animal                   34.25    31.42 to  37.81    3.8e-07         100%  rule 4
+    one per animal across both genera       31.35    26.78 to  34.70      7e-05         100%  context
+
+  flagellar, cutoff 0.00461. All genomes: 35.08, p 5.7e-05
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                          30.31    24.39 to  34.94     0.0027          65%  decision
+    one per animal, only Anaerotruncus      41.73    33.92 to  48.49      0.017           6%  sign, rule 2
+    one per animal, only UBA866             19.56    13.77 to  23.74      0.057           1%  sign, rule 2
+    one per animal, main+log10_N50          30.43    24.62 to  35.05     0.0033          59%  context
+    one per animal, lambda 1                28.58    23.36 to  34.51      0.013          18%  context
+    same size, any animal                   31.68    26.07 to  37.60     0.0023          64%  rule 4
+    one per animal across both genera       28.25    21.63 to  32.90     0.0074          35%  context
+
+  kdp, cutoff 0.0298. All genomes: 52.91, p 3.5e-07
+    model                                  median         middle 95%   median p below cutoff
+    one per animal                          46.75    40.95 to  52.52    0.00038         100%  decision
+    one per animal, only Anaerotruncus      54.95    44.24 to  71.04     0.0046          99%  sign, rule 2
+    one per animal, only UBA866             36.91    28.32 to  43.51       0.04          36%  sign, rule 2
+    one per animal, main+log10_N50          56.77    51.89 to  63.15    1.3e-05         100%  context
+    one per animal, lambda 1                31.74    26.50 to  42.90       0.25           0%  context
+    same size, any animal                   52.18    41.91 to  61.64    3.3e-05         100%  rule 4
+    one per animal across both genera       48.63    38.46 to  53.72    0.00081         100%  context
+
+==========================================================================
+VERDICT  number     HOLDS WITH ONE GENOME PER ANIMAL
+VERDICT  kinds      HOLDS WITH ONE GENOME PER ANIMAL
+VERDICT  cdg_set    HOLDS WITH ONE GENOME PER ANIMAL
+VERDICT  flagellar  HOLDS WITH ONE GENOME PER ANIMAL; VARIES WITH THE GENOMES DRAWN
+VERDICT  kdp        HOLDS WITH ONE GENOME PER ANIMAL
+CAVEATS  An animal can still contribute one genome to each genus (see the row across
+         both genera). Animals of one species or site are not independent either.
+         The reference genomes are the same in every draw. Association is not a host effect.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/one_per_animal/summary.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/one_per_animal/draws.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/one_per_animal/animals.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/one_per_animal/provenance.tsv
+
+FINISHED

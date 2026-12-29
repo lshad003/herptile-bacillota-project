@@ -1,0 +1,21 @@
+item	value
+commit	ed8ad4ca425ebd6019072b9d280bcc470ac3b3a0
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	ddc329ea1d3e834a877620826f272c5ab54c13194b165f102f267bdbcc0896fd
+command	scripts/118_genome_size_within_genus.py
+host	r41
+python	3.9.23
+numpy	1.26.4
+scipy	1.13.1
+dendropy	5.0.8
+sha256 unit_metadata.tsv	5cd2979a1e27553c715ed489d1b5acd080faaa22166cb74324d3edbf29808870
+sha256 focal quality_report.tsv	41a5a3331a4d01aea1b86acd7b1e9246b1654d38dc3cc88a680327af35215642
+sha256 all arms quality_report.tsv	867a1a0c4d79e59f25dd30068983113d4ca99aad464beac9f6fe78900ac31e2e
+sha256 figure_tree.nwk	4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+sha256 figure_tree_metadata_genus.tsv	4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+sha256 125 genome fastas, by name	49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+p_cutoff	0.028793
+near_complete_check	63 genomes, +3.5%, 95% interval -11.0% to 20.3%, p 0.65, not below the cutoff
+quality_source_tested_genera	/bigdata/stajichlab/lshad003/ruminococcaceae-agent/work/focal_genus_pangenome/checkm2_out/quality_report.tsv
+quality_source_other_genera	/bigdata/stajichlab/lshad003/ruminococcaceae-agent/work/checkm2_all_arms/checkm2_out_v2/quality_report.tsv

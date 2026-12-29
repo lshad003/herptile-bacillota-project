@@ -137,7 +137,7 @@ sets differ in it, and both are checked against label permutations. Per-protein
 annotation rate is measured separately, because it sets the direction in which
 any remaining bias runs.
 
-**Main result.** Gene content comparisons were restricted to the two genera in which amphibian and reference genomes are phylogenetically interleaved, so that host origin and lineage are not perfectly confounded. Of 3,345 orthologous groups constructed, 3,278 were fitted and 618 differed in detectable prevalence after correction for genome completeness. Two label permutations returned zero of 3,278. Carbohydrate-active enzyme families were tested independently on the same genomes, with 22 of 196 testable families differing and both permutations returning zero.
+**Main result.** Gene content comparisons were restricted to the two genera in which amphibian and reference genomes are phylogenetically interleaved, so that host origin and lineage are not perfectly confounded. The comparison uses 97 amphibian and 26 reference genomes. Of 3,336 orthologous groups constructed, 3,269 were fitted and 624 differed in detectable prevalence after correction for genome completeness. Two label permutations returned zero of 3,269. Carbohydrate-active enzyme families were tested independently on the same genomes, with 22 of 196 testable families differing and both permutations returning zero.
 
 | File | Purpose |
 |---|---|
@@ -172,6 +172,10 @@ any remaining bias runs.
 
 Output: `figures/Figure_gene_content.pdf`, `figures/Figure_cazy_tree_heatmap.pdf`, `tables/TableS8`, `tables/TableS9`
 
+These numbers, the gene content figure and both tables come from the corrected
+run (Step 9). The CAZy heatmap still draws the excluded lizard genome as one of
+its rows. The families tested and their significance are the same without it.
+
 ### Step 6. Gene content where host and lineage cannot be separated
 In Angelakisella, all 31 amphibian genomes (21 wild-catalog genomes and 10
 EHI newt genomes) form a single clade within the GTDB-defined genus,
@@ -202,9 +206,11 @@ permuted-label controls produced zero significant groups. Eight orthologous
 groups were near-fixed in the amphibian clade and near-absent elsewhere,
 including an adjacent kdpAB potassium-transport locus, which also occurs
 in 2 of the 26 non-amphibian genomes, and an FkbH-like family, which occurs
-in none of them. Reference-enriched groups also showed coordinated differences in
-biosynthetic functions, including chorismate- and pyrimidine-synthesis
-genes.
+in none of them. Reference-enriched groups included the chorismate-synthesis genes aroB, aroC
+and aroF, which were not detected in the amphibian genomes by profile search.
+The distribution of pyrG and thyX is not interpreted, because housekeeping
+gene recovery in the amphibian genomes fell below the preset threshold
+(Step 8).
 
 | File | Purpose |
 | --- | --- |
@@ -241,7 +247,7 @@ contiguity within each set before any between-set statement is made, and product
 class composition is compared only for classes whose proportion does not track
 contiguity within sets.
 
-**Main result.** Total antiSMASH region recovery is similar across the five Ruminococcaceae genome sets, whereas recovery of complete clusters depends on assembly contiguity. Complete-region counts track contig N50 within every set (Spearman rho 0.54 to 0.73) while total-region counts do not (rho 0.01 to 0.25), and at matched N50 of 40 to 80 kb the wild amphibian, EHI newt and GTDB sets give 0.67, 0.65 and 0.68 complete regions per genome. After the fragmentation gate, RRE-containing clusters are the only retained class showing the same direction in both amphibian sets. These comparisons are descriptive and do not establish biosynthetic novelty.
+**Main result.** Total antiSMASH region recovery is similar across the five Ruminococcaceae genome sets, whereas recovery of complete clusters depends on assembly contiguity. Complete-region counts track contig N50 within every set (Spearman rho 0.54 to 0.73) while total-region counts do not (rho 0.01 to 0.25), and at matched N50 of 40 to 80 kb the wild amphibian, EHI newt and GTDB sets give 0.67, 0.65 and 0.68 complete regions per genome. Class composition was compared among Ruminococcaceae genomes with at least two antiSMASH regions and an available N50 (118 wild amphibian, 102 EHI newt, 201 EHI mammal, 20 Youngblut and 794 GTDB genomes). Three of nine product classes passed the fragmentation gate, and in all three both amphibian sets differ from the three comparison sets in the same direction: RRE-containing regions form a smaller mean share per genome (0.073 and 0.030 against 0.169 to 0.178), NRPS-like regions a larger share (0.062 and 0.124 against 0.004 to 0.028), and arylpolyene regions were not detected in the amphibian subsets and are rare elsewhere (0.005 to 0.020). These comparisons are descriptive and do not establish biosynthetic novelty.
 
 | File | Purpose |
 |---|---|
@@ -264,6 +270,133 @@ contiguity within sets.
 Output: `figures/Figure_bgc_contiguity.pdf`, `tables/TableS10`
 
 
+### Step 8. Closing checks
+
+These analyses test how far the earlier comparisons hold once genus, genome
+completeness and relatedness are taken into account. Each script prints its
+decision rules before its results, and a rule that is not met is reported as
+such.
+
+**Main result.** Across 1,608 genomes, genus explains far more variation in
+protein-cluster content than genome set does after genus (adjusted R2 0.360
+against 0.004), although most variation is unexplained and the two terms are
+not cleanly separable. All 14 EHI newt genera also occur in the wild catalog
+(2.4 expected by chance), while the overlap of the wild and EHI mammal genera
+is not distinguishable from chance. Direction agreement between the focal
+genera and Angelakisella does not establish independent recurrence, because
+groups significant in neither comparison also agreed more often than the fixed
+50% limit (57.0%).
+
+In Anaerotruncus and UBA866 (97 amphibian and 26 reference genomes), two gene
+sets and one locus chosen from Step 5 remain more prevalent in amphibian
+genomes after genus, completeness and relatedness are modelled: genes with
+GGDEF or EAL domains (+0.344 of the set, p = 1.6e-10), flagellar genes (+0.351,
+p = 5.7e-05) and the kdpABC core genes (+0.529, p = 3.5e-07). The flagellar
+difference is not significant in UBA866 alone (p = 0.061). With relatedness
+fixed at its maximum, the flagellar (p = 0.0048) and kdpABC (p = 0.15)
+differences no longer pass their cutoffs. The type IV pilus set was not tested,
+because no orthologous group met the evidence rule. No genome size difference
+was detected (+6.9%, 95% interval -4.8 to +20.0%, p = 0.26), which does not
+show that sizes are the same. With log10 N50 in the model the estimate is +12.7%
+(0.2 to 26.7%, p = 0.047), which also misses the cutoff of 0.030.
+
+In Angelakisella, pyrG and thyX cannot be judged: housekeeping gene recovery in
+the amphibian genomes was 65.2%, below the preset 70%. KofamScan and Pfam
+identify pyrG in the same 24 of the 125 genomes first screened in the two genera.
+
+The gene sets in this step were selected from Step 5, so these are robustness
+checks and not independent discoveries. They describe associations with host
+origin, and differential recovery of the tested genes is not excluded.
+
+**Protein counts.** The same amphibian genomes also encode more proteins with
+GGDEF or EAL domains (count plus one 3.81 times higher, 95% interval 2.88 to
+5.05, p = 3.9e-16) and more distinct domain combinations on them (2.93 times,
+2.19 to 3.93, p = 3.3e-11). Both differences hold in each genus, when only
+complete proteins are counted, and with relatedness fixed at its maximum.
+Whether the combinations are more numerous than the number of proteins predicts
+cannot be judged, because too few genomes of the two groups have similar
+protein numbers. This test followed from the medians of the same genomes. It
+describes predicted proteins, not signaling activity.
+
+| File | Purpose |
+|---|---|
+| `scripts/113_variance_partition_all_arms.py` | Variation in protein-cluster content split between genus and genome set |
+| `scripts/114_genus_overlap_null.py` | Genus overlap between catalogs against two chance models |
+| `scripts/115_direction_agreement_r8_r15.py` | Direction agreement between focal genera and Angelakisella |
+| `scripts/116_within_genus_relatedness.py` | Gene sets tested with relatedness and completeness |
+| `scripts/117_kdp_focal_check.py` | Kdp gene identity, prevalence, locus structure and relatedness |
+| `scripts/118_genome_size_within_genus.py` | Genome size compared within the focal genera |
+| `scripts/119_pyrg_thyx_check.py` | Sequence check of pyrG and thyX in Angelakisella, and the two pyrG lists |
+| `scripts/test_119_pyrg_thyx_check.py` | Unit tests for the script above |
+| `scripts/120_cdg_protein_counts.py` | Number of GGDEF/EAL proteins and of their domain combinations, tested with relatedness and completeness |
+| `scripts/test_120_cdg_protein_counts.py` | Unit tests for the script above |
+
+Output: tables in `results/` and run logs in `logs/`
+
+The numbers above come from the corrected run in Step 9. The first run, with the
+lizard genome, is kept in `results/` and `logs/`.
+
+
+### Step 9. Correction to amphibian hosts only
+
+The wild catalog also holds genomes from lizards. The amphibian group of Steps 5
+and 8 was first taken from catalog names. The host records show that 97 of its
+98 genomes came from amphibians and that one, UBA866 UHM207.23041_R.bin.56, came
+from a lizard (Plestiodon fasciatus). It stays in the catalog and in the tree,
+and is left out of the amphibian and reference comparisons. All 21 wild
+Angelakisella genomes came from amphibians. The three other wild lizard genomes
+of the family were also left out of the interleaving test.
+
+**Main result.** No conclusion changed. Both genera keep their host transitions
+(seven and five), the same 22 CAZy families differ, and every test in Step 8
+gives the same verdict. Old and new values are side by side in
+`results/amphibian_only/before_after.tsv`.
+
+| File | Purpose |
+|---|---|
+| `scripts/121_amphibian_only_rerun.py` | Scripts 49, 53, 56, 63, 58, 116, 117, 118, 120, 115, 69, 85 and 59 repeated without the lizard genome |
+| `scripts/test_121_amphibian_only_rerun.py` | Unit tests for the script above |
+| `scripts/122_figure_cdg_counts.py` | Figure of GGDEF/EAL protein counts and domain combinations |
+
+Script 121 ran at commit f6eaf28, when `tables/` still held the first versions.
+The caption notes that script 59 prints at the end of the log contain fixed text
+from the first run. The current values are 97 amphibian genomes, 0 of 3,269 in
+both permutations, 420 groups passing the within-genus filter and 4 amphibian
+genomes in JAAYCI01.
+
+**One genome per animal.** The 81 wild genomes in these comparisons came from 19
+animals, and the models do not include animal. Script 123 repeats the tree-based
+tests of scripts 116, 117 and 120 with one amphibian genome drawn per animal
+within each genus, 100 times. The animals of the 16 EHI newt genomes (15) are in
+`config/ehi_animals.tsv`. The decision rule was fixed before the run.
+
+| Outcome | All genomes | One per animal, median | Draws below the cutoff |
+|---|---|---|---|
+| GGDEF/EAL proteins, ratio of count + 1 | 3.81 | 3.43 | 100% |
+| Domain combinations, ratio of count + 1 | 2.93 | 2.67 | 100% |
+| GGDEF/EAL gene set, points | 34.4 | 33.2 | 100% |
+| Flagellar gene set, points | 35.1 | 30.3 | 65% |
+| KdpABC genes, points | 52.9 | 46.7 | 100% |
+
+All five meet the rule. The flagellar result varies with the genomes drawn, and
+draws of the same size that ignore animal vary about as much (64%). With one
+genome per animal across both genera (34 amphibian genomes), the flagellar result
+misses the cutoff (35% of draws) and the other four meet it in every draw. The
+flagellar association is therefore treated as secondary. The flagellar and KdpABC
+results do not meet the cutoff with lambda fixed at 1. In UBA866 alone, with one
+genome per animal, the KdpABC difference has the same direction but a median p of
+0.040, above the cutoff of 0.030 (36% of draws below it).
+
+| File | Purpose |
+|---|---|
+| `scripts/123_one_genome_per_animal.py` | Tests with one genome per animal, output in `results/one_per_animal/` |
+| `scripts/test_123_one_genome_per_animal.py` | Unit tests for the script above |
+
+Output: `results/amphibian_only/`, `figures/Figure_gene_content.pdf`,
+`figures/Figure_cdg_counts.pdf`, `tables/TableS8`, `tables/TableS9`. The first
+versions are in `figures/with_lizard_genome/` and `tables/with_lizard_genome/`.
+
+
 ## Software
 
 GTDB-Tk 2.4.1 (GTDB r220), dRep 3.5.0, CheckM1, CheckM2 1.1.0, GUNC 1.0.6,
@@ -277,8 +410,9 @@ barrnap 0.9, tRNAscan-SE 2.0.12, happi (R).
     scripts/   analysis code
     figures/   final manuscript figures
     tables/    supplementary tables
-    config/    input lists and batch files
-    docs/      extended notes
+    config/    input lists
+    results/   result tables; results/README.md says which are superseded
+    logs/      run logs; logs/README.md says which are superseded
 
 ## Manuscript figure map
 
@@ -289,6 +423,7 @@ barrnap 0.9, tRNAscan-SE 2.0.12, happi (R).
 | Figure 3 | `figures/Figure3_cross_catalog_overlap.pdf` |
 | Figure 4 | `figures/Figure_feature_length_ratio.pdf` |
 | Figure 5 | `figures/Figure_gene_content.pdf` |
+| Number to be decided | `figures/Figure_cdg_counts.pdf` |
 | Figure 6 | `figures/Figure_angelakisella_neighborhood_heatmap.pdf` |
 | Figure 7 | `figures/Figure_bgc_contiguity.pdf` |
 | Figure S1 | `figures/Figure_reads_vs_genomes.pdf` |

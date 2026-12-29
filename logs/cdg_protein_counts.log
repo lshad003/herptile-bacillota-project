@@ -1,0 +1,160 @@
+srun: job 33808685 queued and waiting for resources
+srun: job 33808685 has been allocated resources
+RULES FIXED BEFORE THIS RUN
+  1. NUMBER and KINDS. HIGHER or LOWER IN AMPHIBIAN if, under BOTH filters, p is
+     below the cutoff in the pooled model and the sign is the same there and in
+     each genus fitted alone. If only one filter gives this: DEPENDS ON THE
+     FILTER, no claim. Otherwise NO DIFFERENCE DETECTED, never "the same".
+  2. VARIETY. Same rule, with the number of proteins in the model. It CANNOT BE
+     JUDGED if, under either filter, a genus has fewer than 5 amphibian or 5
+     reference genomes inside the range of protein numbers that both groups
+     share. MORE VARIED must not be claimed without this verdict.
+  3. CUTOFFS start at 0.05/3 and are lowered until simulated false positives are
+     at or below 0.0125. The rate is measured again in new simulations. If one
+     exceeds 0.05/3, the script stops before any comparison between hosts.
+     Number and kinds share one cutoff, variety has its own.
+  4. ADDED TO A HIGHER OR LOWER VERDICT, under either filter:
+     FRAGMENTATION NOT EXCLUDED if log10 N50 in the model loses the p value or
+       the sign (this can also happen because N50 differs between hosts);
+     DEPENDS ON THE SCALE if square roots instead of logs lose either of them
+       (number and kinds);
+     DEPENDS ON GENOMES OUTSIDE THE SHARED RANGE if the sign changes among
+       genomes inside it (variety);
+     EXPLAINED BY MORE PROTEINS WITH ANOTHER DOMAIN if the p value or the sign
+       is lost when only proteins that have another domain are counted as the
+       number of proteins (variety).
+  5. Rows marked "context" cannot change a verdict. The row with lambda fixed at
+     1 must be quoted beside any claim, as for script 116.
+  6. A count is a number of predicted proteins, a kind is a domain combination.
+     Neither shows signalling activity, which signals are sensed, or a host
+     effect.
+
+PROVENANCE
+  commit                             b77e9c45b6463507bc36ff8c3b21889472f610ea
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      4ce799947879637c0bb9b50a70f81cb726001efbfc5db2b786995409ebd42f0d
+  command                            scripts/120_cdg_protein_counts.py
+  host                               r29
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 domain screen genomes.tsv   7b5eefde6ccb18281bc8b6d310b996216189f2489596b22062e8d2ea2df432a6
+  sha256 domain screen proteins.tsv  debfdaea2d6b21daf60d61095d74fbbadddd831d8ea01f2d23faebbafeef463f
+  sha256 domain screen SUCCESS.txt   0a29ec42f9cbcf78db39a0b61ae470b73e3629b2ff12f4688ec19a4a275a684f
+  sha256 within_genus_relatedness_scores.tsv 1a97192895d54bfb10f1116957f890a375d146263450567a22ba5d4ad077fc74
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   52  expected  52
+  UBA866         reference   10  expected  10
+  2581 proteins, counts confirmed from proteins.tsv, medians as printed by the screen
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         62 genomes, host transitions 5, other tips inside the clade 0
+
+POWER ON THE REAL TREE, before any comparison between hosts
+  CUTOFF number and kinds p < 0.00187, variety p < 0.00309
+  Protein families are gained and lost along the tree, in NEW simulations that
+  did not set the cutoffs. 'block' = share of families that move together,
+  'changes' = mean redraws per family. False positive: worst value. For number
+  and kinds neither host differs. For variety the number differs about fourfold,
+  the variety does not. Power: amphibian counts multiplied by the factor shown.
+  'judged' = simulated data sets with enough genomes for the variety test.
+  families  block  changes |   counts   x1.5     x3 |  variety  x1.25   x1.5  judged
+        60    0.0        5 |   0.0054   0.99   1.00 |   0.0065   0.86   1.00    100%
+        60    0.0       15 |   0.0034   0.76   1.00 |   0.0075   0.58   0.98    100%
+        60    0.0       40 |   0.0022   0.46   1.00 |   0.0080   0.40   0.93    100%
+        60    0.5        5 |   0.0138   0.74   1.00 |   0.0035   0.87   0.99     86%
+        60    0.5       15 |   0.0072   0.31   0.97 |   0.0058   0.80   0.98     95%
+        60    0.5       40 |   0.0046   0.11   0.90 |   0.0086   0.89   0.98     99%
+       120    0.0        5 |   0.0044   0.99   1.00 |   0.0070   0.76   1.00     99%
+       120    0.0       15 |   0.0032   0.80   1.00 |   0.0085   0.45   0.96    100%
+       120    0.0       40 |   0.0036   0.50   1.00 |   0.0080   0.27   0.84    100%
+       120    0.5        5 |   0.0108   0.79   0.99 |   0.0078   0.72   0.98     83%
+       120    0.5       15 |   0.0076   0.38   0.96 |   0.0053   0.58   0.93     94%
+       120    0.5       40 |   0.0036   0.13   0.90 |   0.0061   0.60   0.88     99%
+        40    0.0        5 |   0.0048   0.98   1.00 |   0.0028   0.70   0.99     88%
+        40    0.0       15 |   0.0036   0.64   1.00 |   0.0115   0.40   0.92     96%
+        40    0.0       40 |   0.0040   0.35   1.00 |   0.0096   0.28   0.82     99%
+        40    0.5        5 |   0.0104   0.76   1.00 |   0.0037   0.80   0.98     41%
+        40    0.5       15 |   0.0064   0.31   0.97 |   0.0016   0.64   0.94     62%
+        40    0.5       40 |   0.0038   0.12   0.91 |   0.0064   0.63   0.94     78%
+  highest false positive rate: counts 0.0138, variety 0.0115, limit 0.0167
+  rule 3 passed
+
+VARIETY, genomes with at least 2 proteins and those inside the shared range
+  filter               genus          group         all  usable  in range shared range
+  all_hits             Anaerotruncus  amphibian      46      46         2     10 to 14
+  all_hits             Anaerotruncus  reference      16      14         6     10 to 14
+  all_hits             UBA866         amphibian      52      52         3       3 to 9
+  all_hits             UBA866         reference      10       7         6       3 to 9
+  complete_nonoverlap  Anaerotruncus  amphibian      46      46         7      7 to 11
+  complete_nonoverlap  Anaerotruncus  reference      16      13         6      7 to 11
+  complete_nonoverlap  UBA866         amphibian      52      52         6       3 to 7
+  complete_nonoverlap  UBA866         reference      10       7         5       3 to 7
+
+RESULTS. ratio = amphibian over reference for count + 1, with 95% interval
+  Square root rows show a difference in square roots instead of a ratio.
+
+  number, all_hits
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           124    3.80    2.87 to  5.02   2.9e-16    0.92  decision
+    only_Anaerotruncus                 62    3.88    2.60 to  5.79   6.4e-09    1.00  sign, rule 1
+    only_UBA866                        62    3.54    2.34 to  5.36   9.1e-08    0.90  sign, rule 1
+    main+log10_N50                    124    3.75    2.81 to  5.01   2.7e-15    0.92  rule 4
+    square roots                      124    2.59    2.06 to  3.13   1.4e-16    0.88  rule 4
+    at least 90% complete              66    4.12    2.79 to  6.08   7.4e-10    0.96  context
+    main, lambda 0                    124    4.65    3.74 to  5.78   5.5e-27    0.00  context
+    main, lambda 1                    124    3.78    2.58 to  5.53   2.3e-10    1.00  context
+
+  number, complete_nonoverlap
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           124    3.81    2.87 to  5.04     4e-16    0.84  decision
+    only_Anaerotruncus                 62    4.16    2.74 to  6.30     5e-09    1.00  sign, rule 1
+    only_UBA866                        62    3.34    2.14 to  5.20   1.1e-06    0.82  sign, rule 1
+    main+log10_N50                    124    4.12    3.10 to  5.49   4.4e-17    0.82  rule 4
+    square roots                      124    2.28    1.80 to  2.76   3.4e-16    0.78  rule 4
+    at least 90% complete              66    4.05    2.84 to  5.79     7e-11    0.94  context
+    main, lambda 0                    124    4.55    3.68 to  5.62   1.8e-27    0.00  context
+    main, lambda 1                    124    4.11    2.64 to  6.39   4.6e-09    1.00  context
+
+  kinds, all_hits
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           124    2.91    2.18 to  3.88   3.5e-11    0.92  decision
+    only_Anaerotruncus                 62    2.94    1.97 to  4.38   1.2e-06    0.96  sign, rule 1
+    only_UBA866                        62    2.77    1.76 to  4.38   3.6e-05    0.92  sign, rule 1
+    main+log10_N50                    124    3.02    2.24 to  4.08   2.8e-11    0.92  rule 4
+    square roots                      124    1.59    1.17 to  2.00     9e-12    0.86  rule 4
+    at least 90% complete              66    3.49    2.29 to  5.32   1.6e-07    0.92  context
+    main, lambda 0                    124    3.56    2.85 to  4.44   1.5e-20    0.00  context
+    main, lambda 1                    124    2.92    2.05 to  4.15     2e-08    1.00  context
+
+  kinds, complete_nonoverlap
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           124    2.70    2.05 to  3.57   1.1e-10    0.86  decision
+    only_Anaerotruncus                 62    2.97    2.18 to  4.06   2.6e-09    0.80  sign, rule 1
+    only_UBA866                        62    2.37    1.45 to  3.87   0.00087    0.90  sign, rule 1
+    main+log10_N50                    124    2.93    2.20 to  3.89   1.5e-11    0.86  rule 4
+    square roots                      124    1.29    0.93 to  1.65   9.4e-11    0.82  rule 4
+    at least 90% complete              66    3.27    2.25 to  4.74   2.7e-08    0.92  context
+    main, lambda 0                    124    3.12    2.54 to  3.84   9.7e-20    0.00  context
+    main, lambda 1                    124    2.79    1.88 to  4.14   1.1e-06    1.00  context
+
+==========================================================================
+VERDICT  number   HIGHER IN AMPHIBIAN, both filters
+VERDICT  kinds    HIGHER IN AMPHIBIAN, both filters
+VERDICT  variety  CANNOT BE JUDGED, too few genomes inside the shared range of protein numbers
+CAVEATS  Seven and five host changes are few, and the tree is treated as known.
+         The questions followed from the raw medians of the same genomes, so this
+         is a robustness check. Uneven recovery of these genes between hosts is
+         not excluded. An association with host is not a host effect.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/cdg_protein_counts.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/cdg_protein_counts_genomes.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/cdg_protein_counts_provenance.tsv

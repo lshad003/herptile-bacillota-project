@@ -1,0 +1,22 @@
+item	value
+commit	f6eaf28abb247ce8d1d328917f293ca78204775c
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+command	/bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 120_cdg_protein_counts.py
+host	r44
+python	3.9.23
+numpy	1.26.4
+scipy	1.13.1
+dendropy	5.0.8
+sha256 domain screen genomes.tsv	7b5eefde6ccb18281bc8b6d310b996216189f2489596b22062e8d2ea2df432a6
+sha256 domain screen proteins.tsv	debfdaea2d6b21daf60d61095d74fbbadddd831d8ea01f2d23faebbafeef463f
+sha256 domain screen SUCCESS.txt	0a29ec42f9cbcf78db39a0b61ae470b73e3629b2ff12f4688ec19a4a275a684f
+sha256 within_genus_relatedness_scores.tsv	67d1218c95d298419ae931ae6d5e107a1231046b5915d512fd9f81655d4fe339
+sha256 figure_tree.nwk	4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+sha256 figure_tree_metadata_genus.tsv	4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+p_cutoff_number_and_kinds	0.0018251
+p_cutoff_variety	0.0029426
+verdict number	HIGHER IN AMPHIBIAN, both filters
+verdict kinds	HIGHER IN AMPHIBIAN, both filters
+verdict variety	CANNOT BE JUDGED, too few genomes inside the shared range of protein numbers

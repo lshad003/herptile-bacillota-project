@@ -1,0 +1,9 @@
+model	role	n	host_diff_log2	se	df	p	cutoff	lambda	diff_percent	ci_low_percent	ci_high_percent	mde80_percent	verdict
+genus+host+completeness	decision	124	0.10433	0.08497	120	0.2219	0.02879	0.72	7.50	-4.33	20.80	19.73	NO DIFFERENCE DETECTED, which does not show that sizes are the same
+main+log10_N50	rule 4	124	0.17891	0.08566	119	0.03887	0.02879	0.70	13.20	0.65	27.33	19.91	
+only_Anaerotruncus	sign used in rule 1	62	0.03776	0.10963	59	0.7317	0.02879	0.78	2.65	-11.83	19.51	26.46	
+only_UBA866	sign used in rule 1	62	0.20056	0.13449	59	0.1412	0.02879	0.66	14.91	-4.64	38.48	33.37	
+near-complete genomes only	rule 5	63	0.04912	0.10887	59	0.6535	0.02879	0.86	3.46	-11.04	20.33	26.25	
+main, lambda 0	context	124	0.08313	0.06717	120	0.2183	0.02879	0.00	5.93	-3.40	16.16	15.30	
+main, lambda 1	context	124	0.16516	0.14197	120	0.247	0.02879	1.00	12.13	-7.72	36.25	35.10	
+assembled length, not corrected	context	124	0.11738	0.08672	120	0.1784	0.02879	0.68	8.48	-3.70	22.19	20.18	

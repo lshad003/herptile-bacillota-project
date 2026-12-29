@@ -1,0 +1,68 @@
+part	item	value
+identity	kdpF_proteins	3
+identity	kdpF_best_ko_share	1.0000
+identity	kdpF_pfam_share	1.0000
+identity	kdpA_proteins	101
+identity	kdpA_best_ko_share	1.0000
+identity	kdpA_pfam_share	1.0000
+identity	kdpB_proteins	105
+identity	kdpB_best_ko_share	1.0000
+identity	kdpC_proteins	94
+identity	kdpC_best_ko_share	1.0000
+identity	kdpC_pfam_share	1.0000
+identity	kdpD_proteins	143
+identity	kdpD_best_ko_share	1.0000
+identity	kdpE_proteins	118
+identity	kdpE_best_ko_share	1.0000
+identity	COG2060_agreement	1.0000
+identity	COG2216_agreement	0.9839
+identity	COG2156_agreement	1.0000
+Anaerotruncus	kdpF_amphibian	1/46 called, the rest cannot be interpreted
+Anaerotruncus	kdpA_amphibian	41/46
+Anaerotruncus	kdpB_amphibian	40/46
+Anaerotruncus	kdpC_amphibian	36/46
+Anaerotruncus	kdpD_amphibian	42/46
+Anaerotruncus	kdpE_amphibian	41/46
+Anaerotruncus	core_ABC_amphibian	36/46
+Anaerotruncus	kdpF_reference	0/16 called, the rest cannot be interpreted
+Anaerotruncus	kdpA_reference	4/16
+Anaerotruncus	kdpB_reference	4/16
+Anaerotruncus	kdpC_reference	4/16
+Anaerotruncus	kdpD_reference	7/16
+Anaerotruncus	kdpE_reference	7/16
+Anaerotruncus	core_ABC_reference	4/16
+Anaerotruncus	core_ABC_fisher_p	0.0002351
+UBA866	kdpF_amphibian	2/52 called, the rest cannot be interpreted
+UBA866	kdpA_amphibian	44/52
+UBA866	kdpB_amphibian	42/52
+UBA866	kdpC_amphibian	43/52
+UBA866	kdpD_amphibian	46/52
+UBA866	kdpE_amphibian	45/52
+UBA866	core_ABC_amphibian	42/52
+UBA866	kdpF_reference	0/10 called, the rest cannot be interpreted
+UBA866	kdpA_reference	4/10
+UBA866	kdpB_reference	4/10
+UBA866	kdpC_reference	4/10
+UBA866	kdpD_reference	4/10
+UBA866	kdpE_reference	3/10
+UBA866	core_ABC_reference	4/10
+UBA866	core_ABC_fisher_p	0.0139
+Anaerotruncus	loci_away_from_end_amphibian	10
+Anaerotruncus	loci_away_from_end_ABC_amphibian	7
+Anaerotruncus	loci_away_from_end_reference	3
+Anaerotruncus	loci_away_from_end_ABC_reference	3
+UBA866	loci_away_from_end_amphibian	22
+UBA866	loci_away_from_end_ABC_amphibian	22
+UBA866	loci_away_from_end_reference	2
+UBA866	loci_away_from_end_ABC_reference	2
+relatedness	main	diff=0.5196;se=0.0985;p=5.992e-07;lambda=0.22
+relatedness	main+log10_N50	diff=0.5929;se=0.0996;p=2.691e-08;lambda=0.14
+relatedness	only_Anaerotruncus	diff=0.5737;se=0.1368;p=9.378e-05;lambda=0.42
+relatedness	only_UBA866	diff=0.4376;se=0.1339;p=0.001809;lambda=0.00
+relatedness	main, lambda 0	diff=0.5547;se=0.0873;p=3.87e-09;lambda=0.00
+relatedness	main, lambda 1	diff=0.3677;se=0.2710;p=0.1774;lambda=1.00
+relatedness	p_cutoff	0.008948
+verdict	1 identity	HOLDS
+verdict	2 each genus	HOLDS in both genera
+verdict	3 core locus	HOLDS, 29 of 32 amphibian loci are whole
+verdict	4 relatedness	HOLDS

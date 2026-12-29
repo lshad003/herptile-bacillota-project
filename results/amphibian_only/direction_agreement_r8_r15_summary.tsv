@@ -1,0 +1,10 @@
+stratum	n	agree	expected_from_margins	up_up	down_down	up_down	down_up
+CONTROL significant in neither	1362	0.5705	0.4888	282	495	145	440
+significant in both	193	0.9275	0.5499	120	59	6	8
+significant in R8 only	196	0.7806	0.5156	59	94	19	24
+significant in R15 only	461	0.6508	0.4830	151	149	38	123
+all shared groups	2212	0.6370	0.4882	612	797	208	595
+control, q > 0.5 in both	508	0.5177	0.4920	61	202	45	200
+both, amphibian-higher in R8	126	0.9524	0.9524	120	0	6	0
+both, reference-higher in R8	67	0.8806	0.8806	0	59	0	8
+both, and passing R8 genus filter	168	0.9226	0.5748	110	45	6	7

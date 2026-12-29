@@ -1,0 +1,160 @@
+srun: job 33780111 queued and waiting for resources
+srun: job 33780111 has been allocated resources
+RULES FIXED BEFORE THIS RUN
+  1. IDENTITY holds if, among KofamScan kdpA and kdpC proteins, at least 90%
+     carry the matching Pfam family; among kdpA, kdpB and kdpC proteins, at
+     least 90% have that KO as their best scoring call; and at least 90% of
+     genomes agree with R8 on carrying COG2060 and COG2216.
+     If it fails, no Kdp claim is made and the other verdicts do not count.
+  2. EACH GENUS holds if a genome carrying kdpA, kdpB and kdpC is more common
+     in amphibian than reference with Fisher p < 0.025 in each genus alone.
+  3. CORE LOCUS holds if, among amphibian loci with kdpA or kdpB that lie at least
+     3 genes from both contig ends, at least 80% have kdpA, kdpB and kdpC
+     within 3 genes of each other on one strand. Fewer than 10 such loci:
+     CANNOT BE JUDGED. Loci near a contig end are counted apart, because a
+     broken assembly can hide a gene.
+  4. RELATEDNESS holds if the host coefficient (same model as script 116) for
+     the share of kdpA, kdpB, kdpC present is positive, below the simulated p
+     cutoff, and positive in each genus. The cutoff starts at 0.05 and is
+     lowered until simulated false positives are at or below three quarters of
+     that (0.0375), both with the three genes changing independently and with
+     the locus moving as one unit. The rate at the final cutoff is measured
+     again in 10,000 new simulations per cell, and none may exceed the nominal
+     0.05. There is no tolerance above it.
+     If rule 4 fails but the difference is positive at p < 0.05 without the
+     tree: ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION. That does
+     not show that ancestry explains it, and power for one locus is low.
+     Otherwise NO DIFFERENCE DETECTED. If adding log10 N50 loses it:
+     FRAGMENTATION NOT EXCLUDED is added. If a new false positive rate is above
+     0.05, this part is NOT TESTED.
+  5. Wording. Rules 1, 2 and 3 all hold: "the KdpABC core genes are more
+     prevalent in amphibian genomes of both genera". Add "after accounting for relatedness"
+     only if rule 4 holds. Rule 2 or 3 fails: report the genes, not a system.
+     Never "the KdpFABC complex", because kdpF is not required. Always a
+     prevalence contrast, never an absence. Function, expression and
+     any benefit to the host are not tested.
+
+DATABASE CHECK, before any genome is read
+  K01545 kdpF  threshold 25.60    profile present potassium-transporting ATPase KdpF subunit
+  K01546 kdpA  threshold 174.63   profile present potassium-transporting ATPase potassium-binding subunit
+  K01547 kdpB  threshold 332.70   profile present potassium-transporting ATPase ATP-binding subunit [EC:7.2.2.6]
+  K01548 kdpC  threshold 40.77    profile present potassium-transporting ATPase KdpC subunit
+  K07646 kdpD  threshold 248.03   profile present two-component system, OmpR family, sensor histidine kinase KdpD [EC:2.7.13.3]
+  K07667 kdpE  threshold 277.50   profile present two-component system, OmpR family, KDP operon response regulator KdpE
+  PF03814 kdpA  PF03814.22 KdpA         GA 22.6 22.6;     Potassium-transporting ATPase A subunit
+  PF02669 kdpC  PF02669.21 KdpC         GA 24.1 24.1;     K+-transporting ATPase, c chain
+  PF09604 kdpF  PF09604.16 Potass_KdpF  GA 21.2 21.2;     F subunit of K+-transporting ATPase (Potass_KdpF)
+  PF03814 version in the existing Pfam tables: PF03814.22
+  K01545 and PF09604 both confirmed as KdpF
+PROVENANCE
+  commit                             ff1ac3afc90c7bf0aebc5a65aac25113252a7094
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      f12c92b3f993f0884ff0c7c47e9416cdb08ba4dd0cf8211ddc5cee1fe0612a20
+  command                            scripts/117_kdp_focal_check.py
+  host                               c19
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 ko_list                     3a2b57418d60eee815c96b34af598cfd6fde0059ce4be6d09657d1b4f057eb13
+  sha256 cazy_targets.tsv            dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+  sha256 unit_metadata.tsv           5cd2979a1e27553c715ed489d1b5acd080faaa22166cb74324d3edbf29808870
+  sha256 presence_og_bacteria.tsv    b08055626becb5466921c934709dec24b64d6b1aad762f8878054e083990e93c
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 focal kofam files, by name  ce6582c87314045b148de220490b4f776165bacbdf83f7c991876264efacf0f1
+  sha256 focal pfam files, by name   641bef9843ccd353cbf9de2fbc387c65a0542e8a547bc18d66cb90ab725836f4
+  sha256 focal proteomes, by name    881ecb4e6605d9ca8220d2bde8daed13637d01861aa382469d1774c6a9df9540
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   52  expected  52
+  UBA866         reference   10  expected  10
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         62 genomes, host transitions 5, other tips inside the clade 0
+  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one
+  extra endotherm genome that is not in the gene tables.
+
+POWER ON THE REAL TREE for one locus, before any gene is read
+  CUTOFF p < 0.00895
+  'block' 1 = kdpA, kdpB, kdpC gained and lost as one unit, 0 = independently.
+  'changes' = mean redraws per gene over a genus tree. False positives are at
+  the final cutoff, in NEW simulations that did not set it. Power: preference
+  0.87 amphibian and 0.31 reference, as in R8.
+  block   changes  false positive  power at cutoff  power, tree ignored
+  0             5           0.022             0.13                 0.63
+  0            15           0.011             0.49                 0.93
+  0            40           0.010             0.93                 1.00
+  1             5           0.034             0.06                 0.33
+  1            15           0.023             0.16                 0.65
+  1            40           0.014             0.49                 0.93
+  highest false positive rate at the cutoff 0.0342, limit 0.05
+
+1. GENE IDENTITY
+  gene    proteins best KO is this  Pfam family too   median aa   Pfam without KO call
+  kdpF           3          100.0%           100.0%          36                      0
+  kdpA         101          100.0%           100.0%         580                      4
+  kdpB         105          100.0%        no family         685                      -
+  kdpC          94          100.0%           100.0%         211                      0
+  kdpD         143          100.0%        no family         895                      -
+  kdpE         118          100.0%        no family         233                      -
+  Agreement with the R8 orthologous groups, genome by genome:
+    COG2060 kdpA  both  93, only R8   0, only KofamScan   0, agree 100.0%
+    COG2216 kdpB  both  90, only R8   2, only KofamScan   0, agree 98.4%
+    COG2156 kdpC  both  87, only R8   0, only KofamScan   0, agree 100.0%
+
+2. EACH GENUS ALONE, genomes carrying each gene
+  genus          group         n   kdpF   kdpA   kdpB   kdpC   kdpD   kdpE   A+B+C   none
+  Anaerotruncus  amphibian    46      1     41     40     36     42     41      36      5
+  Anaerotruncus  reference    16      0      4      4      4      7      7       4     12
+  Anaerotruncus  kdpA+kdpB+kdpC, amphibian higher, Fisher p 0.00024
+  UBA866         amphibian    52      2     44     42     43     46     45      42      8
+  UBA866         reference    10      0      4      4      4      4      3       4      6
+  UBA866         kdpA+kdpB+kdpC, amphibian higher, Fisher p 0.014
+  kdpF: only a call counts. No call is NOT a result, because Prodigal can miss
+  a gene this short. The kdpF numbers must not be compared between hosts.
+
+3. GENE ORDER. A locus = neighbours at most 3 genes apart on one strand
+  genus          group        loci away from end of those A+B+C  with kdpD/kdpE
+  Anaerotruncus  amphibian      55            10              7               2
+  Anaerotruncus  reference       4             3              3               1
+  UBA866         amphibian      56            22             22              10
+  UBA866         reference       4             2              2               1
+  Most common gene orders, read along the coding strand:
+      52  kdpA-kdpB-kdpC
+      13  kdpA-kdpB
+      12  kdpA
+      11  kdpA-kdpB-kdpC-kdpD-kdpE
+       8  kdpB-kdpC
+       6  kdpA-kdpB-kdpC-kdpD
+       5  kdpB
+       3  kdpD-kdpA-kdpB-kdpC
+
+4. RELATEDNESS. host_diff = amphibian minus reference, share of kdpA, kdpB, kdpC
+  model                host_diff      SE         p  lambda    MDE
+  main                    +0.520   0.099     6e-07    0.22   0.35
+  main+log10_N50          +0.593   0.100   2.7e-08    0.14   0.35
+  only_Anaerotruncus      +0.574   0.137   9.4e-05    0.42   0.49
+  only_UBA866             +0.438   0.134    0.0018    0.00   0.48
+  main, lambda 0          +0.555   0.087   3.9e-09    0.00   0.31
+  main, lambda 1          +0.368   0.271      0.18    1.00   0.95
+
+==========================================================================
+VERDICT  1 identity     HOLDS
+VERDICT  2 each genus   HOLDS in both genera
+VERDICT  3 core locus   HOLDS, 29 of 32 amphibian loci are whole
+VERDICT  4 relatedness  HOLDS
+WORDING  the KdpABC core genes are more prevalent in amphibian genomes of both genera, after accounting for relatedness
+CAVEATS  A gene missing from a genome assembled from metagenomes may be
+         unrecovered, not absent. Completeness is in the model of part 4 but
+         not in the Fisher tests of part 2. Differential recovery of this
+         locus is not controlled. Presence is not function or expression.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/kdp_focal_check.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/kdp_focal_check_summary.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/kdp_focal_check_provenance.tsv

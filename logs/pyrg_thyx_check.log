@@ -1,0 +1,106 @@
+srun: job 33781210 queued and waiting for resources
+srun: job 33781210 has been allocated resources
+RULES FIXED BEFORE THIS RUN
+  1. THE SEARCH WORKS for a gene if at least 10 of the 26 non-amphibian genomes
+     carry its eggNOG label and the protein search finds it in at least 90% of
+     those. If not, that gene CANNOT BE JUDGED.
+  2. THE GENOMES ARE GOOD ENOUGH if the protein search finds at least 70% of
+     the 5 x 31 housekeeping genes in the amphibian genomes. If not, neither
+     gene can be judged.
+  3. A genome HAS the gene if either layer finds it at the gathering threshold.
+  4. Verdict for the 31 amphibian genomes:
+       none has it and no unresolved trace    NOT DETECTED AT SEQUENCE LEVEL
+       none has it, one or more traces        NOT DETECTED, TRACES UNRESOLVED
+       one or more has it                     DETECTED IN n OF 31, and the
+                                              eggNOG zero must not be quoted
+  5. For a gene in no genome, the script gives the largest share of genomes
+     that could truly carry it and still be missed in all 31 with probability
+     0.05, if each gene is recovered as often as its genome is complete. The
+     31 genomes are one clade and not independent, so this is a guide only.
+  6. WORDING. "Not detected in the 31 amphibian Angelakisella genomes", never
+     lost, absent or missing. All 31 are one clade, so any contrast is
+     clade-associated and says nothing about host. No statement on CTP or
+     thymidylate supply, or on pyrimidine synthesis.
+  7. LISTS. "The same 24 genomes" may be written only if both lists hold 24 of
+     the 125 and every genome is on both.
+  8. thyA and the per-gene housekeeping counts are context only.
+
+PROVENANCE
+  commit                             7a7aa6d99813231d0025540f522249d199a800ef
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      0c80cb463c786ceb27cdb3c09b3567d1bf3e1e443d9d2d1fc9f2f965814e86fe
+  command                            scripts/119_pyrg_thyx_check.py
+  host                               r41
+  python                             3.9.23
+  numpy                              1.26.4
+  hmmer                              HMMER 3.4 (Aug 2023); http://hmmer.org/
+  sha256 angelakisella_matrix_genomes_v2.tsv c80d7a06bc36bcfd348b699d4797c63c395bb0025aa3b47dbce3e797c32a9e52
+  sha256 angelakisella_matrix_og_v2.tsv c61022f7731fba975d4dc3749e0fbc4e2063abf1fe7bacc67ba131c23008f7e5
+  sha256 angelakisella_happi_metadata.tsv 5addcc5ce34b1c9ceaf203488f8ea2709de6e7745fb61f8b49ed0405244b157b
+  sha256 genome_arms.tsv             4f9f91b5950d9a9dda2a47d762898e4b690bc555e9f4c1f69d02e979c5c1e060
+  sha256 cazy_targets.tsv            dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+  sha256 annot_154_kofam_presence.tsv 790a18f1a20091e88ce056d5edaf7aabc7aa7b50869dedc28db11297c2b73075
+  sha256 annot_154_pfam_presence.tsv 89f612697698e7fa73ddb23794fa282b7614148e69ddacda40c0d3ad5a72bb4c
+  sha256 57 proteomes, by name       43653990cddeac15b4b1a8590a13e38aff880f82f9b7ea0af7cb1eb1b15ea66e
+  sha256 57 genome fastas, by name   1f7b03213a7262d9eb2e2b2c5d491442b7cc9b3a00d7ba372b4d4df28682093f
+
+INPUT CHECKS
+  amphibian       31 genomes, completeness mean 83.5, lowest 66.3
+  non_amphibian   26 genomes, completeness mean 86.6, lowest 59.1
+
+MODELS from /srv/projects/db/pfam/2026-01-27-Pfam38.2/Pfam-A.hmm
+  purA  PF00709.28  Adenylsucc_synt    GA 27 27;        Adenylosuccinate synthetase
+  pyrG  PF06418.21  CTP_synth_N        GA 26.1 26.1;    CTP synthase N-terminus
+  eno   PF00113.29  Enolase_C          GA 21.5 21.5;    Enolase, C-terminal TIM barrel domain
+  pgk   PF00162.25  PGK                GA 27 27;        Phosphoglycerate kinase
+  recA  PF00154.28  RecA_N             GA 27 27;        RecA N-terminal domain
+  rpsC  PF00189.26  Ribosomal_S3_C     GA 34.1 34.1;    Ribosomal protein S3, C-terminal domain
+  thyX  PF02511.21  Thy1               GA 24.8 24.8;    Thymidylate synthase complementing protein
+  thyA  PF00303.25  Thymidylat_synt    GA 24.3 24.3;    Thymidylate synthase
+  129123 proteins, 2294957 translated pieces of 30 or more residues
+  weak hits followed up: 0, called relatives: 0
+
+CONTROL 1. Does the protein search find the gene in genomes labelled as carriers?
+  pyrG  COG0504  labelled carriers 21 of 26 non-amphibian, found in 21 of them: passed
+        amphibian genomes with the label: 0 of 31
+  thyX  COG1351  labelled carriers 21 of 26 non-amphibian, found in 21 of them: passed
+        amphibian genomes with the label: 0 of 31
+
+CONTROL 2. Housekeeping genes, protein search
+  amphibian      recA 28/31  purA 0/31  rpsC 20/31  eno 27/31  pgk 26/31   all 65.2%
+  non_amphibian  recA 24/26  purA 14/26  rpsC 17/26  eno 23/26  pgk 24/26   all 78.5%
+  amphibian genomes FAILED
+
+RESULTS, genomes with the gene
+  gene   group           proteins   contigs      either  unresolved traces
+  pyrG   amphibian              0         0        0/31                  0
+  pyrG   non_amphibian         21        21       21/26                  0
+  thyX   amphibian              0         0        0/31                  0
+  thyX   non_amphibian         21        21       21/26                  0
+  thyA   amphibian              0         0        0/31                  -
+  thyA   non_amphibian          0         0        0/26                  -
+  thyA is context only.
+
+==========================================================================
+VERDICT  pyrG  CANNOT BE JUDGED, too few housekeeping genes recovered; found in 21 of 26 others
+VERDICT  thyX  CANNOT BE JUDGED, too few housekeeping genes recovered; found in 21 of 26 others
+
+THE TWO pyrG LISTS, 125 focal genomes
+  KofamScan K01937 24, Pfam PF06418 24, earlier counts were 24 and 24
+  on both 24, only KofamScan 0, only Pfam 0
+    Anaerotruncus  endotherm  on either list  1, on both  1
+    Anaerotruncus  reference  on either list 14, on both 14
+    UBA866         amphibian  on either list  3, on both  3
+    UBA866         reference  on either list  6, on both  6
+VERDICT  lists THE SAME 24 GENOMES
+CAVEATS  Not detected is not lost: a gene can sit in sequence that was not
+         assembled or binned, or be too divergent for the model.
+         Short pieces of a gene, below about 70 residues, can also be missed.
+         The 31 amphibian Angelakisella genomes are one clade, so the contrast
+         is clade-associated and cannot be tied to host.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/pyrg_thyx_check.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/pyrg_thyx_check_summary.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/pyrg_thyx_check_hits.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/pyrg_thyx_check_lists.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/pyrg_thyx_check_provenance.tsv

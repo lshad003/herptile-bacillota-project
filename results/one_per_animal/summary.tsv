@@ -1,0 +1,50 @@
+question	response	model	role	n	median_difference	draws_low	draws_high	median_ratio_or_points	median_p	cutoff	share_of_draws_below_cutoff	all_genomes_difference	all_genomes_p	verdict
+number	number all_hits	one per animal	decision	74	1.77943	1.64060	1.90512	3.433	1.174e-09	0.006792	1.00	1.93140	3.897e-16	HOLDS WITH ONE GENOME PER ANIMAL
+number	number all_hits	one per animal, only Anaerotruncus	sign, rule 2	37	1.91058	1.74688	2.09239	3.760	1.031e-05	0.006792	1.00	1.93140	3.897e-16	
+number	number all_hits	one per animal, only UBA866	sign, rule 2	37	1.65352	1.43448	1.78154	3.146	4.882e-05	0.006792	1.00	1.93140	3.897e-16	
+number	number all_hits	one per animal, main+log10_N50	context	74	1.77524	1.61140	1.90754	3.423	3.288e-09	0.006792	1.00	1.93140	3.897e-16	
+number	number all_hits	one per animal, lambda 1	context	74	1.77737	1.62932	1.91523	3.428	1.755e-08	0.006792	1.00	1.93140	3.897e-16	
+number	number all_hits	same size, any animal	rule 4	74	1.88001	1.74658	2.04016	3.681	1.221e-10	0.006792	1.00	1.93140	3.897e-16	
+number	number all_hits	one per animal across both genera	context	60	1.76550	1.57610	1.89888	3.400	1.128e-07	0.006792	1.00	1.93140	3.897e-16	
+number	number complete_nonoverlap	one per animal	decision	74	1.78098	1.63860	1.89159	3.437	6.208e-10	0.006792	1.00	1.93657	4.947e-16	HOLDS WITH ONE GENOME PER ANIMAL
+number	number complete_nonoverlap	one per animal, only Anaerotruncus	sign, rule 2	37	2.00077	1.84546	2.16494	4.002	2.365e-06	0.006792	1.00	1.93657	4.947e-16	
+number	number complete_nonoverlap	one per animal, only UBA866	sign, rule 2	37	1.58649	1.35362	1.74146	3.003	0.0001484	0.006792	1.00	1.93657	4.947e-16	
+number	number complete_nonoverlap	one per animal, main+log10_N50	context	74	1.87923	1.71811	2.00707	3.679	3.397e-10	0.006792	1.00	1.93657	4.947e-16	
+number	number complete_nonoverlap	one per animal, lambda 1	context	74	1.79810	1.58041	2.05747	3.478	9.086e-07	0.006792	1.00	1.93657	4.947e-16	
+number	number complete_nonoverlap	same size, any animal	rule 4	74	1.86149	1.69608	2.06150	3.634	8.804e-11	0.006792	1.00	1.93657	4.947e-16	
+number	number complete_nonoverlap	one per animal across both genera	context	60	1.75399	1.59960	1.90312	3.373	8.173e-08	0.006792	1.00	1.93657	4.947e-16	
+kinds	kinds all_hits	one per animal	decision	74	1.41639	1.29749	1.54366	2.669	1.012e-06	0.006792	1.00	1.55311	3.265e-11	HOLDS WITH ONE GENOME PER ANIMAL
+kinds	kinds all_hits	one per animal, only Anaerotruncus	sign, rule 2	37	1.52916	1.36084	1.67201	2.886	0.0002076	0.006792	1.00	1.55311	3.265e-11	
+kinds	kinds all_hits	one per animal, only UBA866	sign, rule 2	37	1.31551	1.13563	1.46846	2.489	0.001793	0.006792	0.95	1.55311	3.265e-11	
+kinds	kinds all_hits	one per animal, main+log10_N50	context	74	1.44854	1.32800	1.58074	2.729	8.625e-07	0.006792	1.00	1.55311	3.265e-11	
+kinds	kinds all_hits	one per animal, lambda 1	context	74	1.43301	1.28993	1.55763	2.700	2.548e-06	0.006792	1.00	1.55311	3.265e-11	
+kinds	kinds all_hits	same size, any animal	rule 4	74	1.53809	1.34928	1.69364	2.904	4.127e-08	0.006792	1.00	1.55311	3.265e-11	
+kinds	kinds all_hits	one per animal across both genera	context	60	1.35118	1.20179	1.47809	2.551	4.214e-05	0.006792	1.00	1.55311	3.265e-11	
+kinds	kinds complete_nonoverlap	one per animal	decision	74	1.40650	1.27643	1.51487	2.651	8.145e-08	0.006792	1.00	1.44849	9.655e-11	HOLDS WITH ONE GENOME PER ANIMAL
+kinds	kinds complete_nonoverlap	one per animal, only Anaerotruncus	sign, rule 2	37	1.55423	1.39928	1.67873	2.937	2.776e-06	0.006792	1.00	1.44849	9.655e-11	
+kinds	kinds complete_nonoverlap	one per animal, only UBA866	sign, rule 2	37	1.26318	1.04815	1.49518	2.400	0.002858	0.006792	0.77	1.44849	9.655e-11	
+kinds	kinds complete_nonoverlap	one per animal, main+log10_N50	context	74	1.47758	1.35798	1.60569	2.785	5.289e-08	0.006792	1.00	1.44849	9.655e-11	
+kinds	kinds complete_nonoverlap	one per animal, lambda 1	context	74	1.42067	1.23230	1.60578	2.677	3.889e-05	0.006792	1.00	1.44849	9.655e-11	
+kinds	kinds complete_nonoverlap	same size, any animal	rule 4	74	1.44254	1.22976	1.62880	2.718	1.609e-08	0.006792	1.00	1.44849	9.655e-11	
+kinds	kinds complete_nonoverlap	one per animal across both genera	context	60	1.34729	1.21037	1.49182	2.544	6.159e-06	0.006792	1.00	1.44849	9.655e-11	
+cdg_set	cdg_set	one per animal	decision	74	0.33152	0.30603	0.34918	33.152	1.764e-06	0.005162	1.00	0.34354	1.607e-10	HOLDS WITH ONE GENOME PER ANIMAL
+cdg_set	cdg_set	one per animal, only Anaerotruncus	sign, rule 2	37	0.38414	0.35669	0.42527	38.414	0.0001914	0.005162	1.00	0.34354	1.607e-10	
+cdg_set	cdg_set	one per animal, only UBA866	sign, rule 2	37	0.27886	0.21645	0.30387	27.886	0.003685	0.005162	0.74	0.34354	1.607e-10	
+cdg_set	cdg_set	one per animal, main+log10_N50	context	74	0.34361	0.31274	0.35943	34.361	1.266e-06	0.005162	1.00	0.34354	1.607e-10	
+cdg_set	cdg_set	one per animal, lambda 1	context	74	0.32492	0.29899	0.34135	32.492	1.425e-05	0.005162	1.00	0.34354	1.607e-10	
+cdg_set	cdg_set	same size, any animal	rule 4	74	0.34247	0.31420	0.37806	34.247	3.799e-07	0.005162	1.00	0.34354	1.607e-10	
+cdg_set	cdg_set	one per animal across both genera	context	60	0.31346	0.26781	0.34705	31.346	6.988e-05	0.005162	1.00	0.34354	1.607e-10	
+flagellar	flagellar	one per animal	decision	74	0.30307	0.24393	0.34940	30.307	0.002739	0.004606	0.65	0.35077	5.749e-05	HOLDS WITH ONE GENOME PER ANIMAL; VARIES WITH THE GENOMES DRAWN
+flagellar	flagellar	one per animal, only Anaerotruncus	sign, rule 2	37	0.41733	0.33918	0.48489	41.733	0.01719	0.004606	0.06	0.35077	5.749e-05	
+flagellar	flagellar	one per animal, only UBA866	sign, rule 2	37	0.19558	0.13771	0.23744	19.558	0.05689	0.004606	0.01	0.35077	5.749e-05	
+flagellar	flagellar	one per animal, main+log10_N50	context	74	0.30430	0.24620	0.35052	30.430	0.003271	0.004606	0.59	0.35077	5.749e-05	
+flagellar	flagellar	one per animal, lambda 1	context	74	0.28579	0.23355	0.34509	28.579	0.01279	0.004606	0.18	0.35077	5.749e-05	
+flagellar	flagellar	same size, any animal	rule 4	74	0.31681	0.26073	0.37598	31.681	0.002283	0.004606	0.64	0.35077	5.749e-05	
+flagellar	flagellar	one per animal across both genera	context	60	0.28254	0.21628	0.32905	28.254	0.007433	0.004606	0.35	0.35077	5.749e-05	
+kdp	kdp	one per animal	decision	74	0.46745	0.40952	0.52523	46.745	0.000376	0.02985	1.00	0.52910	3.543e-07	HOLDS WITH ONE GENOME PER ANIMAL
+kdp	kdp	one per animal, only Anaerotruncus	sign, rule 2	37	0.54947	0.44238	0.71037	54.947	0.004622	0.02985	0.99	0.52910	3.543e-07	
+kdp	kdp	one per animal, only UBA866	sign, rule 2	37	0.36913	0.28323	0.43510	36.913	0.03985	0.02985	0.36	0.52910	3.543e-07	
+kdp	kdp	one per animal, main+log10_N50	context	74	0.56774	0.51890	0.63149	56.774	1.281e-05	0.02985	1.00	0.52910	3.543e-07	
+kdp	kdp	one per animal, lambda 1	context	74	0.31742	0.26497	0.42904	31.742	0.2529	0.02985	0.00	0.52910	3.543e-07	
+kdp	kdp	same size, any animal	rule 4	74	0.52176	0.41912	0.61643	52.176	3.29e-05	0.02985	1.00	0.52910	3.543e-07	
+kdp	kdp	one per animal across both genera	context	60	0.48629	0.38464	0.53719	48.629	0.000812	0.02985	1.00	0.52910	3.543e-07	

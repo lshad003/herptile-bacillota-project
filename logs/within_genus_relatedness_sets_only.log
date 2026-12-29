@@ -1,0 +1,105 @@
+RULES FIXED BEFORE THIS RUN
+  1. DETECTED: host coefficient positive (higher in amphibian), p below the
+     cutoff in the pooled model with lambda estimated, AND positive in each
+     genus fitted alone. Significance is not required in each genus.
+     CUTOFF: 0.05/3, lowered to whatever value keeps the simulated false
+     positive rate at or below 0.05/3 in every cell of the gene gain and loss
+     table with none or half of the genes moving as one block. A second,
+     STRICT cutoff also covers all genes moving as one block, the worst case.
+     Both are set before any gene score is made. DETECTED is decided by the
+     first and says whether the second is also passed.
+  2. If rule 1 fails and the difference is positive with p below 0.05/3 when
+     the tree is ignored (lambda 0): ASSOCIATION NOT DETECTED AFTER
+     PHYLOGENETIC CORRECTION. This does not show that ancestry explains the
+     association. Otherwise: NO DIFFERENCE DETECTED. LOW POWER is added when
+     the smallest difference detectable with 80% power (MDE) exceeds 0.25 of
+     the set. None of these may be written as "no association", because the
+     simulated power below can be low even when the MDE is small.
+  3. Translation genes are a diagnostic only. If they are higher in amphibian
+     at p < 0.05, every DETECTED carries RECOVERY BIAS NOT EXCLUDED and must be
+     reported with it. No score is corrected.
+  4. If adding log10 N50 loses p below the cutoff or the positive sign,
+     DETECTED must be reported with FRAGMENTATION NOT EXCLUDED.
+  5. The false positive rate at the final cutoff is measured again in new
+     simulations with a different seed. If it is above 0.03 in any cell with
+     none or half of the genes in a block, or if the cutoff has to go below
+     0.0001, the script stops before any score.
+  6. A set with fewer than 3 OGs is not tested.
+  7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
+     cannot change a verdict. One-genus rows are used for their sign only.
+
+PROVENANCE
+  commit                             2cd25bdc52376523a554cf2657a22b9787d39717
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      563909564cfdcf91466b76d72caee139c6bf99c0281c278a0e0bccfbc1ac6de4
+  command                            scripts/116_within_genus_relatedness.py --sets-only
+  host                               skylark
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 presence_og_bacteria.tsv    b08055626becb5466921c934709dec24b64d6b1aad762f8878054e083990e93c
+  sha256 unit_metadata.tsv           5cd2979a1e27553c715ed489d1b5acd080faaa22166cb74324d3edbf29808870
+  sha256 cluster_to_og.tsv           576eccbd687997102f66a65ee3b112a29ce82f7fcd95cc506a403070ad466999
+  sha256 focal.emapper.annotations   465793debc5af6074d5f5c262a1d7b8b4e262039104ddbba7be27e5473824eb1
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   52  expected  52
+  UBA866         reference   10  expected  10
+
+GENE SETS, from annotation only, host not used
+  flagellar_assembly    26 OGs
+  type_IV_pilus_type     7 OGs
+  c_di_GMP_domains      18 OGs
+  translation_control  127 OGs  (kept if in half of all genomes)
+  OGs in more than one primary set: 0 
+
+  Members of the two sets whose specificity was questioned. Numbers are
+  clusters carrying that label.
+  type_IV_pilus_type
+    COG1459    18 clusters | pilC (10); gspF (7) | ko:K02653 (17); ko:K02455,ko:K02653 (1) | T2SSF (18) | Type II secretion system
+    COG2165     9 clusters | pilV (1); oxpG (1) | ko:K02456,ko:K02650,ko:K10924 (3); ko:K02456,ko:K02650 (3); ko:K02459,ko:K02650,ko:K12285 (1) | N_methyl,T2SSG (8); N_methyl,PA14,Pilin_GH,Shufflon_N (1) | Prokaryotic N-terminal methylation motif
+    COG2805     7 clusters | pilT (7) | ko:K02669 (6); ko:K02652,ko:K02669 (1) | T2SSE (6); T2SSE,T2SSE_N (1) | PFAM Type II secretion system protein E
+    COG3850    14 clusters | pilJ (7); saeS (2); srrB (1); phoR5 (1) | ko:K02660,ko:K03406,ko:K11525 (5); ko:K02660,ko:K03406,ko:K05874,ko:K05875,ko:K11525 (2); ko:K07640,ko:K07642,ko:K10681,ko:K18143 (2) | 4HB_MCP_1,CHASE3,Cache_3-Cache_2,GAF,HAMP,HATPase_c,HBM,HisKA,MCPsignal,MFS_1,PAS_3,PAS_4,PAS_8,PilJ,dCache_1,dCache_2,dCache_3,sCache_2,sCache_3_2,sCache_3_3 (3); 4HB_MCP_1,CHASE3,Cache_3-Cache_2,GAF,HAMP,HATPase_c,HBM,HisKA,MCPsignal,MFS_1,PAS_3,PAS_4,PAS_8,PilJ,PilZ,TarH,dCache_1,dCache_2,dCache_3,sCache_2 (2) | Methyl-accepting chemotaxis protein (MCP) signaling domain
+    COG4968    13 clusters | pilE (2); gspG (1) | ko:K02456,ko:K02650 (10); ko:K02456,ko:K02650,ko:K02655 (2); ko:K02650,ko:K02655 (1) | N_methyl,Pilin_PilA,T2SSG (7); DUF285,N_methyl,Pilin_GH,T2SSG (3) | Prokaryotic N-terminal methylation motif
+    COG4969     8 clusters | pilA (4); pulG (3) | ko:K02650 (5); ko:K02456,ko:K02650 (3) | DUF2628,DUF4339,DUF805,DcrB,LysM,N_methyl,Pilin,Prok-RING_1,zinc_ribbon_2 (4); LTD,N_methyl,SBP_bac_10 (4) | Protein of unknown function (DUF2628)
+    COG4972    28 clusters | pilM (11) | ko:K02662,ko:K18640 (17); ko:K02662 (10); ko:K02461 (1) | HAUS5,PilM_2,PilN,StbA (16); PilM_2,PilN (8) | Pilus assembly protein
+  c_di_GMP_domains
+    COG0705     4 clusters | - | ko:K19225 (2); ko:K02441 (1) | Beta_helix,DUF2062,DUF2156,DUF4203,EAL,GGDEF,PAS_3,Rhomboid (2); DER1,DUF1751,Rhomboid (1) | Rhomboid family
+    COG1490     3 clusters | dtd (3) | ko:K07560 (3) | GGDEF,HAD_2,MazG,Tyr_Deacylase (3) | rejects L-amino acids rather than detecting D-amino acids in the activ
+    COG1587     7 clusters | cobA (5); hemC (2) | ko:K01719,ko:K02302,ko:K02303,ko:K13542 (5); ko:K01719,ko:K01749,ko:K02302,ko:K02303,ko:K13542 (2) | ATP-sulfurylase,Acetyltransf_3,CysG_dimeriser,GGDEF,HEM4,NAD_binding_7,Pentapeptide,Porphobil_deam,Porphobil_deamC,TP_methylase (5); ATP-sulfurylase,Acetyltransf_3,CbiJ,CysG_dimeriser,GGDEF,GlutR_N,GlutR_dimer,HEM4,MFS_1,NAD_binding_7,Pentapeptide,Porphobil_deam,Porphobil_deamC,Shikimate_DH,TP_methylase (2) | Belongs to the precorrin methyltransferase family
+    COG1691     2 clusters | cpmA (1); larB (1) | ko:K06898 (2) | ADH_N,AIRC,DUF111,GGDEF,NAD_synthase (1); ADH_N,AIRC,DUF111,GGDEF (1) | Psort location Cytoplasmic, score 8.87
+    COG1776     3 clusters | cheC (3) | ko:K03410 (3) | CheC,CheX,GAF_3,GGDEF (3) | CheC-like family
+    COG2199   225 clusters | ytrP (1) | ko:K10001 (32); ko:K07814 (18); ko:K20959 (5) | 7TMR-DISM_7TM,GGDEF,HAMP,Peripla_BP_3,SBP_bac_3,dCache_1 (25); GGDEF (13) | diguanylate cyclase
+    COG2200   170 clusters | yliE (145); MA20_23160 (9); chbC (7); yhjK (2) | ko:K02030,ko:K02489 (27); ko:K20964 (8); ko:K21023 (7) | CHASE4,CHASE9,EAL,FIST,GAF_2,GGDEF,PAS,PAS_10,PAS_3,PAS_9,Phosphonate-bd,SBP_bac_3,dCache_1 (29); CHASE4,CHASE9,EAL,GAF_2,GGDEF,HATPase_c,HisKA,Hpt,PAS,PAS_10,PAS_3,PAS_9,Phosphonate-bd,PilJ,Response_reg,SBP_bac_3,SnoaL_3,dCache_1 (20) | Putative diguanylate phosphodiesterase
+    COG2202    67 clusters | yliE (2) | ko:K07814 (56); ko:K11527 (5); ko:K03320 (2) | DUF3365,EAL,GAF_3,GGDEF,HD,PAS,PAS_3,PAS_4,PAS_8,PAS_9,Response_reg,SBP_bac_3,SnoaL_3,Trans_reg_C,dCache_1 (47); ABC_sub_bind,CBS,CHASE,CHASE3,EAL,GAF,GAF_2,GGDEF,HATPase_c,HD_5,HTH_18,HisKA,HisKA_2,HisKA_3,PAS,PAS_3,PAS_4,PAS_8,PAS_9,Response_reg,dCache_1,dCache_3 (4) | Diguanylate cyclase
+    COG2203   115 clusters | yliE (4) | ko:K21009 (69); ko:K07814,ko:K21009 (42); ko:K13924,ko:K20962 (1) | AAA_16,AAA_35,CBS,GAF,GAF_2,GGDEF,HAMP,HATPase_c,HD,HDOD,HD_5,Lactamase_B_2,PAS,PAS_3,PAS_4,PAS_8,PAS_9,PelD_GGDEF,Pkinase,PocR,RPN7,Response_reg,SBP_bac_3,SnoaL_3,TPR_12,TPR_8,dCache_1 (34); AAA_16,AAA_35,CBS,DUF3365,EAL,GAF,GAF_2,GGDEF,HAMP,HATPase_c,HD,HDOD,HD_5,Lactamase_B_2,PAS,PAS_3,PAS_4,PAS_8,PAS_9,PelD_GGDEF,Pkinase,PocR,RPN7,Response_reg,SBP_bac_3,SnoaL_3,TPR_12,TPR_8,dCache_1 (28) | domain protein
+    COG3287     4 clusters | - | - | FIST,FIST_C,GAF_3,GGDEF,HATPase_c,HD_5,HisKA,HisKA_2,PAS_3,PAS_4,Response_reg (2); EAL,FIST,FIST_C,GGDEF,PAS_9,PDZ_2,Pkinase,YpjP (1) | FIST N domain
+    COG3292     3 clusters | - | ko:K02030,ko:K16923 (1) | 4HB_MCP_1,7TMR-DISM_7TM,CheB_methylest,CheR,CheR_N,DUF1638,FIST,FIST_C,FeS,Fe_hyd_lg_C,Fer4_10,GAF_2,GGDEF,HATPase_c,HisKA,HisKA_7TM,Hpt,PAS,PAS_10,PAS_3,PAS_4,PAS_8,PAS_9,Peripla_BP_3,PilJ,PocR,RCC1,Reg_prop,Response_reg,SBP_bac_3,TPR_1,Y_Y_Y,dCache_1 (1); Alpha_L_fucos,Baseplate_J,CHB_HEX_C_1,Cu-binding_MopE,Cu_amine_oxidN1,DUF5074,F5_F8_type_C,FIVAR,Flg_new,GGDEF,Glyco_hydro_81,His_kinase,LysM,NosD,RCC1,Reg_prop,Reprolysin_5,SLH,Sortilin-Vps10,SprB,VCBS,Y_Y_Y,fn3 (1) | Histidine kinase
+    COG3434    10 clusters | yuxH (10) | ko:K07181 (9) | EAL,HDOD (10) | HDOD domain
+    COG3437    82 clusters | barA (10); rpfG (6); rpfG3 (2); rpfG5 (1) | ko:K07814 (39); ko:K02489,ko:K07814 (10); ko:K00384,ko:K01768,ko:K02488,ko:K02658,ko:K03407,ko:K03412,ko:K03413,ko:K03415,ko:K07315,ko:K07648,ko:K07678,ko:K07679,ko:K07719,ko:K07777,ko:K07814,ko:K09763,ko:K11356,ko:K11527,ko:K13587,ko:K13924,ko:K14978,ko:K17763,ko:K18967,ko:K19617,ko:K20971,ko:K20977 (9) | 7TMR-DISMED2,7TMR-DISM_7TM,Cache_3-Cache_2,GGDEF,HAMP,HATPase_c,HD,HD_5,HisKA,HisKA_7TM,Hpt,MASE3,PAS_3,PAS_9,Peripla_BP_3,PocR,Reg_prop,Response_reg,SBP_bac_3,SnoaL_3,dCache_1 (10); 4HB_MCP_1,5TM-5TMR_LYT,7TMR-DISMED2,7TMR-DISM_7TM,AAA_16,AAA_35,Acyl_CoA_thio,BTAD,CBS,CHASE,CHASE2,CHASE3,CHASE4,CHASE8,CheB_methylest,CheR,CheR_N,CheW,DUF2222,DUF309,DUF3369,DUF4388,DeoC,EAL,FAD_binding_2,FAD_oxidored,FapA,GAF,GAF_2,GAF_3,GGDEF,GerE,GidB,Guanylate_cyc,H-kinase_dim,HAMP,HATPase_c,HATPase_c_2,HATPase_c_3,HD,HDOD,HD_5,HNOBA,HTH_1,HTH_18,HWE_HK,Hemerythrin,HisKA,HisKA_2,HisKA_3,HisKA_7TM,His_kinase,Hpt,Lactamase_B_2,MatE,Mrr_cat,NB-ARC,PAS,PAS_10,PAS_3,PAS_4,PAS_7,PAS_8,PAS_9,Phosphonate-bd,PilZ,Pkinase,PolyA_pol,PolyA_pol_RNAbd,Pyr_redox_2,Pyr_redox_3,Reg_prop,RelA_SpoT,Response_reg,SBP_bac_3,STAS,Sigma54_activat,SpoIIE,T2SSE_N,TPR_10,TPR_12,TPR_16,TPR_2,Trans_reg_C,Y_Y_Y,YcbB,dCache_1,dCache_2,dCache_3,sCache_2 (9) | HD domain
+    COG3629    26 clusters | - | ko:K03556 (18) | AAA_16,AAA_22,Abhydrolase_1,Amidohydro_1,BTAD,GGDEF,Guanylate_cyc,Hydrolase_4,TPR_12,TPR_8,Trans_reg_C,WD40 (16); AAA_16,Abhydrolase_1,Amidohydro_1,BTAD,GGDEF,Guanylate_cyc,Hydrolase_4,Trans_reg_C,WD40 (3) | Bacterial transcriptional activator domain
+    COG3706    95 clusters | wspR (2); hmsT (2); ydaK (2); rrp-1 (2) | ko:K03168 (9); ko:K18967 (8); ko:K02488 (8) | 4HB_MCP_1,5TM-5TMR_LYT,EAL,GGDEF,HAMP,Hemerythrin,MASE4,PAS,PAS_4,PAS_9,TPR_12,TPR_8,Topoisom_bac,dCache_1,sCache_3_3 (8); CBM9_2,CHASE,GGDEF,HATPase_c,HisKA,Hpt,MASE1,PAS,PAS_3,PAS_4,PAS_9,Response_reg (6) | diguanylate cyclase
+    COG3887     4 clusters | yybT (4) | - | DHH,DHHA1,DUF2812,GGDEF,PAS_8,Ribosomal_L9_C,Ribosomal_L9_N (4) | domain protein
+    COG4252    12 clusters | cyaA (9) | ko:K01768,ko:K01769,ko:K07315,ko:K18967 (9) | AAA_16,CHASE2,DUF928,FHA,GAF,GAF_2,GGDEF,Guanylate_cyc,HAMP,HD,PAS,PAS_4,PAS_9,SpoIIE,TPR_12,TPR_8,dCache_1 (9); AAA_35,CHASE2,DUF928,HATPase_c_2,HD_5,HisKA_3,NACHT,Peripla_BP_6,Pkinase,Sigma54_activat,TIR_2,TPR_12,WD40 (3) | CHASE2
+    COG5001   198 clusters | cph2_1 (102); yliE (20); yhjK (12); yclK (1) | ko:K02030,ko:K02489 (13); ko:K13243 (11); ko:K13590 (5) | EAL,GAF,GAF_2,GGDEF,HAMP,HisKA_7TM,PAS,PAS_3,PAS_4,PAS_9,SBP_bac_3,putAbiC,sCache_3_3 (15); EAL,GAF_2,GGDEF,HisKA_7TM,Response_reg,dCache_1 (15) | Putative diguanylate phosphodiesterase
+  Left out: OGs with secretion ATPase or platform domains not named pil*
+    COG0790    67 clusters | exoR (1); enhC (1) | ko:K07126 (47); ko:K01058,ko:K07126,ko:K07502 (8); ko:K01058,ko:K07502 (5)
+    COG1674    26 clusters | ftsK (15); ydcQ (1); yukA (1); essC (1) | ko:K03466 (17); ko:K03466,ko:K07474,ko:K19175 (3)
+    COG2064    26 clusters | tadC (1) | ko:K12511 (26)
+    COG2804    10 clusters | comGA (7); pilB (1) | ko:K02243,ko:K02652 (7); ko:K02652 (3)
+    COG3854     7 clusters | spoIIIAA (7) | ko:K06390 (7)
+    COG4954     3 clusters | - | -
+    COG4962    15 clusters | cpaF (1) | ko:K02283 (15)
+    COG4965    21 clusters | tadB (1) | ko:K12510 (7)
+    COG5019     1 clusters | spoIVA (1) | ko:K06398 (1)
+    COG5263   197 clusters | cbpD (73); bfeA (5); gtfB (3); ycf48 (3) | ko:K21471 (62); ko:K01183,ko:K01728,ko:K02014,ko:K15923,ko:K16087,ko:K20276 (5); ko:K11016,ko:K15923 (5)
+    COG5523    44 clusters | yscD (2) | ko:K02283,ko:K03220 (2)
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/within_genus_relatedness_set_members.tsv
+SETS ONLY, stopped before any score, prevalence by host or test

@@ -1,0 +1,136 @@
+RULES FIXED BEFORE THIS RUN
+  1. DETECTED: host coefficient positive (higher in amphibian), p below the
+     cutoff in the pooled model with lambda estimated, AND positive in each
+     genus fitted alone. Significance is not required in each genus.
+     CUTOFF: 0.05/3, lowered to whatever value keeps the simulated false
+     positive rate at or below three quarters of 0.05/3 (0.0125) in every cell
+     of the gene gain and loss table with none or half of the genes moving as
+     one block. A second, STRICT cutoff also covers all genes moving as one
+     block, the worst case.
+     Both are set before any gene score is made. DETECTED is decided by the
+     first and says whether the second is also passed.
+  2. If rule 1 fails and the difference is positive with p below 0.05/3 when
+     the tree is ignored (lambda 0): ASSOCIATION NOT DETECTED AFTER
+     PHYLOGENETIC CORRECTION. This does not show that ancestry explains the
+     association. Otherwise: NO DIFFERENCE DETECTED. LOW POWER is added when
+     the smallest difference detectable with 80% power (MDE) exceeds 0.25 of
+     the set. None of these may be written as "no association", because the
+     simulated power below can be low even when the MDE is small.
+  3. Translation genes are a diagnostic only. If they are higher in amphibian
+     at p < 0.05, every DETECTED carries RECOVERY BIAS NOT EXCLUDED and must be
+     reported with it. No score is corrected.
+  4. If adding log10 N50 loses p below the cutoff or the positive sign,
+     DETECTED must be reported with FRAGMENTATION NOT EXCLUDED.
+  5. The false positive rates at both cutoffs are measured again in 10,000 new
+     simulations per cell with a different seed. None may exceed the nominal
+     0.05/3. There is no tolerance above it: the margin comes from setting the
+     cutoffs at 0.0125. If one does exceed it, the script stops before any
+     score.
+  6. A set with fewer than 3 OGs is not tested.
+  7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
+     cannot change a verdict. One-genus rows are used for their sign only.
+  8. GENE SETS. A candidate OG is kept if at least 80% of its proteins have
+     direct evidence: flagellar, best KO is a flagellar KO or a flagellum
+     specific Pfam domain; pilus, best KO is a type IV pilus KO; c-di-GMP, a
+     GGDEF (PF00990) or EAL (PF00563) domain in the protein itself. Below 80%
+     it is AMBIGUOUS and only listed. Seven OGs are excluded beforehand
+     because their main function is another one.
+
+PROVENANCE
+  commit                             5e9be72a8bcba6794fdd8e39a9eb5afbebd88d19
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      e38ab3309cfea36c8f3140ef6828ad68cf5238085397724d0cf8b892f9259a65
+  command                            scripts/116_within_genus_relatedness.py --sets-only
+  host                               skylark
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 presence_og_bacteria.tsv    b08055626becb5466921c934709dec24b64d6b1aad762f8878054e083990e93c
+  sha256 unit_metadata.tsv           5cd2979a1e27553c715ed489d1b5acd080faaa22166cb74324d3edbf29808870
+  sha256 cluster_to_og.tsv           576eccbd687997102f66a65ee3b112a29ce82f7fcd95cc506a403070ad466999
+  sha256 focal.emapper.annotations   465793debc5af6074d5f5c262a1d7b8b4e262039104ddbba7be27e5473824eb1
+  sha256 clu_covmode1_cluster.tsv    d537470b9f27c25b43b032ab38d463df731f6451ed573d30d5fbb1cdc91182b6
+  sha256 cazy_targets.tsv            dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+  sha256 focal kofam files, by name  ce6582c87314045b148de220490b4f776165bacbdf83f7c991876264efacf0f1
+  sha256 focal pfam files, by name   641bef9843ccd353cbf9de2fbc387c65a0542e8a547bc18d66cb90ab725836f4
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   52  expected  52
+  UBA866         reference   10  expected  10
+
+PROTEIN EVIDENCE, all genomes together, host not used
+  candidate proteins 7634, without an identical annotated protein 1
+
+  flagellar_assembly, 22 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG0373   hemA     EXCLUDED         38  0.000     0 of   38  K02492 (38) | GlutR_N (38); Shikimate_DH (38); GlutR_dimer (2)
+    COG1157   fliI     INCLUDED        108  0.852    91 of   99  K02412 (91); no KO (16); K02411 (1) | ATP-synt_ab (102); ATP-synt_ab_N (99); T3SS_ATPase_C (97)
+    COG1256   flgK     INCLUDED        114  0.956   103 of  103  K02396 (106); no KO (8) | FlgK_D1 (104); Flg_bbr_C (82); Flg_bb_rod (32)
+    COG1291   motA     INCLUDED        109  0.982   102 of  102  K02556 (107); no KO (2) | MotA_ExbB (103); no Pfam (6); MotA_N (5)
+    COG1298   flhA     INCLUDED        111  0.838    93 of  105  K02400 (93); no KO (18) | FHIPEP (110); no Pfam (1)
+    COG1317   fliH     AMBIGUOUS        99  0.424    42 of   97  no KO (57); K02411 (42) | FliH (94); no Pfam (5); T3SS_SCTL (4)
+    COG1338   fliP     INCLUDED        102  0.980   100 of  102  K02419 (100); no KO (2) | FliP (102)
+    COG1344   fliC     INCLUDED        382  0.974   111 of  111  K02406 (235); K02397 (86); no KO (61) | Flagellin_N (325); Flagellin_C (242); no Pfam (14)
+    COG1345   fliD     INCLUDED        220  0.886   109 of  109  K02407 (189); no KO (31) | FliD_C (160); FliD_N (127); no Pfam (39)
+    COG1360   motB     AMBIGUOUS       106  0.764    79 of  103  K02557 (81); no KO (25) | OmpA (101); MotB_plug (101); no Pfam (2)
+    COG1377   flhB     INCLUDED        106  0.925    98 of  103  K02401 (98); no KO (8) | Bac_export_2 (106)
+    COG1516   fliS     INCLUDED        123  1.000   103 of  103  K02422 (122); no KO (1) | FliS (123)
+    COG1536   fliG     INCLUDED        109  1.000   104 of  104  K02410 (103); no KO (6) | FliG_N (106); FliG_C (104); FliG_M (103)
+    COG1558   flgC     INCLUDED        105  1.000   103 of  103  K02388 (104); no KO (1) | Flg_bbr_C (91); Flg_bb_rod (37); no Pfam (5)
+    COG1648   hemA     EXCLUDED         37  0.000     0 of   33  K02492 (27); no KO (6); K02304 (4) | GlutR_N (27); Shikimate_DH (27); NAD_binding_7 (17)
+    COG1677   fliE     INCLUDED        106  1.000   104 of  104  K02408 (106) | FliE (106)
+    COG1684   fliR     INCLUDED        104  0.933    97 of  102  K02421 (97); no KO (7) | Bac_export_1 (104)
+    COG1749   flgE     INCLUDED         53  1.000    50 of   50  K02390 (47); no KO (6) | Flg_bb_rod (48); Flg_bbr_C (46); LlgE_F_G_D1 (44)
+    COG1766   fliF     INCLUDED        110  0.955   104 of  106  K02409 (105); no KO (5) | YscJ_FliF (106); YscJ_FliF_C (105); FliF_N (89)
+    COG1815   flgB     INCLUDED        105  0.905    94 of  103  K02387 (94); no KO (11) | no Pfam (67); Flg_bb_rod (38)
+    COG1843   flgD     INCLUDED        100  0.990    98 of   99  K02389 (99); no KO (1) | FlgD (94); fn3 (24); Pur_ac_phosph_N (2)
+    COG1868   fliM     INCLUDED        108  0.981   104 of  105  K02416 (105); no KO (3) | FliM (106); FliMN_C (103); no Pfam (1)
+    COG1886   fliN     INCLUDED        109  0.908    99 of  100  K02417 (99); no KO (10) | CheC (102); FliMN_C (100); SepQ_C (74)
+    COG1987   fliQ     INCLUDED        102  0.990   101 of  102  K02420 (101); no KO (1) | Bac_export_3 (102); MS_channel_1st_1 (1)
+    COG3190   fliZ     INCLUDED         94  1.000    93 of   93  K02418 (94) | FliO (93); no Pfam (1)
+    COG4786   flgG     INCLUDED        276  1.000   107 of  107  no KO (223); K02390 (51); K02396 (2) | Flg_bbr_C (257); Flg_bb_rod (248); LlgE_F_G_D1 (232)
+
+  type_IV_pilus_core, 0 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG1459   pilC     AMBIGUOUS       123  0.000     0 of   98  no KO (123) | T2SSF (122); T2SSF_N (37); no Pfam (1)
+    COG2165   pilV     AMBIGUOUS        18  0.000     0 of   16  no KO (18) | N_methyl (17); no Pfam (1)
+    COG2804   comGA    AMBIGUOUS        56  0.286    15 of   49  no KO (40); K02652 (16) | T2SSE (54); MshEN (49); no Pfam (2)
+    COG2805   pilT     AMBIGUOUS       133  0.451    55 of   95  no KO (73); K02669 (60) | T2SSE (132); DUF87 (1); no Pfam (1)
+    COG3850   pilJ     EXCLUDED        170  0.000     0 of  118  no KO (123); K03406 (40); K18986 (6) | HAMP (162); HisKA (126); HATPase_c (125)
+    COG4968   pilE     AMBIGUOUS        21  0.000     0 of   20  no KO (21) | N_methyl (19); Glug (1); no Pfam (1)
+    COG4969   pilA     AMBIGUOUS        14  0.000     0 of   11  no KO (14) | N_methyl (9); no Pfam (4); DUF2628 (1)
+    COG4972   pilM     AMBIGUOUS        65  0.308    18 of   52  no KO (44); K02662 (20); K18640 (1) | PilM_2 (32); no Pfam (29); PilN (4)
+
+  c_di_GMP_domains, 6 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG0705   -        AMBIGUOUS        17  0.000     0 of   13  no KO (17) | DUF1751 (6); Rhomboid (5); no Pfam (3)
+    COG1490   dtd      EXCLUDED        110  0.000     0 of  110  K07560 (109); no KO (1) | Tyr_Deacylase (110)
+    COG1587   cobA     EXCLUDED        120  0.000     0 of   75  K13542 (68); K01749 (38); K01719 (8) | TP_methylase (76); HEM4 (75); Porphobil_deamC (47)
+    COG1691   cpmA     EXCLUDED         62  0.000     0 of   61  K06898 (60); no KO (2) | LarB_N (61); AIRC (59); no Pfam (1)
+    COG1776   cheC     AMBIGUOUS       106  0.000     0 of  103  K03410 (99); no KO (7) | CheC (105); CheX (25); no Pfam (1)
+    COG2199   ytrP     INCLUDED        649  0.912   110 of  111  no KO (627); K03406 (15); K02030 (6) | GGDEF (592); dCache_1 (83); SBP_bac_3 (70)
+    COG2200   yliE     INCLUDED        552  0.955   108 of  108  K21023 (383); no KO (134); K02761 (20) | EAL (496); GGDEF (471); dCache_1 (172)
+    COG2202   yliE     INCLUDED        153  0.889    73 of   78  no KO (145); K21023 (5); K21084 (3) | GGDEF (136); PAS_9 (108); PAS_3 (107)
+    COG2203   yliE     INCLUDED        406  0.909   106 of  106  no KO (383); K21023 (18); K02030 (4) | GGDEF (367); PAS_3 (284); PAS_9 (233)
+    COG3287   -        AMBIGUOUS        27  0.259     7 of   19  no KO (27) | FIST (19); FIST_C (16); no Pfam (8)
+    COG3292   -        AMBIGUOUS        28  0.000     0 of   19  no KO (28) | no Pfam (15); SLH (6); HD_5 (5)
+    COG3434   yuxH     INCLUDED         88  0.875    73 of   79  K07181 (86); no KO (2) | HDOD (84); EAL (77); no Pfam (2)
+    COG3437   barA     AMBIGUOUS       353  0.159    47 of  109  no KO (202); K07814 (148); K07719 (3) | Response_reg (232); HD_5 (231); HD (220)
+    COG3629   -        AMBIGUOUS       102  0.000     0 of   75  no KO (102) | BTAD (90); Trans_reg_C (50); no Pfam (11)
+    COG3706   wspR     AMBIGUOUS       331  0.592    90 of  115  no KO (215); K03415 (95); K02488 (16) | GGDEF (196); Response_reg (137); CheW (94)
+    COG3887   yybT     EXCLUDED        134  0.052     7 of  124  K22927 (122); no KO (12) | GGDEF_GdpP (124); DHHA1 (122); DHH (121)
+    COG4252   cyaA     AMBIGUOUS        54  0.000     0 of   44  K01768 (32); no KO (22) | CHASE2 (45); Guanylate_cyc (32); HD_5 (14)
+    COG5001   cph2_1   INCLUDED        605  0.937   115 of  115  K21023 (312); no KO (287); K02030 (2) | GGDEF (516); EAL (453); PAS_3 (61)
+
+  genomes = with an evidenced protein, of those carrying the OG in the R8 matrix
+  translation_control, 127 OGs
+  proteins with a GGDEF or EAL domain in these genomes: 2581, of which in kept OGs: 2268
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/within_genus_relatedness_curation.tsv
+SETS ONLY, stopped before any score, prevalence by host or test

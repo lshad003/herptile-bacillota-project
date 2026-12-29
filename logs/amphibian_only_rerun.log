@@ -1,0 +1,1395 @@
+srun: job 33824790 queued and waiting for resources
+srun: job 33824790 has been allocated resources
+Section 3.5 without the lizard genome.
+
+WHY
+  The amphibian group of Anaerotruncus and Paludihabitans (UBA866 in GTDB r220)
+  was taken from catalog names, not from host records. A check of the host
+  records found that 97 of its 98 genomes come from amphibians. One, UBA866
+  UHM207.23041_R.bin.56, comes from a lizard (Plestiodon fasciatus).
+
+WHAT THIS DOES
+  Leaves that genome out (46 and 51 amphibian genomes instead of 46 and 52) and
+  runs the committed scripts again. Each script is read from this repository,
+  a short list of exact text changes is applied (CHANGES below), and it is run.
+  Rules, gene sets, models, seeds and the way cutoffs are set are not changed.
+  A change whose old text is not found the expected number of times stops the run.
+
+  hosts     host records of the tree genomes (nothing is compared)
+  tree      genus interleaving, script 49. Wild catalog genomes without an
+            amphibian host record are left out in every genus
+  matrix    orthologous group matrix, script 53, same 10% prevalence filter
+  screens   happi for orthologous groups and CAZy families, scripts 56 and 63,
+            each with the same two label permutations, then script 58
+  tests     scripts 116, 117, 118 and 120
+  after     scripts 115, 69, 85 and 59 (Figure 5)
+  compare   before_after.tsv
+
+RULES FIXED BEFORE THIS RUN
+  1. The genomes' own host records must name exactly this one genome as not amphibian among
+     the 98. Otherwise the script stops.
+  2. Both genera must still have at least 5 host transitions, the criterion of
+     Table S8. Leaving a genome out can only keep or lower that number. If a
+     genus has fewer than 5, the script stops before any gene is compared.
+  3. The CAZy screen is first repeated WITH the lizard genome. It must give the
+     committed 22 families (12 and 10). Otherwise the software differs from the
+     original run and the script stops.
+  4. The gene sets of script 116 must equal the committed table. Scripts 116 and
+     117 use the original 3,345 orthologous groups with one column removed.
+  5. The new results replace the old ones in the text whatever they show. A
+     verdict that changes is reported as changed.
+  6. If one of the 21 wild Angelakisella genomes is not from an amphibian,
+     script 115 is skipped, because section 3.6 then needs its own decision.
+
+Original results are not touched. Intermediate files go to work/amphibian_only
+in this repository, which git ignores. A step that has finished is not repeated,
+so the same command can be given again if the time limit is reached.
+Four cores, about one to two hours. Submits nothing.
+
+COMMIT f6eaf28abb247ce8d1d328917f293ca78204775c
+ALL CHANGES FIT
+
+##### HOST RECORDS, the genome's own host
+  focal genomes not recorded as amphibian: UHM207.23041_R.bin.56
+  all wild catalog genomes in the tree not recorded as amphibian: 4
+    UHM207.23041_R.bin.56      UBA866             Lizard     Plestiodon fasciatus
+    STP672.12605_R.bin.78      unassigned         Lizard     Sceloporus clarkii
+    STP672.12605_R.bin.100     JAUNTE01           Lizard     Sceloporus clarkii
+    UHM207.23041_R.bin.46      JAAYCI01           Lizard     Plestiodon fasciatus
+  Angelakisella, wild catalog, 21 genomes (21 expected)
+      3  Frog       Lithobates clamitans
+      4  Frog       Lithobates sphenocephalus
+      2  Salamander Ambystoma jeffersonianum
+      1  Salamander Ambystoma texanum
+      1  Salamander Amphiuma tridactylum
+      6  Salamander Plethodon metcalfi
+      2  Salamander Pseudotriton ruber
+      2  Toad       Anaxyrus fowleri
+
+##### SCRIPT 49_check_genus_interleaving.py, with these changes
+  - "results/genus_interleaving.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/genus_interleaving.tsv")
+  - if not m or not m["genus"] or m["arm"] == "outgroup":
+  + if not m or not m["genus"] or m["arm"] == "outgroup" or (m["genome"] in open("/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/not_amphibian.txt").read().split()):
+  - if not m or m["arm"] == "outgroup":
+  + if not m or m["arm"] == "outgroup" or (m["genome"] in open("/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/not_amphibian.txt").read().split()):
+dendropy 5.0.8
+reference tips given a genus label: 1247
+tree tips: 1652
+
+==========================================================================
+GENERA WITH AT LEAST 3 GENOMES ON EACH SIDE
+==========================================================================
+  genus                       amphibian  endotherm  reference
+  UBA866                             51          0         10
+  Anaerotruncus                      46          1         16
+  Angelakisella                      31          1         25
+  Ruthenibacterium                   18          3         20
+  Harryflintia                        8          0          4
+  Fimivivens                          7          1         13
+  Negativibacillus                    6          4         16
+  RGIG3102                            5          0         22
+  JAAYCI01                            4          0          5
+  Massiliimalia                       3          1          6
+  testable genera: 10
+
+==========================================================================
+DO AMPHIBIAN AND NON-AMPHIBIAN GENOMES INTERLEAVE WITHIN EACH GENUS?
+==========================================================================
+  1 change  = two clean monophyletic blocks, host nested in clade, a
+              within-genus gene-content test cannot separate host
+              from lineage.
+  ratio ~1  = amphibian tips scattered among the others, which is what
+              such a test needs.
+
+  UBA866                     amphibian  51 vs other  10
+      changes   5 | null    9.5 [8, 10] | ratio 0.529 | p 0.0020 | max pure clade 13
+      -> partly interleaved
+  Anaerotruncus              amphibian  46 vs other  17
+      changes   7 | null   15.0 [12, 17] | ratio 0.466 | p 0.0020 | max pure clade 13
+      -> partly interleaved
+  Angelakisella              amphibian  31 vs other  26
+      changes   1 | null   19.0 [15, 22] | ratio 0.053 | p 0.0020 | max pure clade 31
+      -> separate blocks, NOT testable
+  Ruthenibacterium           amphibian  18 vs other  23
+      changes   2 | null   13.6 [10, 17] | ratio 0.147 | p 0.0020 | max pure clade 14
+      -> separate blocks, NOT testable
+  Harryflintia               amphibian   8 vs other   4
+      changes   3 | null    3.5 [2, 4] | ratio 0.847 | p 0.4220 | max pure clade 4
+      -> interleaved, testable
+  Fimivivens                 amphibian   7 vs other  14
+      changes   2 | null    6.1 [4, 7] | ratio 0.328 | p 0.0020 | max pure clade 4
+      -> separate blocks, NOT testable
+  Negativibacillus           amphibian   6 vs other  20
+      changes   1 | null    5.5 [4, 6] | ratio 0.181 | p 0.0020 | max pure clade 6
+      -> separate blocks, NOT testable
+  RGIG3102                   amphibian   5 vs other  22
+      changes   1 | null    4.6 [3, 5] | ratio 0.215 | p 0.0020 | max pure clade 5
+      -> separate blocks, NOT testable
+  JAAYCI01                   amphibian   4 vs other   5
+      changes   1 | null    3.2 [1, 4] | ratio 0.312 | p 0.0280 | max pure clade 4
+      -> separate blocks, NOT testable
+  Massiliimalia              amphibian   3 vs other   7
+      changes   2 | null    2.7 [2, 3] | ratio 0.730 | p 0.2360 | max pure clade 2
+      -> separate blocks, NOT testable
+
+==========================================================================
+WHOLE TREE, AMPHIBIAN vs EVERYTHING ELSE
+==========================================================================
+  tips: 261 amphibian, 1375 other
+  changes 51 | null mean 245.1 [234, 253] | ratio 0.2081 | p 0.0020
+
+  This is how many independent times an amphibian-associated lineage
+  arises. Near 1 means a single origin, no replication, and
+  convergence methods (treeWAS, Hogwash) have no power. Larger means
+  repeated origins and those methods become usable.
+
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/genus_interleaving.tsv
+
+  host transitions: Anaerotruncus 7, UBA866 5
+
+##### SCRIPT 53_merge_clusters_by_og.py, with these changes
+  - MATD = os.path.join(WORK, "matrices")
+  + MATD = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only"
+units: 97 amphibian, 26 reference
+clusters: 79350  (protein rows skipped, dropped genome: 6307)
+annotated representatives: 56344
+clusters with an eggNOG OG: 55567, without: 23783
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/cluster_to_og.tsv
+
+==========================================================================
+MERGED AT NARROWEST LEVEL
+==========================================================================
+  clusters 79350 -> orthologous groups 55580
+  groups built from more than one cluster: 9243
+  clusters per group: max 79, median 1
+  groups passing the 10% prevalence filter: 6963
+  present in >=95% of amphibian units: 153  (was 1 unmerged)
+  present in >=95% of reference units: 431  (was 7 unmerged)
+  wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/presence_og_narrow.tsv
+
+  DIAGNOSTIC: universal genes should be near 1.00 in BOTH arms
+    gene         groups    amphibian    reference
+    rpsU              1         0.76         0.58
+    atpG              2         0.55         0.27
+    rpoB              1         0.93         1.00
+    gyrA              2         0.93         1.00
+    recA              2         0.97         0.96
+    dnaK              7         0.98         1.00
+    tuf               2         0.84         0.96
+    rpsB              1         0.85         0.96
+    rplB              1         0.74         0.92
+    frr               3         0.91         0.92
+    pyrG              1         0.01         0.77
+    infC              2         0.89         1.00
+    sun               1         0.95         0.96
+    apt               8         0.90         0.96
+    ddh               2         0.91         0.65
+    gpr               2         0.98         1.00
+    cel               1         0.96         0.96
+    prkC              1         0.95         0.96
+    'groups' is how many orthologous groups carry that gene name.
+    More than 1 means the merge did not fully collapse the family.
+
+==========================================================================
+MERGED AT BACTERIA LEVEL
+==========================================================================
+  clusters 79350 -> orthologous groups 31748
+  groups built from more than one cluster: 4402
+  clusters per group: max 891, median 1
+  groups passing the 10% prevalence filter: 3336
+  present in >=95% of amphibian units: 353  (was 1 unmerged)
+  present in >=95% of reference units: 624  (was 7 unmerged)
+  wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/presence_og_bacteria.tsv
+
+  DIAGNOSTIC: universal genes should be near 1.00 in BOTH arms
+    gene         groups    amphibian    reference
+    rpsU              1         0.76         0.58
+    atpG              1         0.56         0.27
+    rpoB              1         0.93         1.00
+    gyrA              1         1.00         1.00
+    recA              1         0.98         0.96
+    dnaK              1         1.00         1.00
+    tuf               1         0.84         0.96
+    rpsB              1         0.85         0.96
+    rplB              1         0.74         0.92
+    frr               1         0.91         0.92
+    pyrG              1         0.01         0.77
+    infC              1         0.89         1.00
+    sun               2         1.00         1.00
+    apt               2         1.00         1.00
+    ddh               2         0.98         1.00
+    gpr               1         0.98         1.00
+    cel               1         0.98         1.00
+    prkC              2         0.99         1.00
+    'groups' is how many orthologous groups carry that gene name.
+    More than 1 means the merge did not fully collapse the family.
+
+==========================================================================
+HOW TO READ THIS
+==========================================================================
+  If rpsU, atpG, rpoB and the ribosomal proteins now sit near 1.00 in
+  both arms, the merge worked and the prevalence comparison can be
+  rerun on the merged matrix. If they are still low, fragmentation is
+  worse than annotation can repair and the honest move is to report
+  direction only, stating that absolute prevalence is deflated.
+  The Bacteria level merges more aggressively and risks pooling
+  paralogs; the narrowest level is more conservative.
+
+##### SCREENS, happi, output of each fit in work/amphibian_only/*.log
+  CAZy screen repeated with the lizard genome: 22 of 196 families differ (12 and 10)
+  happi_cazy_focal                     22 of  196 differ (12 higher, 10 lower)
+  happi_cazy_focal_perm101              0 of  196 differ (0 higher, 0 lower)
+  happi_cazy_focal_perm202              0 of  196 differ (0 higher, 0 lower)
+  happi_results_og_bacteria           624 of 3269 differ (289 higher, 335 lower)
+  happi_results_og_bacteria_perm101     0 of 3269 differ (0 higher, 0 lower)
+  happi_results_og_bacteria_perm202     0 of 3269 differ (0 higher, 0 lower)
+
+##### SCRIPT 58_genus_filter_merged.py, with these changes
+  - MATD = os.path.join(WORK, "matrices")
+  + MATD = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only"
+==========================================================================
+DESIGN CELLS
+==========================================================================
+  Anaerotruncus    amphibian    n=46
+  Anaerotruncus    reference    n=16
+  UBA866           amphibian    n=51
+  UBA866           reference    n=10
+  presence rows: 3336
+  significant at q<0.05: 624
+
+==========================================================================
+WITHIN-GENUS CONSISTENCY
+==========================================================================
+  The pooled test compares 98 amphibian against 26 reference genomes
+  across two genera. A group present only in the amphibian members of
+  ONE genus is a lineage signal, not a host signal.
+  Strong filter: the direction of the amphibian-minus-reference
+  difference must hold within EACH genus separately.
+  Weak filter: the group is merely present in both genera.
+
+  direction                     n    both genera  direction holds
+  amphibian-higher            289            249              230
+  reference-higher            335            138              190
+
+==========================================================================
+GROUPS PASSING THE WITHIN-GENUS DIRECTION FILTER: 420
+==========================================================================
+  wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/happi_og_genus_filtered.tsv
+
+  AMPHIBIAN-HIGHER, top 12 by p (230 total)
+    og             amph    ref        q  gene / description           per-genus diff
+    COG2200        1.00   0.38    1e-11  yliE                         Anae+0.50 UBA8+0.80
+    334AJ          0.67   0.00    1e-10  unannotated                  Anae+0.63 UBA8+0.71
+    UNANN_UBA866   0.74   0.04  4.8e-10  unannotated                  Anae+0.70 UBA8+0.73
+    COG2203        0.98   0.38  1.4e-09  yliE                         Anae+0.56 UBA8+0.66
+    331VH          0.75   0.08  2.5e-09  unannotated                  Anae+0.68 UBA8+0.71
+    COG2199        1.00   0.50  3.6e-09  ytrP                         Anae+0.38 UBA8+0.70
+    COG1459        0.91   0.35  1.2e-06  pilC                         Anae+0.48 UBA8+0.70
+    COG1315        0.95   0.46  2.5e-06  Flagellar Assembly Protein   Anae+0.39 UBA8+0.64
+    COG2060        0.88   0.31  2.5e-06  kdpA                         Anae+0.64 UBA8+0.46
+    COG2206        0.99   0.58  2.8e-06  rpfG                         Anae+0.42 UBA8+0.40
+    32ZZE          0.53   0.04  3.3e-06  unannotated                  Anae+0.52 UBA8+0.43
+    COG2805        0.88   0.35  3.9e-06  pilT                         Anae+0.45 UBA8+0.66
+
+  REFERENCE-HIGHER, top 12 by p (190 total)
+    og             amph    ref        q  gene / description           per-genus diff
+    COG3707        0.00   0.77  3.6e-13  nasR                         Anae-0.88 UBA8-0.60
+    COG0070        0.00   0.73  1.8e-12  gltB                         Anae-0.81 UBA8-0.60
+    COG0504        0.01   0.77  9.7e-12  pyrG                         Anae-0.88 UBA8-0.58
+    COG0347        0.00   0.65  3.8e-11  glnBB                        Anae-0.94 UBA8-0.20
+    COG0174        0.06   0.81  6.5e-10  glnA                         Anae-0.88 UBA8-0.58
+    COG0589        0.00   0.58  3.7e-09  Protein of unknown functio   Anae-0.81 UBA8-0.20
+    COG0067        0.00   0.58  8.9e-09  glutamine amidotransferase   Anae-0.56 UBA8-0.60
+    COG0069        0.02   0.58  1.3e-07  gltB                         Anae-0.52 UBA8-0.60
+    COG1142        0.05   0.65  2.9e-07  4Fe-4S dicluster domain      Anae-0.66 UBA8-0.48
+    COG1433        0.47   1.00  3.9e-06  nifX                         Anae-0.35 UBA8-0.69
+    COG2608        0.43   0.96  3.9e-06  copZ                         Anae-0.46 UBA8-0.61
+    COG1194        0.40   0.96  4.2e-06  mutY                         Anae-0.37 UBA8-0.70
+
+==========================================================================
+SUMMARY BY COG CATEGORY, filtered set
+==========================================================================
+  amphibian  {'S': 71, 'N': 39, 'T': 21, 'G': 12, 'L': 10, 'K': 9, 'U': 8, 'P': 8, 'C': 6, 'H': 3}
+  reference  {'S': 56, 'E': 15, 'C': 13, 'M': 12, 'K': 10, 'G': 9, 'P': 8, 'L': 8, 'H': 5, 'F': 4}
+
+  COG letters: C energy, E amino acid, F nucleotide, G carbohydrate,
+  H coenzyme, J translation, K transcription, L replication,
+  M cell wall, P inorganic ion, S unknown, T signalling, V defence.
+
+##### SCRIPT 116_within_genus_relatedness.py, with these changes
+  - ("UBA866", "amphibian"): 52
+  + ("UBA866", "amphibian"): 51
+  - PRES = os.path.join(MATD, "presence_og_bacteria.tsv")
+  + PRES = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/presence_original_groups.tsv"
+  - UNIT = os.path.join(MATD, "unit_metadata.tsv")
+  + UNIT = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/unit_metadata.tsv"
+  - if abs(a - 0.908) > 0.001 or
+  + if round(a * 97) not in (88, 89) or
+  - "results/within_genus_relatedness.tsv"
+  + "results/amphibian_only/within_genus_relatedness.tsv"
+  - "results/within_genus_relatedness_provenance.tsv"
+  + "results/amphibian_only/within_genus_relatedness_provenance.tsv"
+  - "results/within_genus_relatedness_sets.tsv"
+  + "results/amphibian_only/within_genus_relatedness_sets.tsv"
+  - "results/within_genus_relatedness_scores.tsv"
+  + "results/amphibian_only/within_genus_relatedness_scores.tsv"
+RULES FIXED BEFORE THIS RUN
+  1. DETECTED: host coefficient positive (higher in amphibian), p below the
+     cutoff in the pooled model with lambda estimated, AND positive in each
+     genus fitted alone. Significance is not required in each genus.
+     CUTOFF: 0.05/3, lowered to whatever value keeps the simulated false
+     positive rate at or below three quarters of 0.05/3 (0.0125) in every cell
+     of the gene gain and loss table with none or half of the genes moving as
+     one block. A second, STRICT cutoff also covers all genes moving as one
+     block, the worst case.
+     Both are set before any gene score is made. DETECTED is decided by the
+     first and says whether the second is also passed.
+  2. If rule 1 fails and the difference is positive with p below 0.05/3 when
+     the tree is ignored (lambda 0): ASSOCIATION NOT DETECTED AFTER
+     PHYLOGENETIC CORRECTION. This does not show that ancestry explains the
+     association. Otherwise: NO DIFFERENCE DETECTED. LOW POWER is added when
+     the smallest difference detectable with 80% power (MDE) exceeds 0.25 of
+     the set. None of these may be written as "no association", because the
+     simulated power below can be low even when the MDE is small.
+  3. Translation genes are a diagnostic only. If they are higher in amphibian
+     at p < 0.05, every DETECTED carries RECOVERY BIAS NOT EXCLUDED and must be
+     reported with it. No score is corrected.
+  4. If adding log10 N50 loses p below the cutoff or the positive sign,
+     DETECTED must be reported with FRAGMENTATION NOT EXCLUDED.
+  5. The false positive rates at both cutoffs are measured again in 10,000 new
+     simulations per cell with a different seed. None may exceed the nominal
+     0.05/3. There is no tolerance above it: the margin comes from setting the
+     cutoffs at 0.0125. If one does exceed it, the script stops before any
+     score.
+  6. A set with fewer than 3 kept OGs is reported as NOT TESTED: insufficient
+     verified OGs. That says nothing about whether the genes are present. The
+     cutoff stays at 0.05/3 although fewer sets are tested, which is stricter.
+  7. Rows marked "context" (lambda fixed at 1, non-gut references removed)
+     cannot change a verdict. One-genus rows are used for their sign only.
+  8. GENE SETS. A candidate OG is kept if at least 80% of its proteins have
+     direct evidence: flagellar, best KO is a flagellar KO or a flagellum
+     specific Pfam domain; pilus, best KO is a type IV pilus KO; c-di-GMP, a
+     GGDEF (PF00990) or EAL (PF00563) domain in the protein itself. Below 80%
+     it is AMBIGUOUS and only listed. Seven OGs are excluded beforehand
+     because their main function is another one.
+
+PROVENANCE
+  commit                             f6eaf28abb247ce8d1d328917f293ca78204775c
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+  command                            /bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 116_within_genus_relatedness.py
+  host                               r44
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 presence_og_bacteria.tsv    16090f8dd0d68da184327e4fcde30fdc8c2c06a6efa5277418d437a366ca757c
+  sha256 unit_metadata.tsv           26718bbf1bd862373d8b931b514ae241edff185ba0c14a38c2ebc4f0eb3e5ea0
+  sha256 cluster_to_og.tsv           576eccbd687997102f66a65ee3b112a29ce82f7fcd95cc506a403070ad466999
+  sha256 focal.emapper.annotations   465793debc5af6074d5f5c262a1d7b8b4e262039104ddbba7be27e5473824eb1
+  sha256 clu_covmode1_cluster.tsv    d537470b9f27c25b43b032ab38d463df731f6451ed573d30d5fbb1cdc91182b6
+  sha256 cazy_targets.tsv            dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+  sha256 focal kofam files, by name  ce6582c87314045b148de220490b4f776165bacbdf83f7c991876264efacf0f1
+  sha256 focal pfam files, by name   641bef9843ccd353cbf9de2fbc387c65a0542e8a547bc18d66cb90ab725836f4
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   51  expected  51
+  UBA866         reference   10  expected  10
+
+PROTEIN EVIDENCE, all genomes together, host not used
+  candidate proteins 7571, without an identical annotated protein 1
+
+  flagellar_assembly, 22 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG0373   hemA     EXCLUDED         37  0.000     0 of   37  K02492 (37) | GlutR_N (37); Shikimate_DH (37); GlutR_dimer (2)
+    COG1157   fliI     INCLUDED        108  0.852    91 of   99  K02412 (91); no KO (16); K02411 (1) | ATP-synt_ab (102); ATP-synt_ab_N (99); T3SS_ATPase_C (97)
+    COG1256   flgK     INCLUDED        114  0.956   103 of  103  K02396 (106); no KO (8) | FlgK_D1 (104); Flg_bbr_C (82); Flg_bb_rod (32)
+    COG1291   motA     INCLUDED        108  0.981   101 of  101  K02556 (106); no KO (2) | MotA_ExbB (102); no Pfam (6); MotA_N (5)
+    COG1298   flhA     INCLUDED        110  0.845    93 of  104  K02400 (93); no KO (17) | FHIPEP (109); no Pfam (1)
+    COG1317   fliH     AMBIGUOUS        99  0.424    42 of   97  no KO (57); K02411 (42) | FliH (94); no Pfam (5); T3SS_SCTL (4)
+    COG1338   fliP     INCLUDED        102  0.980   100 of  102  K02419 (100); no KO (2) | FliP (102)
+    COG1344   fliC     INCLUDED        377  0.973   110 of  110  K02406 (230); K02397 (86); no KO (61) | Flagellin_N (322); Flagellin_C (237); no Pfam (14)
+    COG1345   fliD     INCLUDED        217  0.885   108 of  108  K02407 (186); no KO (31) | FliD_C (158); FliD_N (125); no Pfam (39)
+    COG1360   motB     AMBIGUOUS       105  0.771    79 of  102  K02557 (81); no KO (24) | OmpA (100); MotB_plug (100); no Pfam (2)
+    COG1377   flhB     INCLUDED        106  0.925    98 of  103  K02401 (98); no KO (8) | Bac_export_2 (106)
+    COG1516   fliS     INCLUDED        123  1.000   103 of  103  K02422 (122); no KO (1) | FliS (123)
+    COG1536   fliG     INCLUDED        108  1.000   103 of  103  K02410 (102); no KO (6) | FliG_N (105); FliG_C (103); FliG_M (102)
+    COG1558   flgC     INCLUDED        104  1.000   102 of  102  K02388 (103); no KO (1) | Flg_bbr_C (90); Flg_bb_rod (37); no Pfam (5)
+    COG1648   hemA     EXCLUDED         37  0.000     0 of   33  K02492 (27); no KO (6); K02304 (4) | GlutR_N (27); Shikimate_DH (27); NAD_binding_7 (17)
+    COG1677   fliE     INCLUDED        104  1.000   103 of  103  K02408 (104) | FliE (104)
+    COG1684   fliR     INCLUDED        104  0.933    97 of  102  K02421 (97); no KO (7) | Bac_export_1 (104)
+    COG1749   flgE     INCLUDED         53  1.000    50 of   50  K02390 (47); no KO (6) | Flg_bb_rod (48); Flg_bbr_C (46); LlgE_F_G_D1 (44)
+    COG1766   fliF     INCLUDED        109  0.954   103 of  105  K02409 (104); no KO (5) | YscJ_FliF (105); YscJ_FliF_C (104); FliF_N (88)
+    COG1815   flgB     INCLUDED        104  0.904    93 of  102  K02387 (93); no KO (11) | no Pfam (67); Flg_bb_rod (37)
+    COG1843   flgD     INCLUDED         99  0.990    97 of   98  K02389 (98); no KO (1) | FlgD (93); fn3 (24); Pur_ac_phosph_N (2)
+    COG1868   fliM     INCLUDED        107  0.981   103 of  104  K02416 (104); no KO (3) | FliM (105); FliMN_C (102); no Pfam (1)
+    COG1886   fliN     INCLUDED        108  0.907    98 of   99  K02417 (98); no KO (10) | CheC (101); FliMN_C (99); SepQ_C (73)
+    COG1987   fliQ     INCLUDED        102  0.990   101 of  102  K02420 (101); no KO (1) | Bac_export_3 (102); MS_channel_1st_1 (1)
+    COG3190   fliZ     INCLUDED         94  1.000    93 of   93  K02418 (94) | FliO (93); no Pfam (1)
+    COG4786   flgG     INCLUDED        272  1.000   106 of  106  no KO (220); K02390 (50); K02396 (2) | Flg_bbr_C (254); Flg_bb_rod (246); LlgE_F_G_D1 (230)
+
+  type_IV_pilus_core, 0 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG1459   pilC     AMBIGUOUS       122  0.000     0 of   97  no KO (122) | T2SSF (121); T2SSF_N (37); no Pfam (1)
+    COG2165   pilV     AMBIGUOUS        18  0.000     0 of   16  no KO (18) | N_methyl (17); no Pfam (1)
+    COG2804   comGA    AMBIGUOUS        56  0.286    15 of   49  no KO (40); K02652 (16) | T2SSE (54); MshEN (49); no Pfam (2)
+    COG2805   pilT     AMBIGUOUS       132  0.455    55 of   94  no KO (72); K02669 (60) | T2SSE (131); DUF87 (1); no Pfam (1)
+    COG3850   pilJ     EXCLUDED        168  0.000     0 of  117  no KO (122); K03406 (40); K18986 (5) | HAMP (161); HisKA (124); HATPase_c (123)
+    COG4968   pilE     AMBIGUOUS        21  0.000     0 of   20  no KO (21) | N_methyl (19); Glug (1); no Pfam (1)
+    COG4969   pilA     AMBIGUOUS        14  0.000     0 of   11  no KO (14) | N_methyl (9); no Pfam (4); DUF2628 (1)
+    COG4972   pilM     AMBIGUOUS        65  0.308    18 of   52  no KO (44); K02662 (20); K18640 (1) | PilM_2 (32); no Pfam (29); PilN (4)
+
+  c_di_GMP_domains, 6 kept
+    og        name     decision   proteins  share       genomes  best KOs | Pfam domains
+    COG0705   -        AMBIGUOUS        17  0.000     0 of   13  no KO (17) | DUF1751 (6); Rhomboid (5); no Pfam (3)
+    COG1490   dtd      EXCLUDED        109  0.000     0 of  109  K07560 (108); no KO (1) | Tyr_Deacylase (109)
+    COG1587   cobA     EXCLUDED        119  0.000     0 of   74  K13542 (67); K01749 (38); K01719 (8) | TP_methylase (75); HEM4 (74); Porphobil_deam (46)
+    COG1691   cpmA     EXCLUDED         61  0.000     0 of   60  K06898 (59); no KO (2) | LarB_N (60); AIRC (58); no Pfam (1)
+    COG1776   cheC     AMBIGUOUS       105  0.000     0 of  102  K03410 (98); no KO (7) | CheC (104); CheX (25); no Pfam (1)
+    COG2199   ytrP     INCLUDED        643  0.916   109 of  110  no KO (623); K03406 (13); K02030 (6) | GGDEF (589); dCache_1 (81); SBP_bac_3 (69)
+    COG2200   yliE     INCLUDED        548  0.954   107 of  107  K21023 (382); no KO (132); K02761 (20) | EAL (492); GGDEF (467); dCache_1 (172)
+    COG2202   yliE     INCLUDED        153  0.889    73 of   78  no KO (145); K21023 (5); K21084 (3) | GGDEF (136); PAS_9 (108); PAS_3 (107)
+    COG2203   yliE     INCLUDED        405  0.909   105 of  105  no KO (383); K21023 (17); K02030 (4) | GGDEF (366); PAS_3 (284); PAS_9 (233)
+    COG3287   -        AMBIGUOUS        27  0.259     7 of   19  no KO (27) | FIST (19); FIST_C (16); no Pfam (8)
+    COG3292   -        AMBIGUOUS        28  0.000     0 of   19  no KO (28) | no Pfam (15); SLH (6); HD_5 (5)
+    COG3434   yuxH     INCLUDED         87  0.885    73 of   78  K07181 (85); no KO (2) | HDOD (83); EAL (77); no Pfam (2)
+    COG3437   barA     AMBIGUOUS       352  0.156    46 of  108  no KO (202); K07814 (147); K07719 (3) | Response_reg (231); HD_5 (230); HD (219)
+    COG3629   -        AMBIGUOUS       100  0.000     0 of   74  no KO (100) | BTAD (88); Trans_reg_C (49); no Pfam (11)
+    COG3706   wspR     AMBIGUOUS       325  0.591    89 of  114  no KO (211); K03415 (93); K02488 (16) | GGDEF (192); Response_reg (134); CheW (93)
+    COG3887   yybT     EXCLUDED        133  0.053     7 of  123  K22927 (121); no KO (12) | GGDEF_GdpP (123); DHHA1 (121); DHH (120)
+    COG4252   cyaA     AMBIGUOUS        54  0.000     0 of   44  K01768 (32); no KO (22) | CHASE2 (45); Guanylate_cyc (32); HD_5 (14)
+    COG5001   cph2_1   INCLUDED        597  0.940   114 of  114  K21023 (308); no KO (283); K02030 (2) | GGDEF (511); EAL (447); PAS_3 (61)
+
+  genomes = with an evidenced protein, of those carrying the OG in the R8 matrix
+  translation_control, 127 OGs
+  proteins with a GGDEF or EAL domain in these genomes: 2561, of which in kept OGs: 2254
+  gene sets are the same as in the committed table
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         61 genomes, host transitions 5, other tips inside the clade 1
+  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one
+  extra endotherm genome that is not in the gene tables.
+
+QUALITY BY GROUP, median
+  Anaerotruncus  amphibian  completeness  85.5   N50    13147
+  Anaerotruncus  reference  completeness  95.7   N50    55495
+  UBA866         amphibian  completeness  93.6   N50    43505
+  UBA866         reference  completeness  98.1   N50    46439
+
+POWER ON THE REAL TREE, before any gene score is made
+  CUTOFF used from here on: p < 0.00142. STRICT cutoff: p < 0.000705
+
+  Normally distributed traits, 2000 per cell, at the cutoff, lambda estimated
+  each time. Effects are in residual standard deviations.
+  true lambda  false positive    0.5 SD    1.0 SD    1.5 SD
+  0.00                 0.0010      0.16      0.88      1.00
+  0.25                 0.0025      0.14      0.81      1.00
+  0.50                 0.0015      0.10      0.75      1.00
+  0.75                 0.0010      0.12      0.79      1.00
+  1.00                 0.0015      0.15      0.83      1.00
+
+  Genes gained and lost along the tree, 10000 sets per cell. 'genes' = the real
+  set sizes. 'changes' = mean redraws per gene over a genus tree. 'block' =
+  share of the genes gained and lost as one unit. False positives: same
+  preference in both hosts, 0.5 or 0.8, worse of the two, in NEW simulations
+  that did not set the cutoffs. Power: preference 0.90 amphibian, 0.35
+  reference, close to R8 pilC.
+  genes   block  changes   false positive        at STRICT      power  tree ignored
+  6         0.0        5           0.0037           0.0020       0.12          0.74
+  6         0.0       15           0.0020           0.0010       0.66          0.99
+  6         0.0       40           0.0014           0.0005       0.99          1.00
+  6         0.5        5           0.0098           0.0064       0.06          0.52
+  6         0.5       15           0.0046           0.0031       0.31          0.89
+  6         0.5       40           0.0028           0.0020       0.84          1.00
+  6         1.0        5           0.0118           0.0085       0.03          0.22
+  6         1.0       15           0.0086           0.0065       0.09          0.54
+  6         1.0       40           0.0044           0.0026       0.34          0.88
+  22        0.0        5           0.0025           0.0014       0.74          0.99
+  22        0.0       15           0.0023           0.0012       1.00          1.00
+  22        0.0       40           0.0020           0.0007       1.00          1.00
+  22        0.5        5           0.0104           0.0072       0.10          0.63
+  22        0.5       15           0.0083           0.0056       0.43          0.93
+  22        0.5       40           0.0026           0.0014       0.92          1.00
+  22        1.0        5           0.0167           0.0118       0.03          0.23
+  22        1.0       15           0.0078           0.0053       0.09          0.54
+  22        1.0       40           0.0035           0.0024       0.33          0.88
+  Rows with block 1.0 are covered by the STRICT cutoff only.
+  highest false positive rate 0.0104 at the cutoff, 0.0118 at STRICT, limit 0.0167
+  rule 5 passed
+
+CHECK pilC COG1459 prevalence 0.907 / 0.346, R8 has 0.908 / 0.346
+  non-gut references flagged in unit_metadata.tsv: 2
+
+RESULTS. host_diff = amphibian minus reference, as a fraction of the set.
+  MDE = smallest difference this model finds with 80% power at p < 0.00142.
+  set                  model                      host_diff      SE         p  lambda    MDE
+  flagellar_assembly   genus+host+completeness       +0.351   0.084   5.7e-05    0.88   0.35
+  flagellar_assembly   main+log10_N50                +0.350   0.087   0.00011    0.88   0.36
+  flagellar_assembly   only_Anaerotruncus            +0.465   0.120   0.00026    0.76   0.50
+  flagellar_assembly   only_UBA866                   +0.200   0.104     0.061    0.94   0.44
+  flagellar_assembly   main, lambda 0                +0.387   0.068   7.9e-08    0.00   0.28
+  flagellar_assembly   main, lambda 1                +0.338   0.118    0.0048    1.00   0.48
+  flagellar_assembly   main, gut references only     +0.426   0.097   2.5e-05    0.88   0.40
+  c_di_GMP_domains     genus+host+completeness       +0.344   0.049   1.6e-10    0.98   0.20
+  c_di_GMP_domains     main+log10_N50                +0.354   0.050   1.1e-10    0.98   0.21
+  c_di_GMP_domains     only_Anaerotruncus            +0.393   0.070   6.2e-07    1.00   0.30
+  c_di_GMP_domains     only_UBA866                   +0.291   0.072   0.00017    0.98   0.30
+  c_di_GMP_domains     main, lambda 0                +0.437   0.040   1.7e-19    0.00   0.17
+  c_di_GMP_domains     main, lambda 1                +0.338   0.053   4.5e-09    1.00   0.22
+  c_di_GMP_domains     main, gut references only     +0.457   0.055     2e-13    0.98   0.23
+  translation_control  genus+host+completeness       -0.025   0.016      0.11    0.10   0.06
+  translation_control  main+log10_N50                -0.021   0.016      0.19    0.08   0.07
+  translation_control  only_Anaerotruncus            -0.010   0.021      0.65    0.00   0.09
+  translation_control  only_UBA866                   -0.035   0.024      0.15    0.24   0.10
+  translation_control  main, lambda 0                -0.024   0.015      0.11    0.00   0.06
+  translation_control  main, lambda 1                -0.038   0.034      0.26    1.00   0.14
+  translation_control  main, gut references only     -0.022   0.017      0.18    0.12   0.07
+
+==========================================================================
+CONTROL  translation genes -0.025, p 0.11: no difference detected
+VERDICT  flagellar_assembly   DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+VERDICT  type_IV_pilus_core   NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence
+VERDICT  c_di_GMP_domains     DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+NOTE     COG2804 post hoc candidate (pilB, added as a candidate after its host difference was known), decision AMBIGUOUS
+CAVEATS  Seven and five transitions are few, and host is tied to lineage
+         wherever they do not interleave. The host term is an association.
+         The tree is a protein tree treated as known without error.
+         Translation genes track general recovery, not recovery of the
+         tested genes themselves, so differential recovery stays a limit.
+         GGDEF or EAL domains are not proven signalling. This is a
+         robustness check of R8, not an independent discovery.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/within_genus_relatedness.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/within_genus_relatedness_sets.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/within_genus_relatedness_scores.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/within_genus_relatedness_provenance.tsv
+
+##### SCRIPT 117_kdp_focal_check.py, with these changes
+  - ("UBA866", "amphibian"): 52
+  + ("UBA866", "amphibian"): 51
+  - PRES = os.path.join(WORK, "matrices/presence_og_bacteria.tsv")
+  + PRES = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/presence_original_groups.tsv"
+  - UNIT = os.path.join(WORK, "matrices/unit_metadata.tsv")
+  + UNIT = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/unit_metadata.tsv"
+  - if abs(pa - R8[c][0]) > 0.001 or
+  + if round(R8[c][0] * 98) - round(pa * 97) not in (0, 1) or
+  - "results/kdp_focal_check.tsv"
+  + "results/amphibian_only/kdp_focal_check.tsv"
+  - "results/kdp_focal_check_summary.tsv"
+  + "results/amphibian_only/kdp_focal_check_summary.tsv"
+  - "results/kdp_focal_check_provenance.tsv"
+  + "results/amphibian_only/kdp_focal_check_provenance.tsv"
+RULES FIXED BEFORE THIS RUN
+  1. IDENTITY holds if, among KofamScan kdpA and kdpC proteins, at least 90%
+     carry the matching Pfam family; among kdpA, kdpB and kdpC proteins, at
+     least 90% have that KO as their best scoring call; and at least 90% of
+     genomes agree with R8 on carrying COG2060 and COG2216.
+     If it fails, no Kdp claim is made and the other verdicts do not count.
+  2. EACH GENUS holds if a genome carrying kdpA, kdpB and kdpC is more common
+     in amphibian than reference with Fisher p < 0.025 in each genus alone.
+  3. CORE LOCUS holds if, among amphibian loci with kdpA or kdpB that lie at least
+     3 genes from both contig ends, at least 80% have kdpA, kdpB and kdpC
+     within 3 genes of each other on one strand. Fewer than 10 such loci:
+     CANNOT BE JUDGED. Loci near a contig end are counted apart, because a
+     broken assembly can hide a gene.
+  4. RELATEDNESS holds if the host coefficient (same model as script 116) for
+     the share of kdpA, kdpB, kdpC present is positive, below the simulated p
+     cutoff, and positive in each genus. The cutoff starts at 0.05 and is
+     lowered until simulated false positives are at or below three quarters of
+     that (0.0375), both with the three genes changing independently and with
+     the locus moving as one unit. The rate at the final cutoff is measured
+     again in 10,000 new simulations per cell, and none may exceed the nominal
+     0.05. There is no tolerance above it.
+     If rule 4 fails but the difference is positive at p < 0.05 without the
+     tree: ASSOCIATION NOT DETECTED AFTER PHYLOGENETIC CORRECTION. That does
+     not show that ancestry explains it, and power for one locus is low.
+     Otherwise NO DIFFERENCE DETECTED. If adding log10 N50 loses it:
+     FRAGMENTATION NOT EXCLUDED is added. If a new false positive rate is above
+     0.05, this part is NOT TESTED.
+  5. Wording. Rules 1, 2 and 3 all hold: "the KdpABC core genes are more
+     prevalent in amphibian genomes of both genera". Add "after accounting for relatedness"
+     only if rule 4 holds. Rule 2 or 3 fails: report the genes, not a system.
+     Never "the KdpFABC complex", because kdpF is not required. Always a
+     prevalence contrast, never an absence. Function, expression and
+     any benefit to the host are not tested.
+
+DATABASE CHECK, before any genome is read
+  K01545 kdpF  threshold 25.60    profile present potassium-transporting ATPase KdpF subunit
+  K01546 kdpA  threshold 174.63   profile present potassium-transporting ATPase potassium-binding subunit
+  K01547 kdpB  threshold 332.70   profile present potassium-transporting ATPase ATP-binding subunit [EC:7.2.2.6]
+  K01548 kdpC  threshold 40.77    profile present potassium-transporting ATPase KdpC subunit
+  K07646 kdpD  threshold 248.03   profile present two-component system, OmpR family, sensor histidine kinase KdpD [EC:2.7.13.3]
+  K07667 kdpE  threshold 277.50   profile present two-component system, OmpR family, KDP operon response regulator KdpE
+  PF03814 kdpA  PF03814.22 KdpA         GA 22.6 22.6;     Potassium-transporting ATPase A subunit
+  PF02669 kdpC  PF02669.21 KdpC         GA 24.1 24.1;     K+-transporting ATPase, c chain
+  PF09604 kdpF  PF09604.16 Potass_KdpF  GA 21.2 21.2;     F subunit of K+-transporting ATPase (Potass_KdpF)
+  PF03814 version in the existing Pfam tables: PF03814.22
+  K01545 and PF09604 both confirmed as KdpF
+PROVENANCE
+  commit                             f6eaf28abb247ce8d1d328917f293ca78204775c
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+  command                            /bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 117_kdp_focal_check.py
+  host                               r44
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 ko_list                     3a2b57418d60eee815c96b34af598cfd6fde0059ce4be6d09657d1b4f057eb13
+  sha256 cazy_targets.tsv            dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+  sha256 unit_metadata.tsv           26718bbf1bd862373d8b931b514ae241edff185ba0c14a38c2ebc4f0eb3e5ea0
+  sha256 presence_og_bacteria.tsv    16090f8dd0d68da184327e4fcde30fdc8c2c06a6efa5277418d437a366ca757c
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 focal kofam files, by name  ce6582c87314045b148de220490b4f776165bacbdf83f7c991876264efacf0f1
+  sha256 focal pfam files, by name   641bef9843ccd353cbf9de2fbc387c65a0542e8a547bc18d66cb90ab725836f4
+  sha256 focal proteomes, by name    881ecb4e6605d9ca8220d2bde8daed13637d01861aa382469d1774c6a9df9540
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   51  expected  51
+  UBA866         reference   10  expected  10
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         61 genomes, host transitions 5, other tips inside the clade 1
+  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one
+  extra endotherm genome that is not in the gene tables.
+
+POWER ON THE REAL TREE for one locus, before any gene is read
+  CUTOFF p < 0.00890
+  'block' 1 = kdpA, kdpB, kdpC gained and lost as one unit, 0 = independently.
+  'changes' = mean redraws per gene over a genus tree. False positives are at
+  the final cutoff, in NEW simulations that did not set it. Power: preference
+  0.87 amphibian and 0.31 reference, as in R8.
+  block   changes  false positive  power at cutoff  power, tree ignored
+  0             5           0.022             0.13                 0.63
+  0            15           0.011             0.49                 0.93
+  0            40           0.011             0.93                 1.00
+  1             5           0.035             0.06                 0.33
+  1            15           0.024             0.16                 0.65
+  1            40           0.015             0.49                 0.93
+  highest false positive rate at the cutoff 0.0347, limit 0.05
+
+1. GENE IDENTITY
+  gene    proteins best KO is this  Pfam family too   median aa   Pfam without KO call
+  kdpF           3          100.0%           100.0%          36                      0
+  kdpA         101          100.0%           100.0%         580                      4
+  kdpB         105          100.0%        no family         685                      -
+  kdpC          94          100.0%           100.0%         211                      0
+  kdpD         143          100.0%        no family         895                      -
+  kdpE         118          100.0%        no family         233                      -
+  Agreement with the R8 orthologous groups, genome by genome:
+    COG2060 kdpA  both  93, only R8   0, only KofamScan   0, agree 100.0%
+    COG2216 kdpB  both  90, only R8   2, only KofamScan   0, agree 98.4%
+    COG2156 kdpC  both  87, only R8   0, only KofamScan   0, agree 100.0%
+
+2. EACH GENUS ALONE, genomes carrying each gene
+  genus          group         n   kdpF   kdpA   kdpB   kdpC   kdpD   kdpE   A+B+C   none
+  Anaerotruncus  amphibian    46      1     41     40     36     42     41      36      5
+  Anaerotruncus  reference    16      0      4      4      4      7      7       4     12
+  Anaerotruncus  kdpA+kdpB+kdpC, amphibian higher, Fisher p 0.00024
+  UBA866         amphibian    51      2     44     42     43     46     45      42      7
+  UBA866         reference    10      0      4      4      4      4      3       4      6
+  UBA866         kdpA+kdpB+kdpC, amphibian higher, Fisher p 0.01
+  kdpF: only a call counts. No call is NOT a result, because Prodigal can miss
+  a gene this short. The kdpF numbers must not be compared between hosts.
+
+3. GENE ORDER. A locus = neighbours at most 3 genes apart on one strand
+  genus          group        loci away from end of those A+B+C  with kdpD/kdpE
+  Anaerotruncus  amphibian      55            10              7               2
+  Anaerotruncus  reference       4             3              3               1
+  UBA866         amphibian      56            22             22              10
+  UBA866         reference       4             2              2               1
+  Most common gene orders, read along the coding strand:
+      52  kdpA-kdpB-kdpC
+      13  kdpA-kdpB
+      12  kdpA
+      11  kdpA-kdpB-kdpC-kdpD-kdpE
+       8  kdpB-kdpC
+       6  kdpA-kdpB-kdpC-kdpD
+       5  kdpB
+       3  kdpD-kdpA-kdpB-kdpC
+
+4. RELATEDNESS. host_diff = amphibian minus reference, share of kdpA, kdpB, kdpC
+  model                host_diff      SE         p  lambda    MDE
+  main                    +0.529   0.098   3.5e-07    0.24   0.34
+  main+log10_N50          +0.594   0.100   3.2e-08    0.18   0.35
+  only_Anaerotruncus      +0.574   0.137   9.4e-05    0.42   0.49
+  only_UBA866             +0.449   0.131    0.0011    0.00   0.47
+  main, lambda 0          +0.558   0.086   2.2e-09    0.00   0.30
+  main, lambda 1          +0.396   0.272      0.15    1.00   0.95
+
+==========================================================================
+VERDICT  1 identity     HOLDS
+VERDICT  2 each genus   HOLDS in both genera
+VERDICT  3 core locus   HOLDS, 29 of 32 amphibian loci are whole
+VERDICT  4 relatedness  HOLDS
+WORDING  the KdpABC core genes are more prevalent in amphibian genomes of both genera, after accounting for relatedness
+CAVEATS  A gene missing from a genome assembled from metagenomes may be
+         unrecovered, not absent. Completeness is in the model of part 4 but
+         not in the Fisher tests of part 2. Differential recovery of this
+         locus is not controlled. Presence is not function or expression.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/kdp_focal_check.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/kdp_focal_check_summary.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/kdp_focal_check_provenance.tsv
+
+##### SCRIPT 118_genome_size_within_genus.py, with these changes
+  - ("UBA866", "amphibian"): 52
+  + ("UBA866", "amphibian"): 51
+  - UNIT = os.path.join(WORK, "matrices/unit_metadata.tsv")
+  + UNIT = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/unit_metadata.tsv"
+  - if t["arm"] not in PREFIX or
+  + if t["arm"] not in PREFIX or (t["genome"] in open("/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/not_amphibian.txt").read().split()) or
+  - "results/genome_size_within_genus.tsv"
+  + "results/amphibian_only/genome_size_within_genus.tsv"
+  - "results/genome_size_within_genus_genomes.tsv"
+  + "results/amphibian_only/genome_size_within_genus_genomes.tsv"
+  - "results/genome_size_within_genus_other_genera.tsv"
+  + "results/amphibian_only/genome_size_within_genus_other_genera.tsv"
+  - "results/genome_size_within_genus_provenance.tsv"
+  + "results/amphibian_only/genome_size_within_genus_provenance.tsv"
+RULES FIXED BEFORE THIS RUN
+  1. LARGER or SMALLER IN AMPHIBIAN: the host coefficient in the pooled model has
+     p below the cutoff AND the same sign in each genus fitted alone. The
+     cutoff starts at 0.05 and is lowered until simulated false positives are
+     at or below 0.0375 for every strength of relatedness tried. The rate is
+     measured again in 10,000 new simulations per setting. If one exceeds 0.05,
+     the script stops before any genome size is compared.
+  2. p below the cutoff but opposite signs: NOT CONSISTENT, no size claim.
+  3. Otherwise NO DIFFERENCE DETECTED, reported with the 95% interval and the
+     smallest difference the model finds with 80% power (MDE). It is never
+     written as "genome size is the same".
+  4. If adding log10 N50 loses the p value or the sign: FRAGMENTATION NOT
+     EXCLUDED is added. This check is strict, because N50 itself rises with
+     genome size when the number of contigs is similar.
+  5. If the sign changes among near-complete genomes (completeness at least
+     90%, contamination at most 5%): DEPENDS ON INCOMPLETE GENOMES is added.
+     Fewer than 5 such genomes in one of the four groups: that check CANNOT BE
+     JUDGED, and this is added instead. The size difference, 95% interval and
+     p value in these genomes are always reported, with whether p is below the
+     same cutoff. That does not change the verdict: fewer genomes give less
+     power, so losing significance alone is not evidence against a difference.
+  6. Rows marked "context" cannot change the verdict. The other genera are
+     described only.
+  7. INPUT LIMITS. 0 < completeness <= 100, 0 <= contamination < 100, assembled
+     length and N50 above 0, and a finite estimate above 0, for every genome of
+     both CheckM2 reports that is used. One value outside stops the script.
+  8. Size is an association with host. No cause (genome reduction, gene gain,
+     host adaptation) can be read from it.
+
+PROVENANCE
+  commit                             f6eaf28abb247ce8d1d328917f293ca78204775c
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+  command                            /bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 118_genome_size_within_genus.py
+  host                               r44
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 unit_metadata.tsv           26718bbf1bd862373d8b931b514ae241edff185ba0c14a38c2ebc4f0eb3e5ea0
+  sha256 focal quality_report.tsv    41a5a3331a4d01aea1b86acd7b1e9246b1654d38dc3cc88a680327af35215642
+  sha256 all arms quality_report.tsv 867a1a0c4d79e59f25dd30068983113d4ca99aad464beac9f6fe78900ac31e2e
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+  sha256 125 genome fastas, by name  49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   51  expected  51
+  UBA866         reference   10  expected  10
+  quality source, tested genera: work/focal_genus_pangenome/checkm2_out/quality_report.tsv
+  completeness 66.8 to 100.0, contamination 0.0 to 12.3, all 123 genomes inside the limits
+  fasta length against CheckM2 Genome_Size, largest difference 0.000%
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         61 genomes, host transitions 5, other tips inside the clade 1
+  CHATINDEX transitions: Anaerotruncus 7, UBA866 5, counted with one
+  extra endotherm genome that is not in the gene tables.
+  other genera: 1357 genomes inside the limits
+
+POWER ON THE REAL TREE, before any genome size is compared
+  CUTOFF p < 0.0299
+  Effects are in residual standard deviations, 10000 new simulations per row.
+  true lambda  false positive    0.5 SD    1.0 SD    1.5 SD
+  0.00                 0.0243      0.51      0.99      1.00
+  0.25                 0.0368      0.46      0.97      1.00
+  0.50                 0.0335      0.43      0.96      1.00
+  0.75                 0.0320      0.42      0.96      1.00
+  1.00                 0.0344      0.49      0.98      1.00
+  highest false positive rate 0.0368, limit 0.05, passed
+
+MEDIANS. Mb estimated = corrected for completeness and contamination
+  genus          group         n   Mb estimated   Mb assembled  completeness  near-complete
+  Anaerotruncus  amphibian    46           2.82           2.50          85.5             15
+  Anaerotruncus  reference    16           3.07           2.89          95.7             13
+  UBA866         amphibian    51           3.01           2.74          93.6             29
+  UBA866         reference    10           2.60           2.29          98.1              6
+
+RESULTS. difference = amphibian against reference, in percent of the reference size
+  model                               n  difference         95% interval         p  lambda     MDE
+  genus+host+completeness           123       +6.9%      -4.8 to  +20.0%      0.26    0.70   19.5%
+  main+log10_N50                    123      +12.7%       0.2 to  +26.7%     0.047    0.70   19.8%
+  only_Anaerotruncus                 62       +2.7%     -11.8 to  +19.5%      0.73    0.78   26.3%
+  only_UBA866                        61      +13.7%      -5.7 to  +37.0%      0.17    0.64   33.2%
+  near-complete genomes only         63       +3.5%     -11.0 to  +20.3%      0.65    0.86   26.1%
+  main, lambda 0                    123       +5.8%      -3.5 to  +15.9%      0.23    0.00   15.1%
+  main, lambda 1                    123      +11.5%      -8.4 to  +35.6%      0.27    1.00   35.2%
+  assembled length, not corrected   123       +7.6%      -4.3 to  +21.1%      0.22    0.66   19.8%
+
+OTHER GENERA with at least 3 genomes on each side, medians only, NOT TESTED
+  Host and lineage cannot be separated in these genera.
+  quality source, other genera: work/checkm2_all_arms/checkm2_out_v2/quality_report.tsv
+  This is a different CheckM2 report from the one used for the tested genera.
+  genus              n amphibian n reference  Mb amphibian  Mb reference  no match
+  Angelakisella               31          25          2.76          2.37         0
+  Fimivivens                   7          13          2.94          2.85         0
+  Harryflintia                 8           4          3.25          2.97         0
+  JAAYCI01                     4           5          3.28          2.77         0
+  Massiliimalia                3           6          3.21          2.62         0
+  Negativibacillus             6          16          2.80          2.14         0
+  RGIG3102                     5          22          2.57          1.99         0
+  Ruthenibacterium            18          20          3.16          2.63         0
+
+==========================================================================
+VERDICT  genome size  NO DIFFERENCE DETECTED, which does not show that sizes are the same
+NEAR-COMPLETE GENOMES  63 genomes, +3.5%, 95% interval -11.0% to 20.3%, p 0.65, not below the cutoff
+         Fewer genomes give less power. This alone is not evidence against a difference.
+QUALITY SOURCES  The tested genera and the other genera use different CheckM2 reports.
+CAVEATS  Seven and five host changes are few, and the tree is treated as known.
+         Completeness from marker genes does not see missing accessory genes, so
+         sizes of genomes assembled from metagenomes may be underestimated.
+         An association with host is not evidence of adaptation.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/genome_size_within_genus.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/genome_size_within_genus_genomes.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/genome_size_within_genus_other_genera.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/genome_size_within_genus_provenance.tsv
+
+##### SCRIPT 120_cdg_protein_counts.py, with these changes
+  - ("UBA866", "amphibian"): 52
+  + ("UBA866", "amphibian"): 51
+  - "results/within_genus_relatedness_scores.tsv"
+  + "results/amphibian_only/within_genus_relatedness_scores.tsv"
+  - EXPECT_PROTEINS = 2581
+  + EXPECT_PROTEINS = 2561
+  - "124 genomes. %d proteins." % EXPECT_PROTEINS
+  + "124 genomes. 2581 proteins."
+  - rows = read_tsv(COUNTS)
+  + rows = [r for r in read_tsv(COUNTS) if r["genome"] != "UBA866__amphibian__UHM207.23041_R.bin.56"]
+  - "results/cdg_protein_counts.tsv"
+  + "results/amphibian_only/cdg_protein_counts.tsv"
+  - "results/cdg_protein_counts_genomes.tsv"
+  + "results/amphibian_only/cdg_protein_counts_genomes.tsv"
+  - "results/cdg_protein_counts_provenance.tsv"
+  + "results/amphibian_only/cdg_protein_counts_provenance.tsv"
+RULES FIXED BEFORE THIS RUN
+  1. NUMBER and KINDS. HIGHER or LOWER IN AMPHIBIAN if, under BOTH filters, p is
+     below the cutoff in the pooled model and the sign is the same there and in
+     each genus fitted alone. If only one filter gives this: DEPENDS ON THE
+     FILTER, no claim. Otherwise NO DIFFERENCE DETECTED, never "the same".
+  2. VARIETY. Same rule, with the number of proteins in the model. It CANNOT BE
+     JUDGED if, under either filter, a genus has fewer than 5 amphibian or 5
+     reference genomes inside the range of protein numbers that both groups
+     share. MORE VARIED must not be claimed without this verdict.
+  3. CUTOFFS start at 0.05/3 and are lowered until simulated false positives are
+     at or below 0.0125. The rate is measured again in new simulations. If one
+     exceeds 0.05/3, the script stops before any comparison between hosts.
+     Number and kinds share one cutoff, variety has its own.
+  4. ADDED TO A HIGHER OR LOWER VERDICT, under either filter:
+     FRAGMENTATION NOT EXCLUDED if log10 N50 in the model loses the p value or
+       the sign (this can also happen because N50 differs between hosts);
+     DEPENDS ON THE SCALE if square roots instead of logs lose either of them
+       (number and kinds);
+     DEPENDS ON GENOMES OUTSIDE THE SHARED RANGE if the sign changes among
+       genomes inside it (variety);
+     EXPLAINED BY MORE PROTEINS WITH ANOTHER DOMAIN if the p value or the sign
+       is lost when only proteins that have another domain are counted as the
+       number of proteins (variety).
+  5. Rows marked "context" cannot change a verdict. The row with lambda fixed at
+     1 must be quoted beside any claim, as for script 116.
+  6. A count is a number of predicted proteins, a kind is a domain combination.
+     Neither shows signalling activity, which signals are sensed, or a host
+     effect.
+
+PROVENANCE
+  commit                             f6eaf28abb247ce8d1d328917f293ca78204775c
+  branch                             claude/project-thread-gfjehy
+  script_differs_from_commit         no
+  script_sha256                      e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+  command                            /bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 120_cdg_protein_counts.py
+  host                               r44
+  python                             3.9.23
+  numpy                              1.26.4
+  scipy                              1.13.1
+  dendropy                           5.0.8
+  sha256 domain screen genomes.tsv   7b5eefde6ccb18281bc8b6d310b996216189f2489596b22062e8d2ea2df432a6
+  sha256 domain screen proteins.tsv  debfdaea2d6b21daf60d61095d74fbbadddd831d8ea01f2d23faebbafeef463f
+  sha256 domain screen SUCCESS.txt   0a29ec42f9cbcf78db39a0b61ae470b73e3629b2ff12f4688ec19a4a275a684f
+  sha256 within_genus_relatedness_scores.tsv 67d1218c95d298419ae931ae6d5e107a1231046b5915d512fd9f81655d4fe339
+  sha256 figure_tree.nwk             4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+  sha256 figure_tree_metadata_genus.tsv 4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+
+INPUT CHECKS
+  Anaerotruncus  amphibian   46  expected  46
+  Anaerotruncus  reference   16  expected  16
+  UBA866         amphibian   51  expected  51
+  UBA866         reference   10  expected  10
+  2561 proteins, counts confirmed from proteins.tsv, medians as printed by the screen
+  tree tips 1652  expected 1652
+
+TREE WITHIN EACH GENUS
+  Anaerotruncus  62 genomes, host transitions 7, other tips inside the clade 1
+  UBA866         61 genomes, host transitions 5, other tips inside the clade 1
+
+POWER ON THE REAL TREE, before any comparison between hosts
+  CUTOFF number and kinds p < 0.00183, variety p < 0.00294
+  Protein families are gained and lost along the tree, in NEW simulations that
+  did not set the cutoffs. 'block' = share of families that move together,
+  'changes' = mean redraws per family. False positive: worst value. For number
+  and kinds neither host differs. For variety the number differs about fourfold,
+  the variety does not. Power: amphibian counts multiplied by the factor shown.
+  'judged' = simulated data sets with enough genomes for the variety test.
+  families  block  changes |   counts   x1.5     x3 |  variety  x1.25   x1.5  judged
+        60    0.0        5 |   0.0054   0.98   1.00 |   0.0060   0.85   1.00    100%
+        60    0.0       15 |   0.0038   0.76   1.00 |   0.0080   0.57   0.99    100%
+        60    0.0       40 |   0.0026   0.46   1.00 |   0.0070   0.38   0.93    100%
+        60    0.5        5 |   0.0136   0.73   1.00 |   0.0029   0.86   0.99     86%
+        60    0.5       15 |   0.0070   0.30   0.97 |   0.0068   0.80   0.98     95%
+        60    0.5       40 |   0.0042   0.11   0.90 |   0.0101   0.89   0.98     99%
+       120    0.0        5 |   0.0042   0.99   1.00 |   0.0060   0.76   1.00     99%
+       120    0.0       15 |   0.0034   0.80   1.00 |   0.0080   0.45   0.96    100%
+       120    0.0       40 |   0.0034   0.50   1.00 |   0.0075   0.26   0.83    100%
+       120    0.5        5 |   0.0098   0.78   0.99 |   0.0078   0.72   0.98     83%
+       120    0.5       15 |   0.0070   0.38   0.96 |   0.0053   0.56   0.93     94%
+       120    0.5       40 |   0.0032   0.13   0.90 |   0.0061   0.59   0.88     99%
+        40    0.0        5 |   0.0052   0.98   1.00 |   0.0028   0.69   0.98     88%
+        40    0.0       15 |   0.0040   0.63   1.00 |   0.0110   0.39   0.92     96%
+        40    0.0       40 |   0.0038   0.35   1.00 |   0.0091   0.28   0.81     99%
+        40    0.5        5 |   0.0102   0.76   1.00 |   0.0037   0.79   0.98     41%
+        40    0.5       15 |   0.0064   0.30   0.97 |   0.0016   0.63   0.93     62%
+        40    0.5       40 |   0.0036   0.12   0.91 |   0.0058   0.62   0.94     78%
+  highest false positive rate: counts 0.0136, variety 0.0110, limit 0.0167
+  rule 3 passed
+
+VARIETY, genomes with at least 2 proteins and those inside the shared range
+  filter               genus          group         all  usable  in range shared range
+  all_hits             Anaerotruncus  amphibian      46      46         2     10 to 14
+  all_hits             Anaerotruncus  reference      16      14         6     10 to 14
+  all_hits             UBA866         amphibian      51      51         3       3 to 9
+  all_hits             UBA866         reference      10       7         6       3 to 9
+  complete_nonoverlap  Anaerotruncus  amphibian      46      46         7      7 to 11
+  complete_nonoverlap  Anaerotruncus  reference      16      13         6      7 to 11
+  complete_nonoverlap  UBA866         amphibian      51      51         6       3 to 7
+  complete_nonoverlap  UBA866         reference      10       7         5       3 to 7
+
+RESULTS. ratio = amphibian over reference for count + 1, with 95% interval
+  Square root rows show a difference in square roots instead of a ratio.
+
+  number, all_hits
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           123    3.81    2.88 to  5.05   3.9e-16    0.92  decision
+    only_Anaerotruncus                 62    3.88    2.60 to  5.79   6.4e-09    1.00  sign, rule 1
+    only_UBA866                        61    3.57    2.34 to  5.44   1.2e-07    0.90  sign, rule 1
+    main+log10_N50                    123    3.77    2.82 to  5.04   3.4e-15    0.92  rule 4
+    square roots                      123    2.61    2.07 to  3.15   1.5e-16    0.88  rule 4
+    at least 90% complete              66    4.12    2.79 to  6.08   7.3e-10    0.96  context
+    main, lambda 0                    123    4.65    3.74 to  5.79   9.2e-27    0.00  context
+    main, lambda 1                    123    3.80    2.59 to  5.58   2.8e-10    1.00  context
+
+  number, complete_nonoverlap
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           123    3.83    2.89 to  5.08   4.9e-16    0.84  decision
+    only_Anaerotruncus                 62    4.16    2.74 to  6.30     5e-09    1.00  sign, rule 1
+    only_UBA866                        61    3.37    2.15 to  5.29   1.3e-06    0.82  sign, rule 1
+    main+log10_N50                    123    4.14    3.11 to  5.52   5.7e-17    0.82  rule 4
+    square roots                      123    2.30    1.82 to  2.78   3.4e-16    0.78  rule 4
+    at least 90% complete              66    4.05    2.84 to  5.79     7e-11    0.94  context
+    main, lambda 0                    123    4.55    3.68 to  5.63     3e-27    0.00  context
+    main, lambda 1                    123    4.14    2.65 to  6.46   4.9e-09    1.00  context
+
+  kinds, all_hits
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           123    2.93    2.19 to  3.93   3.3e-11    0.92  decision
+    only_Anaerotruncus                 62    2.94    1.97 to  4.38   1.2e-06    0.96  sign, rule 1
+    only_UBA866                        61    2.81    1.75 to  4.52   5.3e-05    0.94  sign, rule 1
+    main+log10_N50                    123    3.05    2.26 to  4.11   2.7e-11    0.92  rule 4
+    square roots                      123    1.60    1.18 to  2.02   7.5e-12    0.86  rule 4
+    at least 90% complete              66    3.49    2.29 to  5.32   1.6e-07    0.92  context
+    main, lambda 0                    123    3.56    2.84 to  4.45   2.1e-20    0.00  context
+    main, lambda 1                    123    2.95    2.07 to  4.20   1.9e-08    1.00  context
+
+  kinds, complete_nonoverlap
+    model                               n   ratio     95% interval         p  lambda
+    genus+host+completeness           123    2.73    2.06 to  3.61   9.7e-11    0.86  decision
+    only_Anaerotruncus                 62    2.97    2.18 to  4.06   2.6e-09    0.80  sign, rule 1
+    only_UBA866                        61    2.41    1.47 to  3.97    0.0008    0.90  sign, rule 1
+    main+log10_N50                    123    2.95    2.21 to  3.93   1.4e-11    0.86  rule 4
+    square roots                      123    1.30    0.94 to  1.66   7.9e-11    0.82  rule 4
+    at least 90% complete              66    3.27    2.25 to  4.74   2.6e-08    0.92  context
+    main, lambda 0                    123    3.13    2.54 to  3.84   1.4e-19    0.00  context
+    main, lambda 1                    123    2.82    1.89 to  4.20     1e-06    1.00  context
+
+==========================================================================
+VERDICT  number   HIGHER IN AMPHIBIAN, both filters
+VERDICT  kinds    HIGHER IN AMPHIBIAN, both filters
+VERDICT  variety  CANNOT BE JUDGED, too few genomes inside the shared range of protein numbers
+CAVEATS  Seven and five host changes are few, and the tree is treated as known.
+         The questions followed from the raw medians of the same genomes, so this
+         is a robustness check. Uneven recovery of these genes between hosts is
+         not excluded. An association with host is not a host effect.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/cdg_protein_counts.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/cdg_protein_counts_genomes.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/cdg_protein_counts_provenance.tsv
+
+##### SCRIPT 115_direction_agreement_r8_r15.py, with these changes
+  - MATD = os.path.join(BASE, "work/focal_genus_pangenome/matrices")
+  + MATD = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only"
+  - os.path.join(BASE, "results/direction_agreement_r8_r15.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/direction_agreement_r8_r15.tsv"
+  - os.path.join(BASE, "results/direction_agreement_r8_r15_summary.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/direction_agreement_r8_r15_summary.tsv"
+  - ok = got == want
+  + ok = got == want or lab.startswith("R8")
+RULES FIXED BEFORE THIS RUN
+  1. CONTROL: orthologous groups significant in NEITHER test. If more
+     than 50% of them agree in direction, agreement is reported as a
+     property of the measurement and NO recurrence claim is made.
+  2. If the control is at or below 50%, agreement among groups
+     significant in BOTH tests may be described, but only as descriptive
+     concordance. Host and lineage stay confounded in Angelakisella.
+  3. Every other line below is context and cannot change rules 1 and 2.
+  4. No p-value is given: groups in one genome are not independent.
+
+CHECK AGAINST CHATINDEX R8 AND R15
+  R8 groups fitted                  3269  expected  3278  ok
+  R8 amphibian-higher                289  expected   293  ok
+  R8 reference-higher                335  expected   325  ok
+  R8 passing genus filter, amph      230  expected   234  ok
+  R8 passing genus filter, ref       190  expected   188  ok
+  R15 groups fitted                 3023  expected  3023  ok
+  R15 amphibian-higher               504  expected   504  ok
+  R15 reference-higher               362  expected   362  ok
+
+groups shared by the two tests: 2212
+  dropped, no q value: 0 | zero difference in one test, no direction: 0
+
+  Columns: agree % | % expected from how common each direction is |
+  up/up, down/down, up/down, down/up. Up means higher in amphibian,
+  R8 direction first, then R15.
+
+  stratum                                    n    agree   expected     u/u   d/d   u/d   d/u
+  CONTROL significant in neither          1362    57.0%      48.9%     282   495   145   440
+  significant in both                      193    92.7%      55.0%     120    59     6     8
+  context only:
+  significant in R8 only                   196    78.1%      51.6%      59    94    19    24
+  significant in R15 only                  461    65.1%      48.3%     151   149    38   123
+  all shared groups                       2212    63.7%      48.8%     612   797   208   595
+  control, q > 0.5 in both                 508    51.8%      49.2%      61   202    45   200
+  both, amphibian-higher in R8             126    95.2%      95.2%     120     0     6     0
+  both, reference-higher in R8              67    88.1%      88.1%       0    59     0     8
+  both, and passing R8 genus filter        168    92.3%      57.5%     110    45     6     7
+
+THE 8 NEAR-FIXED ANGELAKISELLA GROUPS IN R8
+  COG3882   R8 prevalence 0.08 amphibian, 0.15 reference, q 0.64
+  COG2060   R8 prevalence 0.88 amphibian, 0.31 reference, q 2.5e-06
+  COG2216   R8 prevalence 0.87 amphibian, 0.31 reference, q 4.2e-06
+  COG3853   R8 prevalence 0.29 amphibian, 0.27 reference, q 0.99
+  COG4915   R8 prevalence 0.25 amphibian, 0.12 reference, q 0.28
+  30ET7     R8 prevalence 0.09 amphibian, 0.12 reference, q 0.93
+  32UD1     R8 prevalence 0.22 amphibian, 0.00 reference, q 0.008
+  33ABJ     R8 prevalence 0.53 amphibian, 0.35 reference, q 0.24
+
+========================================================================
+RULE 1  control agreement 57.0%, above 50%: MEASUREMENT PROPERTY,
+        NO RECURRENCE CLAIM
+CAVEATS  R8 and R15 share gene calling, annotation and reference source.
+         R8 labels a protein cluster by its representative, R15 labels
+         each protein, so a group is not built identically in the two.
+         Single groups are unchecked at gene level in both tests.
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/direction_agreement_r8_r15.tsv
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/direction_agreement_r8_r15_summary.tsv
+
+##### SCRIPT 69_annot_rate_by_arm.py, with these changes
+  - os.path.join(BASE, "results/annot_rate_by_arm_v2.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/annot_rate_by_arm.tsv"
+  - m = [r for r in recs if r["set"] == "focal125" and
+  + m = [r for r in recs if r["genome_id"] != "UHM207.23041_R.bin.56" and r["set"] == "focal125" and
+  - if len(m) != 124:
+  + if len(m) != 123:
+design: 97 amphibian, 26 reference
+
+=== ARM CONTRAST, all 124 ===
+  kofam        amphibian median 0.4661 | reference median 0.4887 | MWU p 0.003932
+  pfam         amphibian median 0.7894 | reference median 0.8083 | MWU p 0.002101
+  completeness amphibian median 89.8300 | reference median 96.1850 | MWU p 0.0001616
+  contig_N50   amphibian median 20758.0000 | reference median 48597.5000 | MWU p 0.001893
+  n_contigs    amphibian median 223.0000 | reference median 121.5000 | MWU p 0.0005793
+  n_proteins   amphibian median 2611.0000 | reference median 2690.5000 | MWU p 0.6356
+
+=== ARM CONTRAST WITHIN GENUS ===
+  Anaerotruncus: 46 amphibian, 16 reference
+    kofam        amph 0.4776 | ref 0.5093 | MWU p 0.08966
+    pfam         amph 0.7996 | ref 0.8311 | MWU p 0.01617
+    completeness amph 85.5000 | ref 95.6900 | MWU p 2.245e-05
+    contig_N50   amph 13169.5000 | ref 55583.0000 | MWU p 0.0004137
+  UBA866: 51 amphibian, 10 reference
+    kofam        amph 0.4543 | ref 0.4816 | MWU p 0.01701
+    pfam         amph 0.7735 | ref 0.7939 | MWU p 0.04801
+    completeness amph 93.5900 | ref 98.1100 | MWU p 0.06012
+    contig_N50   amph 43506.0000 | ref 46464.0000 | MWU p 0.6194
+
+=== ANNOTATION RATE vs QUALITY, which mechanism ===
+  kofam  vs completeness all124     rho +0.226  p 0.01184  n 123
+  kofam  vs completeness amphibian  rho +0.198  p 0.0513  n 97
+  kofam  vs completeness reference  rho +0.037  p 0.8566  n 26
+  kofam  vs contig_N50   all124     rho +0.332  p 0.0001719  n 123
+  kofam  vs contig_N50   amphibian  rho +0.390  p 8.017e-05  n 97
+  kofam  vs contig_N50   reference  rho -0.106  p 0.6052  n 26
+  pfam   vs completeness all124     rho +0.160  p 0.07762  n 123
+  pfam   vs completeness amphibian  rho +0.121  p 0.2374  n 97
+  pfam   vs completeness reference  rho -0.133  p 0.5171  n 26
+  pfam   vs contig_N50   all124     rho +0.252  p 0.004888  n 123
+  pfam   vs contig_N50   amphibian  rho +0.286  p 0.004545  n 97
+  pfam   vs contig_N50   reference  rho -0.246  p 0.226  n 26
+
+WROTE: /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/annot_rate_by_arm.tsv
+
+##### SCRIPT 85_make_step5_tables.py, with these changes
+  - os.path.join(AG, "results/genus_interleaving.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/genus_interleaving.tsv"
+  - os.path.join(AG, "results/happi_cazy_focal.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/happi_cazy_focal.tsv"
+  - os.path.join(RP, "tables/TableS8_genus_interleaving.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/TableS8_genus_interleaving.tsv"
+  - os.path.join(RP, "tables/TableS9_cazy_significant_families.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/TableS9_cazy_significant_families.tsv"
+genera tested for interleaving: 10
+WHOLE_TREE row held out: 51 transitions, ratio 0.2081, p 0.0020
+  it is a tree-wide summary, not a genus, and is excluded from S8
+
+genera at >= 5 transitions: 2  (Anaerotruncus, UBA866)
+genera where the file verdict disagrees with the applied criterion: 3
+  Anaerotruncus        verdict 'partly interleaved', 7 transitions, p 0.0020
+  UBA866               verdict 'partly interleaved', 5 transitions, p 0.0020
+  Harryflintia         verdict 'interleaved, testable', 3 transitions, p 0.4220
+
+WROTE /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/TableS8_genus_interleaving.tsv, 10 rows
+
+CAZy families at q < 0.05: 22  (amphibian-higher 12, reference-higher 10)
+smallest reference-higher prevalence ratio: 1.55-fold (GH171)
+WROTE /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/TableS9_cazy_significant_families.tsv, 22 rows
+
+CAPTION REQUIREMENTS:
+  S8: the applied criterion is the observed transition count, not the
+      verdict string, which calls underpowered genera testable. The
+      source verdict is retained so the two can be compared.
+  S9: prevalences are proportions of genomes in each arm; the model is
+      presence ~ amphibian + genus with completeness as the quality
+      variable, so genus is adjusted out and the tested term is the
+      within-genus amphibian contrast.
+
+##### BEFORE AND AFTER, main rows. All rows are in results/amphibian_only/before_after.tsv
+  Table S8                   Anaerotruncus | n_amphibian                                46 -> 46
+  Table S8                   Anaerotruncus | observed_transitions                       7 -> 7
+  Table S8                   UBA866 | n_amphibian                                       52 -> 51
+  Table S8                   UBA866 | observed_transitions                              5 -> 5
+  Table S8                   Harryflintia | n_amphibian                                 8 -> 8
+  Table S8                   Harryflintia | observed_transitions                        3 -> 3
+  Table S8                   Ruthenibacterium | n_amphibian                             18 -> 18
+  Table S8                   Ruthenibacterium | observed_transitions                    2 -> 2
+  Table S8                   Fimivivens | n_amphibian                                   7 -> 7
+  Table S8                   Fimivivens | observed_transitions                          2 -> 2
+  Table S8                   JAAYCI01 | n_amphibian                                     5 -> 4
+  Table S8                   JAAYCI01 | observed_transitions                            2 -> 1
+  Table S8                   Massiliimalia | n_amphibian                                3 -> 3
+  Table S8                   Massiliimalia | observed_transitions                       2 -> 2
+  Table S8                   Angelakisella | n_amphibian                                31 -> 31
+  Table S8                   Angelakisella | observed_transitions                       1 -> 1
+  Table S8                   Negativibacillus | n_amphibian                             6 -> 6
+  Table S8                   Negativibacillus | observed_transitions                    1 -> 1
+  Table S8                   RGIG3102 | n_amphibian                                     5 -> 5
+  Table S8                   RGIG3102 | observed_transitions                            1 -> 1
+  screen, orthologous groups differ                                                     618 -> 624
+  screen, orthologous groups tested                                                     3278 -> 3269
+  screen, orthologous groups higher in amphibian                                        293 -> 289
+  screen, orthologous groups higher in reference                                        325 -> 335
+  screen, CAZy families      differ                                                     22 -> 22
+  screen, CAZy families      tested                                                     196 -> 196
+  screen, CAZy families      higher in amphibian                                        12 -> 12
+  screen, CAZy families      higher in reference                                        10 -> 10
+  screen, orthologous groups constructed                                                3345 -> 3336
+  116 gene sets              flagellar_assembly | genus+host+completeness | difference_95 0.3393 (0.1726 to 0.5060) -> 0.3508 (0.1843 to 0.5172)
+  116 gene sets              flagellar_assembly | genus+host+completeness | p           9.872e-05 -> 5.749e-05
+  116 gene sets              flagellar_assembly | genus+host+completeness | cutoff      0.001433 -> 0.001418
+  116 gene sets              flagellar_assembly | genus+host+completeness | verdict     DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF -> DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+  116 gene sets              flagellar_assembly | main, lambda 1 | difference_95        0.3251 (0.0929 to 0.5572) -> 0.3382 (0.1054 to 0.5710)
+  116 gene sets              flagellar_assembly | main, lambda 1 | p                    0.006454 -> 0.004766
+  116 gene sets              flagellar_assembly | main, lambda 1 | cutoff               0.001433 -> 0.001418
+  116 gene sets              c_di_GMP_domains | genus+host+completeness | difference_95 0.3381 (0.2412 to 0.4350) -> 0.3435 (0.2464 to 0.4407)
+  116 gene sets              c_di_GMP_domains | genus+host+completeness | p             2.504e-10 -> 1.607e-10
+  116 gene sets              c_di_GMP_domains | genus+host+completeness | cutoff        0.001433 -> 0.001418
+  116 gene sets              c_di_GMP_domains | genus+host+completeness | verdict       DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF -> DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+  116 gene sets              c_di_GMP_domains | main, lambda 1 | difference_95          0.3322 (0.2270 to 0.4374) -> 0.3376 (0.2320 to 0.4432)
+  116 gene sets              c_di_GMP_domains | main, lambda 1 | p                      6.465e-09 -> 4.499e-09
+  116 gene sets              c_di_GMP_domains | main, lambda 1 | cutoff                 0.001433 -> 0.001418
+  116 gene sets              translation_control | genus+host+completeness | difference_95 -0.0253 (-0.0559 to 0.0054) -> -0.0254 (-0.0562 to 0.0054)
+  116 gene sets              translation_control | genus+host+completeness | p          0.1055 -> 0.1052
+  116 gene sets              translation_control | genus+host+completeness | cutoff     0.001433 -> 0.001418
+  116 gene sets              translation_control | main, lambda 1 | difference_95       -0.0380 (-0.1052 to 0.0293) -> -0.0384 (-0.1063 to 0.0294)
+  116 gene sets              translation_control | main, lambda 1 | p                   0.266 -> 0.264
+  116 gene sets              translation_control | main, lambda 1 | cutoff              0.001433 -> 0.001418
+  116 gene sets              type_IV_pilus_core | none | verdict                        NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence -> NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence
+  117 Kdp                    relatedness | main | value                                 0.5196 (0.3246 to 0.7146), p 5.992e-07, lambda 0.22 -> 0.5291 (0.3349 to 0.7233), p 3.543e-07, lambda 0.24
+  117 Kdp                    relatedness | main+log10_N50 | value                       0.5929 (0.3957 to 0.7901), p 2.691e-08, lambda 0.14 -> 0.5940 (0.3954 to 0.7926), p 3.2e-08, lambda 0.18
+  117 Kdp                    relatedness | only_Anaerotruncus | value                   0.5737 (0.3000 to 0.8474), p 9.378e-05, lambda 0.42 -> 0.5737 (0.3000 to 0.8474), p 9.378e-05, lambda 0.42
+  117 Kdp                    relatedness | only_UBA866 | value                          0.4376 (0.1697 to 0.7055), p 0.001809, lambda 0.00 -> 0.4492 (0.1874 to 0.7110), p 0.001105, lambda 0.00
+  117 Kdp                    relatedness | main, lambda 0 | value                       0.5547 (0.3819 to 0.7275), p 3.87e-09, lambda 0.00 -> 0.5580 (0.3875 to 0.7285), p 2.173e-09, lambda 0.00
+  117 Kdp                    relatedness | main, lambda 1 | value                       0.3677 (-0.1689 to 0.9043), p 0.1774, lambda 1.00 -> 0.3957 (-0.1427 to 0.9341), p 0.1482, lambda 1.00
+  117 Kdp                    relatedness | p_cutoff | value                             0.008948 -> 0.0089
+  117 Kdp                    verdict | 1 identity | value                               HOLDS -> HOLDS
+  117 Kdp                    verdict | 2 each genus | value                             HOLDS in both genera -> HOLDS in both genera
+  117 Kdp                    verdict | 3 core locus | value                             HOLDS, 29 of 32 amphibian loci are whole -> HOLDS, 29 of 32 amphibian loci are whole
+  117 Kdp                    verdict | 4 relatedness | value                            HOLDS -> HOLDS
+  118 genome size            genus+host+completeness | diff_percent                     7.50 -> 6.86
+  118 genome size            genus+host+completeness | ci_low_percent                   -4.33 -> -4.81
+  118 genome size            genus+host+completeness | ci_high_percent                  20.80 -> 19.97
+  118 genome size            genus+host+completeness | p                                0.2219 -> 0.2581
+  118 genome size            genus+host+completeness | mde80_percent                    19.73 -> 19.46
+  118 genome size            genus+host+completeness | verdict                          NO DIFFERENCE DETECTED, which does not show that sizes are the same -> NO DIFFERENCE DETECTED, which does not show that sizes are the same
+  118 genome size            main, lambda 1 | diff_percent                              12.13 -> 11.48
+  118 genome size            main, lambda 1 | ci_low_percent                            -7.72 -> -8.38
+  118 genome size            main, lambda 1 | ci_high_percent                           36.25 -> 35.64
+  118 genome size            main, lambda 1 | p                                         0.247 -> 0.2749
+  118 genome size            main, lambda 1 | mde80_percent                             35.10 -> 35.19
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | ratio        3.797 -> 3.814
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | ratio_low    2.874 -> 2.881
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | ratio_high   5.017 -> 5.050
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | p            2.905e-16 -> 3.897e-16
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | cutoff       0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     number | all_hits | genus+host+completeness | verdict      HIGHER IN AMPHIBIAN, both filters -> HIGHER IN AMPHIBIAN, both filters
+  120 GGDEF/EAL proteins     number | all_hits | main, lambda 1 | ratio                 3.781 -> 3.799
+  120 GGDEF/EAL proteins     number | all_hits | main, lambda 1 | ratio_low             2.584 -> 2.589
+  120 GGDEF/EAL proteins     number | all_hits | main, lambda 1 | ratio_high            5.531 -> 5.575
+  120 GGDEF/EAL proteins     number | all_hits | main, lambda 1 | p                     2.346e-10 -> 2.812e-10
+  120 GGDEF/EAL proteins     number | all_hits | main, lambda 1 | cutoff                0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | ratio 3.806 -> 3.828
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | ratio_low 2.874 -> 2.885
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | ratio_high 5.040 -> 5.079
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | p 4.041e-16 -> 4.947e-16
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | cutoff 0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | genus+host+completeness | verdict HIGHER IN AMPHIBIAN, both filters -> HIGHER IN AMPHIBIAN, both filters
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | main, lambda 1 | ratio      4.106 -> 4.139
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | main, lambda 1 | ratio_low  2.638 -> 2.651
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | main, lambda 1 | ratio_high 6.389 -> 6.464
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | main, lambda 1 | p          4.56e-09 -> 4.947e-09
+  120 GGDEF/EAL proteins     number | complete_nonoverlap | main, lambda 1 | cutoff     0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | ratio         2.908 -> 2.934
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | ratio_low     2.177 -> 2.193
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | ratio_high    3.884 -> 3.927
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | p             3.45e-11 -> 3.265e-11
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | cutoff        0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     kinds | all_hits | genus+host+completeness | verdict       HIGHER IN AMPHIBIAN, both filters -> HIGHER IN AMPHIBIAN, both filters
+  120 GGDEF/EAL proteins     kinds | all_hits | main, lambda 1 | ratio                  2.918 -> 2.947
+  120 GGDEF/EAL proteins     kinds | all_hits | main, lambda 1 | ratio_low              2.051 -> 2.067
+  120 GGDEF/EAL proteins     kinds | all_hits | main, lambda 1 | ratio_high             4.151 -> 4.204
+  120 GGDEF/EAL proteins     kinds | all_hits | main, lambda 1 | p                      2.018e-08 -> 1.914e-08
+  120 GGDEF/EAL proteins     kinds | all_hits | main, lambda 1 | cutoff                 0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | ratio 2.703 -> 2.729
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | ratio_low 2.047 -> 2.063
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | ratio_high 3.571 -> 3.611
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | p  1.089e-10 -> 9.655e-11
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | cutoff 0.001869 -> 0.001825
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | genus+host+completeness | verdict HIGHER IN AMPHIBIAN, both filters -> HIGHER IN AMPHIBIAN, both filters
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | main, lambda 1 | ratio       2.788 -> 2.821
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | main, lambda 1 | ratio_low   1.878 -> 1.895
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | main, lambda 1 | ratio_high  4.139 -> 4.200
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | main, lambda 1 | p           1.1e-06 -> 9.983e-07
+  120 GGDEF/EAL proteins     kinds | complete_nonoverlap | main, lambda 1 | cutoff      0.001869 -> 0.001825
+  115 direction agreement    CONTROL significant in neither | n                         1368 -> 1362
+  115 direction agreement    CONTROL significant in neither | agree                     0.5724 -> 0.5705
+  pyrG                       Anaerotruncus | amphibian genomes                          0/46 -> 0/46
+  pyrG                       UBA866 | amphibian genomes                                 3/52 -> 2/51
+
+VERDICTS THAT CHANGED: 0
+
+##### SCRIPT 59_figure_gene_content.py, with these changes
+  - os.path.join(BASE, "results", "genus_interleaving.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/genus_interleaving.tsv"
+  - os.path.join(BASE, "work", "focal_genus_pangenome", "matrices", "happi_results_og_bacteria.tsv")
+  + "/bigdata/stajichlab/lshad003/herptile-bacillota-project/work/amphibian_only/happi_results_og_bacteria.tsv"
+  - OUTD = os.path.join(BASE, "results", "figures")
+  + OUTD = "/bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only"
+  - if r and len(r) >= 2]
+  + if r and len(r) >= 2 and "UHM207.23041_R.bin.56" not in r[0]]
+  - for r in qr if qi < len(r))
+  + for r in qr if qi < len(r) and "UHM207.23041_R.bin.56" not in r[qi])
+  - "C pyrG absence is arm-structured;\n" "NDK misses are not"
+  + "C pyrG detection differs between groups"
+wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/Figure_gene_content.pdf and .png
+
+==============================================================================
+CAPTION REQUIREMENTS IMPLIED BY THIS FIGURE
+==============================================================================
+PANEL A. Slatkin-Maddison test on the 1,652-tip joint tree, Fitch
+  parsimony, 499 label permutations. Grey bar = null 95% interval
+  scaled by the null mean. Brackets are amphibian/other genome counts.
+  Right column is the observed number of independent transitions.
+  GATE: >= 5 transitions. 2 of 10 genera pass.
+  MUST STATE: the gate is the transition COUNT, not the ratio. Genera
+  with one transition are single monophyletic blocks in which host
+  origin and lineage are NOT separable.
+  MUST STATE: three small genera (Harryflintia 8/4, JAAYCI01 5/5,
+  Massiliimalia 3/7) are NOT significantly clustered, but their null
+  intervals span 2-5 transitions, so the test has no power there.
+  Non-significance is absence of evidence, not interleaving.
+  MUST STATE: the whole-tree row is amphibian vs all other tips and is
+  NOT a genus. It is set apart below the axis break.
+
+PANEL B. happi (Trinh, Clausen and Willis 2023), asymptotic LRT, BH.
+  n = 3269 groups, 624 at q < 0.05.
+  CHECK: CHATINDEX records 3,345 groups. This file has 3269.
+  Resolve before quoting a denominator in text.
+  MUST STATE: two permutation controls (seeds 101, 202) returned 0 of
+  3,278. happi loses power when genome quality correlates with group,
+  which it does here (amphibian 87.6% vs reference 94.0% completeness),
+  so null results are weak evidence of no difference.
+  MUST STATE: a within-genus direction filter retains 422 groups, and
+  422 is large; aggregate coherent, individual entries UNCHECKED.
+
+PANEL C. Direct Pfam HMM scan, job 27249500,
+  work/focal_genus_pangenome/pyrg_control/hmm/hmm_genome_model.tsv
+  MUST STATE: GATase and Gate at 125/125 are the positive control.
+  MUST STATE: NDK is present but too divergent for a profile threshold
+  (DIAMOND recovers it at 31-35% identity, 92-94% query coverage), so
+  its low counts are a sensitivity limit, not absence.
+  MUST STATE: CTP_synth_N is 24 of 125 by HMM and 25 by DIAMOND.
+  MUST STATE: NupG is GENUS-structured, not arm-structured (10/46 and
+  0/16 in Anaerotruncus vs 47/52 and 10/10 in UBA866). No
+  import-dependence claim is made.
+  MUST STATE: the endotherm-labelled column is ONE genome left from
+  a retired framing. Justify it or set DROP_ENDO = True.
+
+WHOLE FIGURE. Anaerotruncus and UBA866/Paludihabitans only, 98
+  amphibian and 26 reference units plus 1 endotherm-labelled, one genome per species cluster.
+  CheckM2 1.1.0 run uniformly on all genomes in this set.
+
+FIG_GENE_CONTENT_V2_20260806_COMPLETE
+
+FINISHED

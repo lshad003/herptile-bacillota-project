@@ -1,0 +1,22 @@
+item	value
+commit	b77e9c45b6463507bc36ff8c3b21889472f610ea
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	4ce799947879637c0bb9b50a70f81cb726001efbfc5db2b786995409ebd42f0d
+command	scripts/120_cdg_protein_counts.py
+host	r29
+python	3.9.23
+numpy	1.26.4
+scipy	1.13.1
+dendropy	5.0.8
+sha256 domain screen genomes.tsv	7b5eefde6ccb18281bc8b6d310b996216189f2489596b22062e8d2ea2df432a6
+sha256 domain screen proteins.tsv	debfdaea2d6b21daf60d61095d74fbbadddd831d8ea01f2d23faebbafeef463f
+sha256 domain screen SUCCESS.txt	0a29ec42f9cbcf78db39a0b61ae470b73e3629b2ff12f4688ec19a4a275a684f
+sha256 within_genus_relatedness_scores.tsv	1a97192895d54bfb10f1116957f890a375d146263450567a22ba5d4ad077fc74
+sha256 figure_tree.nwk	4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+sha256 figure_tree_metadata_genus.tsv	4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+p_cutoff_number_and_kinds	0.0018692
+p_cutoff_variety	0.0030947
+verdict number	HIGHER IN AMPHIBIAN, both filters
+verdict kinds	HIGHER IN AMPHIBIAN, both filters
+verdict variety	CANNOT BE JUDGED, too few genomes inside the shared range of protein numbers
