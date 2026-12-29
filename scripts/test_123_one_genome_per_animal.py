@@ -36,6 +36,10 @@ class Animals(unittest.TestCase):
         a = m.assign_animals(self.names, {"EHM000001": "S1", "EHM000002": "S1"})
         self.assertEqual([a[n] for n in self.names], ["UHM1", "UHM1", "UHM10", "EHI:S1", "UHM1", "EHI:S1"])
 
+    def test_only_the_unknown_newt_is_left_out(self):
+        a = m.assign_animals(self.names, {"EHM000001": "S1"})
+        self.assertEqual([a[n] for n in self.names], ["UHM1", "UHM1", "UHM10", "EHI:S1", "UHM1", None])
+
     def test_unknown_newts_are_left_out(self):
         a = m.assign_animals(self.names, None)
         self.assertEqual(m.groups_of(self.u, a), [[0, 1], [5], [2]])
@@ -59,47 +63,99 @@ class Animals(unittest.TestCase):
         self.assertEqual((len(set(d)), sum(i in (0, 1, 2) for i in d)), (5, 2))
 
 
-class Samples(unittest.TestCase):
-    want = {"EHM000001", "EHM000002", "EHM000003"}
+class ReviewedMapping(unittest.TestCase):
+    want = {"EHM1", "EHM2", "EHM3"}
+    species = dict(EHM1="Newt a", EHM2="Newt a", EHM3="Newt b")
 
-    def table(self, text):
-        fh = tempfile.NamedTemporaryFile("w", suffix=".tsv", delete=False)
-        self.addCleanup(os.remove, fh.name)
-        with fh:
-            fh.write(text)
-        return fh.name
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        saved = m.EHI_MAP, m.s120.git
+        self.addCleanup(lambda: (setattr(m, "EHI_MAP", saved[0]), setattr(m.s120, "git", saved[1])))
+        m.EHI_MAP = os.path.join(self.tmp.name, "ehi_animals.tsv")
+        m.s120.git = lambda *a: m.EHI_MAP if a[0] == "ls-files" else ""       # committed and unchanged
 
-    def rows(self, head, *samples, sep="\t"):
-        return self.table("\n".join([sep.join(("genome_id", head))] + [
-            sep.join(("EHM00000%d" % (i + 1), s)) for i, s in enumerate(samples)]) + "\n")
+    def read(self, *animals, source="table x", genomes=("EHM1", "EHM2", "EHM3"), together=()):
+        with open(m.EHI_MAP, "w") as fh:
+            fh.write("genome\tanimal\tsource\n" + "".join(
+                "%s\t%s\t%s\n" % (g, a, source) for g, a in zip(genomes, animals)))
+        return quiet(m.read_map, self.want, self.species, together)
 
-    def test_found(self):
-        for sep in "\t,":
-            p = self.rows("sample_id", "A", "A", "B", sep=sep)
-            self.assertEqual(m.samples_in(p, self.want)[0][1], dict(EHM000001="A", EHM000002="A", EHM000003="B"))
-
-    def test_not_accepted(self):
-        for p in (self.rows("sample_id", "A", "", "B"), self.rows("sample_id", "A", "B"),
-                  self.rows("sample_id", "EHA01", "EHA01", "EHA02"), self.rows("assembly_id", "A", "A", "B")):
-            self.assertEqual(m.samples_in(p, self.want), [])
-
-    def test_column_that_splits_an_assembly_is_not_a_sample(self):
-        p = self.rows("sample_id", "A", "B", "C")
-        self.assertEqual(m.samples_in(p, self.want, [{"EHM000001", "EHM000002"}]), [])
-
-    def test_none_found_and_disagreement(self):
-        self.assertIsNone(quiet(m.find_samples, self.want, [])[0])
-        a, b = self.rows("sample_id", "A", "A", "B"), self.rows("individual", "x", "y", "y")
+    def refused(self, *args, **kw):
         with self.assertRaises(SystemExit):
-            quiet(m.find_samples, self.want, [a, b])
-        c = self.rows("individual", "x", "x", "y")      # other names, same grouping
-        self.assertEqual(quiet(m.find_samples, self.want, [a, c])[0]["EHM000003"], "B")
+            self.read(*args, **kw)
+
+    def test_no_file_means_left_out(self):
+        self.assertIsNone(m.read_map(self.want, self.species, ()))
+
+    def test_good_mapping(self):
+        self.assertEqual(self.read("EHI00012", "EHI00012", "EHI00044"),
+                         dict(EHM1="EHI00012", EHM2="EHI00012", EHM3="EHI00044"))
+
+    def test_not_known_is_left_out(self):
+        self.assertEqual(self.read("A7", "B2", "not_known"), dict(EHM1="A7", EHM2="B2"))
+
+    def test_unknown_for_every_genome_is_refused(self):
+        self.refused("unknown", "unknown", "unknown")
+
+    def test_placeholders_are_refused(self):
+        for x in ("", " ", "-", ".", "?", "0", "NA", "n/a", "NaN", "None", "null", "Unknown", "unknown_1", "UNK", "missing",
+                  "missing: not collected", "not applicable", "not collected", "Not provided", "unspecified", "TBD",
+                  "sample_unknown", "no sample"):
+            self.assertIsNotNone(m.problem(dict(EHM1="A7", EHM2="B2", EHM3=x), self.want, self.species, ()), x)
+            self.refused("A7", "B2", x)
+
+    def test_real_looking_ids_are_not_placeholders(self):
+        for x in ("EHI00012", "SAMEA1234", "12", "N1", "Nat3", "C10", "LH-04", "nullarbor7"):
+            self.assertIsNone(m.PLACEHOLDER.fullmatch(x), x)
+
+    def test_ambiguous_mappings_are_refused(self):
+        self.refused("A7", "B2", "B2")                                       # one animal, two host species
+        self.refused("A7", "B2", "C1", together=[{"EHM1", "EHM2"}])         # one assembly, two animals
+        self.refused("EHM1", "EHM2", "EHM3")
+        self.refused("Newt a", "Newt a", "Newt b")
+        self.refused("A7", "B2")                                             # a genome is missing
+        self.refused("A7", "B2", "C1", source="")
+        self.refused("A7", "B2", "C1", "C2", genomes=("EHM1", "EHM2", "EHM3", "EHM3"))
+
+    def test_uncommitted_file_is_refused(self):
+        m.s120.git = lambda *a: ""
+        self.refused("A7", "B2", "C1")
 
     def test_same_assembly(self):
         rows = [dict(genome="g__amphibian__EHM1", loci="EHA7_bin.1^_4:kdpA_1"),
                 dict(genome="g__amphibian__EHM2", loci="EHA7_bin.2^_4:kdpA_1"),
                 dict(genome="g__amphibian__EHM3", loci="-")]
         self.assertEqual(m.same_assembly(rows), [{"EHM1", "EHM2"}])
+
+
+class Listing(unittest.TestCase):
+    def test_lookup_by_genome_or_assembly(self):
+        assembly = dict(EHM1="EHA7", EHM2="EHA7", EHM3="EHA8")
+        self.assertEqual(m.codes(["EHM1", "EHA8"], assembly), {"EHM1"})      # the genome code comes first
+        self.assertEqual(m.codes(["EHA7", "x"], assembly), {"EHM1", "EHM2"})
+        self.assertEqual(m.codes(["EHM11", "EHA7"], assembly), set())
+        self.assertEqual(m.codes(["EHM1 EHM3"], assembly), set())
+
+    def test_listing_shows_problems_and_returns_nothing(self):
+        with tempfile.TemporaryDirectory() as top:
+            os.makedirs(top + "/other/scripts")
+            with open(top + "/other/scripts/" + m.RECOUNT, "w") as fh:
+                fh.write("animal = row['sample_id']\n")
+            with open(top + "/other/catalog.csv", "w") as fh:
+                fh.write("genome,sample_id,individual\nEHM1,unknown,A7\nEHM2,unknown,B2\nEHM3,unknown,C1\n")
+            saved = m.s120.BASE, m.CH3, m.EHI_LIST
+            m.s120.BASE, m.CH3, m.EHI_LIST = top, top + "/none", top + "/none.tsv"
+            out = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(out):
+                    got = m.listing({"EHM1", "EHM2", "EHM3"}, ReviewedMapping.species, ())
+            finally:
+                m.s120.BASE, m.CH3, m.EHI_LIST = saved
+            self.assertIsNone(got)
+            self.assertIn("placeholder instead of an ID: 'unknown'", out.getvalue())
+            self.assertIn("MEANING must be confirmed", out.getvalue())
+            self.assertIn("animal = row", out.getvalue())
 
 
 class Verdict(unittest.TestCase):
@@ -120,6 +176,10 @@ class Verdict(unittest.TestCase):
 
 
 class Models(unittest.TestCase):
+    def test_grid_is_the_one_of_script_120(self):
+        self.assertIs(m.GRID, m.s120.LAMBDAS)
+        self.assertEqual(len(m.GRID), 51)
+
     def test_draw_fit_equals_direct_fit(self):
         r = np.random.default_rng(3)
         root = r.standard_normal((40, 60))

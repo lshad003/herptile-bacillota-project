@@ -29,14 +29,21 @@ METHOD
 
 ANIMALS
   Wild catalog: the text before the first period of the genome ID (UHM207).
-  EHI newts: the EHI sample, read from a table on the cluster (see find_samples).
-  If no table gives a sample, the 16 newt genomes are LEFT OUT of every draw and
-  the output says so. They are never treated as 16 animals by assumption.
+  EHI newts: only from config/ehi_animals.tsv (genome, animal, source), a
+  mapping that was reviewed by a person and committed. The script never picks a
+  sample column by itself. Without that file the 16 newt genomes are LEFT OUT of
+  every draw and the output says so. A genome with animal "not_known" is left out
+  too. The file is refused if a genome is missing or repeated, if an ID is a
+  placeholder such as "unknown", if one animal has two host species, or if
+  genomes of one assembly have different animals.
 
-  --animals-only  prints the animals and stops. Compares nothing, writes nothing.
+  --animals-only  lists what the metadata on the cluster say about the 16 newt
+                  genomes, for that review, and stops. It also looks for the
+                  script that counted host animals for the Amphibiicola work and
+                  for the tables it reads. Compares nothing, writes nothing.
 
-Reads   results/amphibian_only/, ruminococcaceae-agent/work/rep_tree, and tables
-        in ch3-chitin-evolution and ruminococcaceae-agent/results
+Reads   results/amphibian_only/, config/ehi_animals.tsv if present, and
+        ruminococcaceae-agent/work/rep_tree
 Writes  herptile-bacillota-project/results/one_per_animal/
 Four processes, under 2 GB of memory. Submits nothing.
 """
@@ -67,7 +74,9 @@ OLD_KDP = os.path.join(IN, "kdp_focal_check_summary.tsv")
 OUTDIR = os.path.join(s120.REPO, "results/one_per_animal")
 CH3 = os.path.join(s120.BASE, "ch3-chitin-evolution")
 EHI_LIST = os.path.join(CH3, "data/ehi_amphibian_genome_list.tsv")
-SEARCH = (CH3, os.path.join(s120.ROOT, "results"))
+RECOUNT = "recount_host_animals_corrected_unit.py"     # the animal rule of the Amphibiicola work
+HOSTS = os.path.join(IN, "host_check.tsv")
+EHI_MAP = os.path.join(s120.REPO, "config/ehi_animals.tsv")
 
 CELLS = {("Anaerotruncus", "amphibian"): 46, ("Anaerotruncus", "reference"): 16,
          ("UBA866", "amphibian"): 51, ("UBA866", "reference"): 10}
@@ -83,7 +92,7 @@ POWER_PREF = {"cdg_set": (0.90, 0.35), "flagellar": (0.90, 0.35), "kdp": (0.87, 
 SET_BLOCKS = {"cdg_set": (0.0, 0.5), "flagellar": (0.0, 0.5), "kdp": (0.0, 1.0)}         # as in 116 and 117
 CALIBRATE, STEADY, LOW_POWER, MIN_CHANGES = 0.75, 0.90, 0.80, 5
 N_DRAWS, N_SIM = 100, 5000
-GRID = np.linspace(0.0, 1.0, 21)      # 0.05 steps, for draws and simulations alike
+GRID = s120.LAMBDAS                   # the grid of scripts 116, 117 and 120, steps of 0.02
 PROCESSES, SEED = 4, 20261230
 
 RULES = """RULES FIXED BEFORE THIS RUN
@@ -125,12 +134,15 @@ def is_ehi(name):
     return re.fullmatch(r"EHM\d+", genome_id(name)) is not None
 
 
-SAMPLE_COLUMNS = ("sample_id", "sample", "ehi_sample", "ehi_sample_id", "sample_name", "sample_code",
-                  "ehi_number", "ehi_id", "individual", "individual_id", "animal_id")    # not biosample: MAGs have their own
+PLACEHOLDER = re.compile(r"(|[\W_]*|0+|n/?a|nan|none|null|nil|tbd|test|unk|unknown.*|unspecified.*|undetermined|"
+                         r"missing.*|blank|empty|other|not[ _-]?(known|applicable|available|provided|collected|"
+                         r"recorded|determined).*|no[ _-]?(data|sample|id).*|(sample|animal|individual|specimen)?[ _-]?"
+                         r"(unknown|na|id))", re.I)
+NOT_KNOWN = "not_known"
 
 
 def same_assembly(rows):
-    """Pairs of EHI genomes binned from one assembly, from the contig names of script 117."""
+    """Groups of EHI genomes binned from one assembly, from the contig names of script 117."""
     of = defaultdict(set)
     for r in rows:
         for a in set(re.findall(r"EHA\d+", r["loci"])):
@@ -138,77 +150,146 @@ def same_assembly(rows):
     return [v for v in of.values() if len(v) > 1]
 
 
-def samples_in(path, wanted, together=()):
-    """(column, genome -> sample) for every sample column of one table that names all
-    wanted genomes. A blank, a genome with two samples, a column that only repeats
-    genome or assembly codes, or one that splits genomes of the same assembly
-    (`together`) does not count."""
-    out = []
+def problem(mapping, wanted, species, together):
+    """Why genome -> animal cannot be right, or None."""
+    if set(mapping) != set(wanted):
+        return "gives an ID for %d of %d genomes" % (len(set(mapping) & set(wanted)), len(wanted))
+    known = {g: a for g, a in mapping.items() if a != NOT_KNOWN}
+    bad = sorted(set(a for a in known.values() if PLACEHOLDER.fullmatch(a.strip())))
+    if bad:
+        return "placeholder instead of an ID: '%s'" % bad[0]
+    if any(re.match(r"(EHM|EHA)\d", a) for a in known.values()):
+        return "repeats genome or assembly codes"
+    hosts = defaultdict(set)
+    for g, a in known.items():
+        hosts[a].add(species[g])
+    two = sorted(a for a, v in hosts.items() if len(v) > 1)
+    if two:
+        return "'%s' would be one animal of two host species" % two[0]
+    if {a.lower() for a in known.values()} & {v.lower() for v in species.values()}:
+        return "holds host species, not animals"
+    if any(len({mapping[g] for g in group}) > 1 for group in together):
+        return "splits genomes of one assembly"
+    return None
+
+
+def read_map(wanted, species, together):
+    """genome -> animal from the reviewed file (None if there is no file)."""
+    if not os.path.exists(EHI_MAP):
+        return None
+    if s120.git("ls-files", "--", EHI_MAP) == "" or s120.git("status", "--porcelain", "--", EHI_MAP) != "":
+        die("config/ehi_animals.tsv is not the committed version")
+    rows = read_tsv(EHI_MAP)
+    s120.need_columns(rows, EHI_MAP, ("genome", "animal", "source"))
+    mapping = {r["genome"]: r["animal"].strip() for r in rows}
+    if len(mapping) != len(rows):
+        die("a genome is listed twice in config/ehi_animals.tsv")
+    if any(not r["source"].strip() for r in rows):
+        die("a row of config/ehi_animals.tsv has no source")
+    why = problem(mapping, wanted, species, together)
+    if why:
+        die("config/ehi_animals.tsv " + why)
+    return {g: a for g, a in mapping.items() if a != NOT_KNOWN}
+
+
+# --- the listing for the review. Nothing below is used by the tests
+def codes(row, assembly):
+    """The wanted genome(s) that a table row is about, by genome code, else by assembly code."""
+    text = " ".join(row)
+    found = set(re.findall(r"(?<![A-Za-z0-9])EHM\d+(?!\d)", text))
+    if found:
+        return found & set(assembly) if len(found) == 1 else set()
+    of = set(re.findall(r"(?<![A-Za-z0-9])EHA\d+(?!\d)", text))
+    return {g for g, a in assembly.items() if a in of} if len(of) == 1 else set()
+
+
+def look_up(path, assembly):
+    """header and genome -> list of rows, for the wanted genomes in one table."""
     with open(path, newline="", errors="replace") as fh:
         first = fh.readline()
         sep = "\t" if "\t" in first else ","
         head = [h.strip().strip('"') for h in first.rstrip("\r\n").split(sep)]
-        cols = [i for i, h in enumerate(head) if re.sub(r"[^a-z]+", "_", h.lower()) in SAMPLE_COLUMNS]
-        if not cols:
-            return out
-        got = {i: defaultdict(set) for i in cols}
-        for row in csv.reader(fh, delimiter=sep):
-            found = {m for v in row for m in re.findall(r"(?<![A-Za-z0-9])EHM\d+(?!\d)", v)} & wanted
-            if len(found) == 1:
-                for i in cols:
-                    got[i][next(iter(found))].add(row[i].strip() if i < len(row) else "")
-    for i in cols:
-        one = {g: next(iter(v)) for g, v in got[i].items() if len(v) == 1}
-        if set(one) == wanted and all(v and v.upper() not in ("NA", "NAN", "NONE") for v in one.values()) \
-                and not any(re.match(r"(EHM|EHA)\d", v) for v in one.values()) \
-                and all(len({one[g] for g in group}) == 1 for group in together):
-            out.append((head[i], one))
-    return out
+        got = defaultdict(list)
+        for line in fh:
+            if "EHM" in line or "EHA" in line:
+                row = [v.strip().strip('"') for v in next(csv.reader([line.rstrip("\r\n")], delimiter=sep))]
+                for g in codes(row, assembly):
+                    got[g].append(row)
+    return head, got
 
 
-def tables():
-    seen = [EHI_LIST] if os.path.isfile(EHI_LIST) else []
-    for top in SEARCH:
-        for folder, sub, files in os.walk(top):
-            sub[:] = [] if folder[len(top):].count(os.sep) >= 3 else sorted(
-                d for d in sub if not d.startswith(".") and d not in ("mags", "work", "node_modules"))
-            for f in sorted(files):
-                p = os.path.join(folder, f)
-                if f.lower().endswith((".tsv", ".csv", ".txt")) and p not in seen \
-                        and os.path.isfile(p) and os.path.getsize(p) < 3e8:
-                    seen.append(p)
-    return seen
+def files_below(top, depth, wanted):
+    for folder, sub, files in os.walk(top):
+        sub[:] = [] if folder[len(top):].count(os.sep) >= depth else sorted(
+            d for d in sub if not d.startswith(".") and d not in ("condaenvs", "mags", "node_modules", "__pycache__"))
+        for f in sorted(files):
+            if wanted(f):
+                yield os.path.join(folder, f)
 
 
-def grouping(mapping):
-    """The genomes that share a sample, whatever the samples are called."""
-    groups = defaultdict(set)
-    for g, s in mapping.items():
-        groups[s].add(g)
-    return frozenset(frozenset(v) for v in groups.values())
+def is_table(name):
+    return name.lower().endswith((".tsv", ".csv"))
 
 
-def find_samples(wanted, paths, together=()):
-    """genome -> EHI sample and the source, or (None, reason). Stops if two tables
-    group the genomes differently, because then the animal is not known."""
-    hits = []
-    for p in paths:
-        try:
-            hits += [(p, c, m) for c, m in samples_in(p, wanted, together)]
-        except (OSError, csv.Error) as err:
-            print("  not read: %s (%s)" % (p, err))
-    for p, c, m in hits:
-        print("  sample table: %s, column %s, %d samples for %d genomes" % (p, c, len(set(m.values())), len(m)))
-    if not hits:
-        return None, "no table with a sample for all %d EHI genomes among %d tables" % (len(wanted), len(paths))
-    if len({grouping(m) for _, _, m in hits}) > 1:
-        die("the tables above group the EHI genomes into samples differently. The right column must be chosen first")
-    return hits[0][2], "%s, column %s" % hits[0][:2]
+def listing(wanted, species, together):
+    """Prints every ID-like column that the metadata give for the EHI genomes."""
+    print("\nMETADATA ON THE CLUSTER, for review. Nothing here is accepted automatically.")
+    tops = [CH3]
+    for p in files_below(s120.BASE, 3, lambda f: f == RECOUNT):
+        project = os.path.dirname(os.path.dirname(p))
+        print("\n  Animal rule of the Amphibiicola work: " + p)
+        with open(p, errors="replace") as fh:
+            for i, line in enumerate(fh, 1):
+                if re.search(r"sample_id|animal|\.tsv|\.csv", line):
+                    print("    %4d  %s" % (i, line.rstrip()[:150]))
+        if project not in tops:
+            tops.append(project)
+    if len(tops) == 1 and not os.path.isdir(CH3):
+        print("  neither %s nor %s was found" % (CH3, RECOUNT))
+    assembly = {g: "" for g in wanted}
+    if os.path.isfile(EHI_LIST):
+        assembly.update({r["genome_id"].strip(): r["assembly_id"].strip() for r in read_tsv(EHI_LIST)
+                         if r["genome_id"].strip() in wanted})
+    print("\n  genome      assembly    host species")
+    for g in sorted(wanted):
+        print("  %-11s %-11s %s" % (g, assembly[g] or "not found", species[g]))
+    shown = {}
+    for top in tops:
+        for path in files_below(top, 4, is_table):
+            try:
+                if os.path.getsize(path) > 3e8:
+                    print("  not read, over 300 MB: " + path)
+                    continue
+                head, got = look_up(path, assembly)
+            except (OSError, csv.Error, StopIteration) as err:
+                print("  not read: %s (%s)" % (path, err))
+                continue
+            if not got:
+                continue
+            print("\n  TABLE %s, %d of %d genomes\n    columns: %s" % (path, len(got), len(wanted), ", ".join(head)[:600]))
+            for i, name in enumerate(head):
+                if not re.search(r"sample|animal|individual|specimen|subject|ehi|host_id|capture", name, re.I):
+                    continue
+                values = {g: {r[i] if i < len(r) else "" for r in rows} for g, rows in got.items()}
+                if any(len(v) > 1 for v in values.values()):
+                    print("    %-24s several IDs for one genome" % name)
+                    continue
+                mapping = {g: next(iter(v)) for g, v in values.items()}
+                why = problem(mapping, wanted, species, together)
+                key = tuple(sorted(mapping.items()))
+                print("    %-24s %d different IDs%s%s" % (name, len(set(mapping.values())),
+                      ". Problem: " + why if why else ". No problem found, its MEANING must be confirmed",
+                      ". Same values as column %s above" % shown[key] if key in shown else ""))
+                if key not in shown:
+                    shown[key] = "%s of %s" % (name, os.path.basename(path))
+                    for g, v in key:
+                        print("      %-11s %s" % (g, v[:80]))
 
 
 def assign_animals(names, samples):
     """name -> animal, or None for a genome that is left out."""
-    return {n: ("EHI:" + samples[genome_id(n)] if samples else None) if is_ehi(n)
+    samples = samples or {}
+    return {n: ("EHI:" + samples[genome_id(n)] if genome_id(n) in samples else None) if is_ehi(n)
             else genome_id(n).split(".")[0] for n in names}
 
 
@@ -477,13 +558,15 @@ def main():
     print(__doc__)
     print(RULES)
     only = "--animals-only" in sys.argv[1:]
-    inputs = {os.path.basename(p): [p] for p in (COUNTS, SCORES, KDP, OLD_COUNTS, OLD_SETS, OLD_KDP, s120.TREE,
-                                                 s120.TMETA, SOURCE)}
+    inputs = {os.path.basename(p): [p] for p in (COUNTS, SCORES, KDP, OLD_COUNTS, OLD_SETS, OLD_KDP, HOSTS,
+                                                 s120.TREE, s120.TMETA, SOURCE)}
     for v in inputs.values():
         if not os.path.isfile(v[0]):
             die("missing input " + v[0])
     if os.path.exists(OUTDIR) and not only:
         die("output exists, refusing to overwrite " + OUTDIR)
+    if os.path.isfile(EHI_MAP):
+        inputs["ehi_animals.tsv"] = [EHI_MAP]
     s120.__file__ = os.path.abspath(__file__)            # provenance then records this script
     if s120.git("status", "--porcelain", "--", SOURCE):
         die("script 120, whose functions are used, is not the committed version")
@@ -498,17 +581,24 @@ def main():
         len(wild), len(set(wild)), max(Counter(wild).values())))
     if (len(wild), len(set(wild)), len(ehi)) != (WILD, WILD_ANIMALS, N_EHI):
         die("expected %d wild genomes from %d animals and %d EHI genomes" % (WILD, WILD_ANIMALS, N_EHI))
-    samples, source = find_samples(ehi, tables(), same_assembly(read_tsv(KDP)))
-    print("  EHI newts: " + (source if samples else "LEFT OUT of every draw, " + source))
+    species = {r["genome"]: r["host_species"] for r in read_tsv(HOSTS) if r["genome"] in ehi}
+    if set(species) != ehi:
+        die("an EHI genome has no host species in host_check.tsv")
+    together = same_assembly(read_tsv(KDP))
+    samples = read_map(ehi, species, together)
+    source = "no reviewed mapping, all %d LEFT OUT of every draw" % N_EHI if samples is None else \
+        "reviewed mapping config/ehi_animals.tsv, %d genomes from %d animals, %d LEFT OUT" % (
+            len(samples), len(set(samples.values())), N_EHI - len(samples))
+    print("  EHI newts: " + source)
+    for g in sorted(samples or ()):
+        print("    %s  %s" % (g, samples[g]))
     animal = assign_animals(amph, samples)
-    if samples:
-        for g, s in sorted(samples.items()):
-            print("    %s  %s" % (g, s))
     groups = groups_of(units, animal)
     for g in GENERA:
         size = [len(v) for v in groups if units[v[0]]["genus"] == g]
         print("  %-14s %d amphibian genomes from %d animals" % (g, sum(size), len(size)))
     if only:
+        listing(ehi, species, together)
         print("\nANIMALS ONLY, nothing was compared or written")
         return
 
@@ -605,7 +695,7 @@ def main():
           [(u["genome"], u["genus"], animal[u["genome"]] or "not known, left out", sum(i in d for d in map(set, draws)))
            for i, u in enumerate(units) if u["group"] == "amphibian"])
     write("provenance.tsv", ("item", "value"),
-          prov + [("ehi_sample_source", source), ("draws", N_DRAWS), ("seed", SEED)]
+          prov + [("ehi_animals", source), ("draws", N_DRAWS), ("seed", SEED)]
           + [("host changes %s, median and range" % g, "%g, %d to %d" % (np.median(v), min(v), max(v)))
              for g, v in changes.items()]
           + [("%s %s" % (n, q), "%.4g" % d[q]) for n, d in (("cutoff", cut), ("worst false positive", worst),
@@ -616,4 +706,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-# ONE_GENOME_PER_ANIMAL_V1_20261229
+# ONE_GENOME_PER_ANIMAL_V2_20261229
