@@ -1,0 +1,47 @@
+item	value
+commit	40f52c02c1e1c7403e3d2772d7cda363dec59f5e
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	199eda58fcd021125f469e624af03d474f768665524a4b4d0781843b220ea98c
+command	scripts/123_one_genome_per_animal.py
+host	r42
+python	3.9.23
+numpy	1.26.4
+scipy	1.13.1
+dendropy	5.0.8
+sha256 cdg_protein_counts_genomes.tsv	ca52f03f51750c3cbe49b3c4989f3886657b55e13baecf45b1d10c2c2178cc33
+sha256 within_genus_relatedness_scores.tsv	67d1218c95d298419ae931ae6d5e107a1231046b5915d512fd9f81655d4fe339
+sha256 kdp_focal_check.tsv	fc80763b1ff7a023e0d1310575f8ac9c49b2bc41d5d70fc0e23822e5a83c3e57
+sha256 cdg_protein_counts.tsv	583cf90a50311c08464a5f09ac6ff798a39c252f5187adedff9934b734bb3e9b
+sha256 within_genus_relatedness.tsv	c72245a8422b6c202e24fe20410536cd266b6a5d0d74a1e88543fc6dfd51c34e
+sha256 kdp_focal_check_summary.tsv	fb4ee7065895fece28beb134b7b3315cdebc2813aeeb5048c4e634e8324c8d8a
+sha256 host_check.tsv	24d8c8b5f2535b2c46aa2b998f460d8f7008f4e69e0ad865135c974172ef52af
+sha256 figure_tree.nwk	4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+sha256 figure_tree_metadata_genus.tsv	4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+sha256 120_cdg_protein_counts.py	4ce799947879637c0bb9b50a70f81cb726001efbfc5db2b786995409ebd42f0d
+sha256 ehi_animals.tsv	f044a858812fd6c90d3e8b292f3e6521f076826cb7262d39740fad88896bc934
+ehi_animals	reviewed mapping config/ehi_animals.tsv, 16 genomes from 15 animals, 0 LEFT OUT
+draws	100
+seed	20261230
+host changes Anaerotruncus, median and range	6, 5 to 7
+host changes UBA866, median and range	5, 3 to 5
+cutoff number	0.006792
+cutoff kinds	0.006792
+cutoff cdg_set	0.005162
+cutoff flagellar	0.004606
+cutoff kdp	0.02985
+worst false positive number	0.0142
+worst false positive kinds	0.0142
+worst false positive cdg_set	0.0108
+worst false positive flagellar	0.0102
+worst false positive kdp	0.0412
+lowest power number	0.9232
+lowest power kinds	0.9232
+lowest power cdg_set	0.0752
+lowest power flagellar	0.1192
+lowest power kdp	0.084
+verdict number	HOLDS WITH ONE GENOME PER ANIMAL
+verdict kinds	HOLDS WITH ONE GENOME PER ANIMAL
+verdict cdg_set	HOLDS WITH ONE GENOME PER ANIMAL
+verdict flagellar	HOLDS WITH ONE GENOME PER ANIMAL; VARIES WITH THE GENOMES DRAWN
+verdict kdp	HOLDS WITH ONE GENOME PER ANIMAL
