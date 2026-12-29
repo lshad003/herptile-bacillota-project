@@ -10,3 +10,8 @@
 | `direction_agreement_r8_r15.log`, `within_genus_relatedness.log`, `kdp_focal_check.log`, `genome_size_within_genus.log`, `cdg_protein_counts.log` | **Superseded.** First run, with one lizard genome counted as amphibian |
 
 Do not quote numbers from the superseded logs. See `results/README.md`.
+
+Script 123 ran at commit 40f52c0, and `results/one_per_animal/provenance.tsv` records the
+checksum of that version. Afterwards only the wording of comments and printed
+text in the script changed, not its logic, and one line of
+`one_genome_per_animal.log` was edited to match.

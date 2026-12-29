@@ -39,7 +39,7 @@ ANIMALS
 
   --animals-only  lists what the metadata on the cluster say about the 16 newt
                   genomes, for that review, and stops. It also looks for the
-                  script that counted host animals for the Amphibiicola work and
+                  script of an earlier host-animal count and
                   for the tables it reads. Compares nothing, writes nothing.
 
 Reads   results/amphibian_only/, config/ehi_animals.tsv if present, and
@@ -74,7 +74,7 @@ OLD_KDP = os.path.join(IN, "kdp_focal_check_summary.tsv")
 OUTDIR = os.path.join(s120.REPO, "results/one_per_animal")
 CH3 = os.path.join(s120.BASE, "ch3-chitin-evolution")
 EHI_LIST = os.path.join(CH3, "data/ehi_amphibian_genome_list.tsv")
-RECOUNT = "recount_host_animals_corrected_unit.py"     # the animal rule of the Amphibiicola work
+RECOUNT = "recount_host_animals_corrected_unit.py"     # the animal rule of an earlier host-animal count
 HOSTS = os.path.join(IN, "host_check.tsv")
 EHI_MAP = os.path.join(s120.REPO, "config/ehi_animals.tsv")
 
@@ -237,7 +237,7 @@ def listing(wanted, species, together):
     tops = [CH3]
     for p in files_below(s120.BASE, 3, lambda f: f == RECOUNT):
         project = os.path.dirname(os.path.dirname(p))
-        print("\n  Animal rule of the Amphibiicola work: " + p)
+        print("\n  Animal rule of an earlier host-animal count: " + p)
         with open(p, errors="replace") as fh:
             for i, line in enumerate(fh, 1):
                 if re.search(r"sample_id|animal|\.tsv|\.csv", line):

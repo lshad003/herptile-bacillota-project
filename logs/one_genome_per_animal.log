@@ -43,7 +43,7 @@ ANIMALS
 
   --animals-only  lists what the metadata on the cluster say about the 16 newt
                   genomes, for that review, and stops. It also looks for the
-                  script that counted host animals for the Amphibiicola work and
+                  script of an earlier host-animal count and
                   for the tables it reads. Compares nothing, writes nothing.
 
 Reads   results/amphibian_only/, config/ehi_animals.tsv if present, and
