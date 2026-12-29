@@ -375,11 +375,14 @@ within each genus, 100 times. The animals of the 16 EHI newt genomes (15) are in
 | Domain combinations, ratio of count + 1 | 2.93 | 2.67 | 100% |
 | GGDEF/EAL gene set, points | 34.4 | 33.2 | 100% |
 | Flagellar gene set, points | 35.1 | 30.3 | 65% |
-| KdpABC genes, points | 52.9 | 46.8 | 100% |
+| KdpABC genes, points | 52.9 | 46.7 | 100% |
 
 All five meet the rule. The flagellar result varies with the genomes drawn, and
-draws of the same size that ignore animal vary as much (64%). The flagellar and
-KdpABC results do not meet the cutoff with lambda fixed at 1.
+draws of the same size that ignore animal vary about as much (64%). With one
+genome per animal across both genera (34 amphibian genomes), the flagellar result
+misses the cutoff (35% of draws) and the other four meet it in every draw. The
+flagellar association is therefore treated as secondary. The flagellar and KdpABC
+results do not meet the cutoff with lambda fixed at 1.
 
 | File | Purpose |
 |---|---|
