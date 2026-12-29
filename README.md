@@ -363,6 +363,13 @@ from the first run. The current values are 97 amphibian genomes, 0 of 3,269 in
 both permutations, 420 groups passing the within-genus filter and 4 amphibian
 genomes in JAAYCI01.
 
+**One genome per animal, prepared and not run.** The 81 wild genomes in these
+comparisons came from 19 animals, and the models do not include animal.
+`scripts/123_one_genome_per_animal.py` repeats the tree-based tests of scripts
+116, 117 and 120 with one genome drawn per animal within each genus, 100 times,
+and fixes its decision rule in advance. Its tests are in
+`scripts/test_123_one_genome_per_animal.py`. There are no results yet.
+
 Output: `results/amphibian_only/`, `figures/Figure_gene_content.pdf`,
 `figures/Figure_cdg_counts.pdf`, `tables/TableS8`, `tables/TableS9`. The first
 versions are in `figures/with_lizard_genome/` and `tables/with_lizard_genome/`.
