@@ -23,3 +23,7 @@ Script 123 ran at commit 40f52c0, and `one_per_animal/provenance.tsv` records th
 checksum of that version. Afterwards only the wording of comments and printed
 text in the script changed, not its logic, and one line of
 `logs/one_genome_per_animal.log` was edited to match.
+
+Figure S3 (`figures/Figure_cazy_tree_heatmap.pdf`) was not redrawn and still
+shows the lizard genome as one row. `config/ehi_animals.tsv` lists the animal of
+each EHI newt genome used by script 123.
