@@ -363,13 +363,28 @@ from the first run. The current values are 97 amphibian genomes, 0 of 3,269 in
 both permutations, 420 groups passing the within-genus filter and 4 amphibian
 genomes in JAAYCI01.
 
-**One genome per animal, prepared and not run.** The 81 wild genomes in these
-comparisons came from 19 animals, and the models do not include animal.
-`scripts/123_one_genome_per_animal.py` repeats the tree-based tests of scripts
-116, 117 and 120 with one genome drawn per animal within each genus, 100 times,
-and fixes its decision rule in advance. Its tests are in
-`scripts/test_123_one_genome_per_animal.py`. The animals of the 16 EHI newt
-genomes come only from `config/ehi_animals.tsv` (15 animals, EHI sample IDs). There are no results yet.
+**One genome per animal.** The 81 wild genomes in these comparisons came from 19
+animals, and the models do not include animal. Script 123 repeats the tree-based
+tests of scripts 116, 117 and 120 with one amphibian genome drawn per animal
+within each genus, 100 times. The animals of the 16 EHI newt genomes (15) are in
+`config/ehi_animals.tsv`. The decision rule was fixed before the run.
+
+| Outcome | All genomes | One per animal, median | Draws below the cutoff |
+|---|---|---|---|
+| GGDEF/EAL proteins, ratio of count + 1 | 3.81 | 3.43 | 100% |
+| Domain combinations, ratio of count + 1 | 2.93 | 2.67 | 100% |
+| GGDEF/EAL gene set, points | 34.4 | 33.2 | 100% |
+| Flagellar gene set, points | 35.1 | 30.3 | 65% |
+| KdpABC genes, points | 52.9 | 46.8 | 100% |
+
+All five meet the rule. The flagellar result varies with the genomes drawn, and
+draws of the same size that ignore animal vary as much (64%). The flagellar and
+KdpABC results do not meet the cutoff with lambda fixed at 1.
+
+| File | Purpose |
+|---|---|
+| `scripts/123_one_genome_per_animal.py` | Tests with one genome per animal, output in `results/one_per_animal/` |
+| `scripts/test_123_one_genome_per_animal.py` | Unit tests for the script above |
 
 Output: `results/amphibian_only/`, `figures/Figure_gene_content.pdf`,
 `figures/Figure_cdg_counts.pdf`, `tables/TableS8`, `tables/TableS9`. The first
