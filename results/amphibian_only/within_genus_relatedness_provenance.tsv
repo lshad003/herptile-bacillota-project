@@ -1,0 +1,25 @@
+item	value
+commit	f6eaf28abb247ce8d1d328917f293ca78204775c
+branch	claude/project-thread-gfjehy
+script_differs_from_commit	no
+script_sha256	e6c331775fdc0b0c3062b241eb6f13a41e067ca1c2d9ae757b945c5abffa8d95
+command	/bigdata/stajichlab/lshad003/herptile-bacillota-project/scripts/121_amphibian_only_rerun.py --part 116_within_genus_relatedness.py
+host	r44
+python	3.9.23
+numpy	1.26.4
+scipy	1.13.1
+dendropy	5.0.8
+sha256 presence_og_bacteria.tsv	16090f8dd0d68da184327e4fcde30fdc8c2c06a6efa5277418d437a366ca757c
+sha256 unit_metadata.tsv	26718bbf1bd862373d8b931b514ae241edff185ba0c14a38c2ebc4f0eb3e5ea0
+sha256 cluster_to_og.tsv	576eccbd687997102f66a65ee3b112a29ce82f7fcd95cc506a403070ad466999
+sha256 focal.emapper.annotations	465793debc5af6074d5f5c262a1d7b8b4e262039104ddbba7be27e5473824eb1
+sha256 clu_covmode1_cluster.tsv	d537470b9f27c25b43b032ab38d463df731f6451ed573d30d5fbb1cdc91182b6
+sha256 cazy_targets.tsv	dda3d3515004155a336c95505b486e656f25b5d3803c796e87492bb33c500fb5
+sha256 focal kofam files, by name	ce6582c87314045b148de220490b4f776165bacbdf83f7c991876264efacf0f1
+sha256 focal pfam files, by name	641bef9843ccd353cbf9de2fbc387c65a0542e8a547bc18d66cb90ab725836f4
+sha256 figure_tree.nwk	4322c5be75a32cc0cc634f2f5647d0c5b3c70f0ab436f6659c0d772c88ac2cc9
+sha256 figure_tree_metadata_genus.tsv	4a9b2225dde8f09bb35a1a533d7c6ec03d01825ac7e24bebe545c9e852eebb04
+sha256 125 genome fastas, by name	49326dd652128902f619e6acf83592b3195912f2595d336e8cdceb9eecb4d210
+p_cutoff	0.0014176
+p_cutoff_strict	0.00070499
+post_hoc_candidate	COG2804 post hoc candidate (pilB, added as a candidate after its host difference was known), decision AMBIGUOUS

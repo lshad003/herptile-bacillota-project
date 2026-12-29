@@ -1,0 +1,23 @@
+set	n_ogs	model	role	host_diff	se	df	p	cutoff	lambda	mde80	verdict
+flagellar_assembly	22	genus+host+completeness	decision	0.35077	0.08406	119	5.749e-05	0.001418	0.88	0.3457	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+flagellar_assembly	22	main+log10_N50	fragmentation flag	0.34983	0.08730	118	0.0001079	0.001418	0.88	0.3590	
+flagellar_assembly	22	only_Anaerotruncus	context, sign used	0.46546	0.11977	59	0.0002603	0.001418	0.76	0.5026	
+flagellar_assembly	22	only_UBA866	context, sign used	0.19989	0.10448	58	0.06066	0.001418	0.94	0.4388	
+flagellar_assembly	22	main, lambda 0	used in rule 2	0.38669	0.06754	119	7.872e-08	0.001418	0.00	0.2777	
+flagellar_assembly	22	main, lambda 1	context	0.33819	0.11757	119	0.004766	0.001418	1.00	0.4835	
+flagellar_assembly	22	main, gut references only	context	0.42623	0.09712	117	2.512e-05	0.001418	0.88	0.3995	
+c_di_GMP_domains	6	genus+host+completeness	decision	0.34354	0.04906	119	1.607e-10	0.001418	0.98	0.2017	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF
+c_di_GMP_domains	6	main+log10_N50	fragmentation flag	0.35424	0.05004	118	1.12e-10	0.001418	0.98	0.2058	
+c_di_GMP_domains	6	only_Anaerotruncus	context, sign used	0.39277	0.07032	59	6.235e-07	0.001418	1.00	0.2951	
+c_di_GMP_domains	6	only_UBA866	context, sign used	0.29062	0.07238	58	0.0001727	0.001418	0.98	0.3040	
+c_di_GMP_domains	6	main, lambda 0	used in rule 2	0.43662	0.04023	119	1.694e-19	0.001418	0.00	0.1654	
+c_di_GMP_domains	6	main, lambda 1	context	0.33761	0.05333	119	4.499e-09	0.001418	1.00	0.2193	
+c_di_GMP_domains	6	main, gut references only	context	0.45684	0.05501	117	2.013e-13	0.001418	0.98	0.2263	
+translation_control	127	genus+host+completeness	decision	-0.02541	0.01556	119	0.1052	0.001418	0.10	0.0640	
+translation_control	127	main+log10_N50	fragmentation flag	-0.02134	0.01629	118	0.1927	0.001418	0.08	0.0670	
+translation_control	127	only_Anaerotruncus	context, sign used	-0.00962	0.02137	59	0.6541	0.001418	0.00	0.0897	
+translation_control	127	only_UBA866	context, sign used	-0.03518	0.02389	58	0.1462	0.001418	0.24	0.1003	
+translation_control	127	main, lambda 0	used in rule 2	-0.02379	0.01460	119	0.1059	0.001418	0.00	0.0600	
+translation_control	127	main, lambda 1	context	-0.03844	0.03425	119	0.264	0.001418	1.00	0.1409	
+translation_control	127	main, gut references only	context	-0.02224	0.01666	117	0.1846	0.001418	0.12	0.0685	
+type_IV_pilus_core	0	none	not tested	NA	NA	NA	NA	NA	NA	NA	NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence

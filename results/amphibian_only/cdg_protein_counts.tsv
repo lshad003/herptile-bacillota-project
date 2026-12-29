@@ -1,0 +1,33 @@
+question	filter	model	role	n	difference	se	df	p	cutoff	lambda	scale	ratio	ratio_low	ratio_high	verdict
+number	all_hits	genus+host+completeness	decision	123	1.93140	0.20452	119	3.897e-16	0.001825	0.92	log2(count+1)	3.814	2.881	5.050	HIGHER IN AMPHIBIAN, both filters
+number	all_hits	only_Anaerotruncus	sign, rule 1	62	1.95585	0.28853	59	6.403e-09	0.001825	1.00	log2(count+1)	3.879	2.600	5.789	
+number	all_hits	only_UBA866	sign, rule 1	61	1.83438	0.30411	58	1.207e-07	0.001825	0.90	log2(count+1)	3.566	2.339	5.438	
+number	all_hits	main+log10_N50	rule 4	123	1.91429	0.21134	118	3.377e-15	0.001825	0.92	log2(count+1)	3.769	2.820	5.038	
+number	all_hits	square roots	rule 4	123	2.61027	0.27144	119	1.515e-16	0.001825	0.88	sqrt(count)	NA	NA	NA	
+number	all_hits	at least 90% complete	context	66	2.04218	0.28094	62	7.35e-10	0.001825	0.96	log2(count+1)	4.119	2.791	6.079	
+number	all_hits	main, lambda 0	context	123	2.21801	0.15919	119	9.19e-27	0.001825	0.00	log2(count+1)	4.653	3.739	5.789	
+number	all_hits	main, lambda 1	context	123	1.92572	0.27943	119	2.812e-10	0.001825	1.00	log2(count+1)	3.799	2.589	5.575	
+number	complete_nonoverlap	genus+host+completeness	decision	123	1.93657	0.20602	119	4.947e-16	0.001825	0.84	log2(count+1)	3.828	2.885	5.079	HIGHER IN AMPHIBIAN, both filters
+number	complete_nonoverlap	only_Anaerotruncus	sign, rule 1	62	2.05534	0.30038	59	4.997e-09	0.001825	1.00	log2(count+1)	4.156	2.740	6.305	
+number	complete_nonoverlap	only_UBA866	sign, rule 1	61	1.75407	0.32472	58	1.289e-06	0.001825	0.82	log2(count+1)	3.373	2.150	5.293	
+number	complete_nonoverlap	main+log10_N50	rule 4	123	2.05003	0.20899	118	5.687e-17	0.001825	0.82	log2(count+1)	4.141	3.108	5.517	
+number	complete_nonoverlap	square roots	rule 4	123	2.29572	0.24250	119	3.428e-16	0.001825	0.78	sqrt(count)	NA	NA	NA	
+number	complete_nonoverlap	at least 90% complete	context	66	2.01951	0.25700	62	6.978e-11	0.001825	0.94	log2(count+1)	4.054	2.840	5.789	
+number	complete_nonoverlap	main, lambda 0	context	123	2.18671	0.15460	119	2.993e-27	0.001825	0.00	log2(count+1)	4.553	3.682	5.629	
+number	complete_nonoverlap	main, lambda 1	context	123	2.04943	0.32477	119	4.947e-09	0.001825	1.00	log2(count+1)	4.139	2.651	6.464	
+kinds	all_hits	genus+host+completeness	decision	123	1.55311	0.21231	119	3.265e-11	0.001825	0.92	log2(count+1)	2.934	2.193	3.927	HIGHER IN AMPHIBIAN, both filters
+kinds	all_hits	only_Anaerotruncus	sign, rule 1	62	1.55596	0.28707	59	1.158e-06	0.001825	0.96	log2(count+1)	2.940	1.975	4.378	
+kinds	all_hits	only_UBA866	sign, rule 1	61	1.49210	0.34168	58	5.266e-05	0.001825	0.94	log2(count+1)	2.813	1.751	4.519	
+kinds	all_hits	main+log10_N50	rule 4	123	1.60770	0.21848	118	2.701e-11	0.001825	0.92	log2(count+1)	3.048	2.258	4.113	
+kinds	all_hits	square roots	rule 4	123	1.60153	0.21073	119	7.493e-12	0.001825	0.86	sqrt(count)	NA	NA	NA	
+kinds	all_hits	at least 90% complete	context	66	1.80242	0.30506	62	1.589e-07	0.001825	0.92	log2(count+1)	3.488	2.286	5.323	
+kinds	all_hits	main, lambda 0	context	123	1.83041	0.16300	119	2.149e-20	0.001825	0.00	log2(count+1)	3.556	2.843	4.448	
+kinds	all_hits	main, lambda 1	context	123	1.55945	0.25870	119	1.914e-08	0.001825	1.00	log2(count+1)	2.947	2.067	4.204	
+kinds	complete_nonoverlap	genus+host+completeness	decision	123	1.44849	0.20392	119	9.655e-11	0.001825	0.86	log2(count+1)	2.729	2.063	3.611	HIGHER IN AMPHIBIAN, both filters
+kinds	complete_nonoverlap	only_Anaerotruncus	sign, rule 1	62	1.57150	0.22419	59	2.607e-09	0.001825	0.80	log2(count+1)	2.972	2.178	4.056	
+kinds	complete_nonoverlap	only_UBA866	sign, rule 1	61	1.26996	0.35907	58	0.0008042	0.001825	0.90	log2(count+1)	2.412	1.465	3.969	
+kinds	complete_nonoverlap	main+log10_N50	rule 4	123	1.56000	0.20854	118	1.441e-11	0.001825	0.86	log2(count+1)	2.949	2.215	3.926	
+kinds	complete_nonoverlap	square roots	rule 4	123	1.30210	0.18232	119	7.932e-11	0.001825	0.82	sqrt(count)	NA	NA	NA	
+kinds	complete_nonoverlap	at least 90% complete	context	66	1.70825	0.26828	62	2.64e-08	0.001825	0.92	log2(count+1)	3.268	2.253	4.739	
+kinds	complete_nonoverlap	main, lambda 0	context	123	1.64412	0.15092	119	1.361e-19	0.001825	0.00	log2(count+1)	3.126	2.541	3.845	
+kinds	complete_nonoverlap	main, lambda 1	context	123	1.49632	0.28997	119	9.983e-07	0.001825	1.00	log2(count+1)	2.821	1.895	4.200	

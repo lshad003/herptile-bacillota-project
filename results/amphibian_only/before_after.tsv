@@ -1,0 +1,391 @@
+section	item	with_lizard	without_lizard	changed
+Table S8	Anaerotruncus | n_amphibian	46	46	
+Table S8	Anaerotruncus | observed_transitions	7	7	
+Table S8	UBA866 | n_amphibian	52	51	changed
+Table S8	UBA866 | observed_transitions	5	5	
+Table S8	Harryflintia | n_amphibian	8	8	
+Table S8	Harryflintia | observed_transitions	3	3	
+Table S8	Ruthenibacterium | n_amphibian	18	18	
+Table S8	Ruthenibacterium | observed_transitions	2	2	
+Table S8	Fimivivens | n_amphibian	7	7	
+Table S8	Fimivivens | observed_transitions	2	2	
+Table S8	JAAYCI01 | n_amphibian	5	4	changed
+Table S8	JAAYCI01 | observed_transitions	2	1	changed
+Table S8	Massiliimalia | n_amphibian	3	3	
+Table S8	Massiliimalia | observed_transitions	2	2	
+Table S8	Angelakisella | n_amphibian	31	31	
+Table S8	Angelakisella | observed_transitions	1	1	
+Table S8	Negativibacillus | n_amphibian	6	6	
+Table S8	Negativibacillus | observed_transitions	1	1	
+Table S8	RGIG3102 | n_amphibian	5	5	
+Table S8	RGIG3102 | observed_transitions	1	1	
+screen, orthologous groups	differ	618	624	changed
+screen, orthologous groups	tested	3278	3269	changed
+screen, orthologous groups	higher in amphibian	293	289	changed
+screen, orthologous groups	higher in reference	325	335	changed
+screen, CAZy families	differ	22	22	
+screen, CAZy families	tested	196	196	
+screen, CAZy families	higher in amphibian	12	12	
+screen, CAZy families	higher in reference	10	10	
+screen, orthologous groups	constructed	3345	3336	changed
+116 gene sets	flagellar_assembly | genus+host+completeness | difference_95	0.3393 (0.1726 to 0.5060)	0.3508 (0.1843 to 0.5172)	changed
+116 gene sets	flagellar_assembly | genus+host+completeness | p	9.872e-05	5.749e-05	changed
+116 gene sets	flagellar_assembly | genus+host+completeness | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | genus+host+completeness | verdict	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF	
+116 gene sets	flagellar_assembly | main+log10_N50 | difference_95	0.3397 (0.1664 to 0.5131)	0.3498 (0.1770 to 0.5227)	changed
+116 gene sets	flagellar_assembly | main+log10_N50 | p	0.0001714	0.0001079	changed
+116 gene sets	flagellar_assembly | main+log10_N50 | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | only_Anaerotruncus | difference_95	0.4655 (0.2258 to 0.7051)	0.4655 (0.2258 to 0.7051)	
+116 gene sets	flagellar_assembly | only_Anaerotruncus | p	0.0002603	0.0002603	
+116 gene sets	flagellar_assembly | only_Anaerotruncus | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | only_UBA866 | difference_95	0.1763 (-0.0343 to 0.3869)	0.1999 (-0.0092 to 0.4090)	changed
+116 gene sets	flagellar_assembly | only_UBA866 | p	0.09912	0.06066	changed
+116 gene sets	flagellar_assembly | only_UBA866 | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | main, lambda 0 | difference_95	0.3857 (0.2521 to 0.5192)	0.3867 (0.2530 to 0.5204)	changed
+116 gene sets	flagellar_assembly | main, lambda 0 | p	8.018e-08	7.872e-08	changed
+116 gene sets	flagellar_assembly | main, lambda 0 | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | main, lambda 1 | difference_95	0.3251 (0.0929 to 0.5572)	0.3382 (0.1054 to 0.5710)	changed
+116 gene sets	flagellar_assembly | main, lambda 1 | p	0.006454	0.004766	changed
+116 gene sets	flagellar_assembly | main, lambda 1 | cutoff	0.001433	0.001418	changed
+116 gene sets	flagellar_assembly | main, gut references only | difference_95	0.4104 (0.2177 to 0.6031)	0.4262 (0.2339 to 0.6186)	changed
+116 gene sets	flagellar_assembly | main, gut references only | p	4.864e-05	2.512e-05	changed
+116 gene sets	flagellar_assembly | main, gut references only | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | genus+host+completeness | difference_95	0.3381 (0.2412 to 0.4350)	0.3435 (0.2464 to 0.4407)	changed
+116 gene sets	c_di_GMP_domains | genus+host+completeness | p	2.504e-10	1.607e-10	changed
+116 gene sets	c_di_GMP_domains | genus+host+completeness | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | genus+host+completeness | verdict	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF	DETECTED after relatedness and completeness; ALSO PASSES THE STRICT CUTOFF	
+116 gene sets	c_di_GMP_domains | main+log10_N50 | difference_95	0.3493 (0.2504 to 0.4482)	0.3542 (0.2551 to 0.4533)	changed
+116 gene sets	c_di_GMP_domains | main+log10_N50 | p	1.662e-10	1.12e-10	changed
+116 gene sets	c_di_GMP_domains | main+log10_N50 | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | only_Anaerotruncus | difference_95	0.3928 (0.2521 to 0.5335)	0.3928 (0.2521 to 0.5335)	
+116 gene sets	c_di_GMP_domains | only_Anaerotruncus | p	6.235e-07	6.235e-07	
+116 gene sets	c_di_GMP_domains | only_Anaerotruncus | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | only_UBA866 | difference_95	0.2803 (0.1365 to 0.4240)	0.2906 (0.1457 to 0.4355)	changed
+116 gene sets	c_di_GMP_domains | only_UBA866 | p	0.000247	0.0001727	changed
+116 gene sets	c_di_GMP_domains | only_UBA866 | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | main, lambda 0 | difference_95	0.4361 (0.3566 to 0.5155)	0.4366 (0.3570 to 0.5163)	changed
+116 gene sets	c_di_GMP_domains | main, lambda 0 | p	1.47e-19	1.694e-19	changed
+116 gene sets	c_di_GMP_domains | main, lambda 0 | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | main, lambda 1 | difference_95	0.3322 (0.2270 to 0.4374)	0.3376 (0.2320 to 0.4432)	changed
+116 gene sets	c_di_GMP_domains | main, lambda 1 | p	6.465e-09	4.499e-09	changed
+116 gene sets	c_di_GMP_domains | main, lambda 1 | cutoff	0.001433	0.001418	changed
+116 gene sets	c_di_GMP_domains | main, gut references only | difference_95	0.4481 (0.3393 to 0.5570)	0.4568 (0.3479 to 0.5658)	changed
+116 gene sets	c_di_GMP_domains | main, gut references only | p	4.267e-13	2.013e-13	changed
+116 gene sets	c_di_GMP_domains | main, gut references only | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | genus+host+completeness | difference_95	-0.0253 (-0.0559 to 0.0054)	-0.0254 (-0.0562 to 0.0054)	changed
+116 gene sets	translation_control | genus+host+completeness | p	0.1055	0.1052	changed
+116 gene sets	translation_control | genus+host+completeness | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | main+log10_N50 | difference_95	-0.0213 (-0.0534 to 0.0109)	-0.0213 (-0.0536 to 0.0109)	changed
+116 gene sets	translation_control | main+log10_N50 | p	0.1925	0.1927	changed
+116 gene sets	translation_control | main+log10_N50 | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | only_Anaerotruncus | difference_95	-0.0096 (-0.0524 to 0.0331)	-0.0096 (-0.0524 to 0.0331)	
+116 gene sets	translation_control | only_Anaerotruncus | p	0.6541	0.6541	
+116 gene sets	translation_control | only_Anaerotruncus | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | only_UBA866 | difference_95	-0.0346 (-0.0818 to 0.0125)	-0.0352 (-0.0830 to 0.0126)	changed
+116 gene sets	translation_control | only_UBA866 | p	0.147	0.1462	changed
+116 gene sets	translation_control | only_UBA866 | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | main, lambda 0 | difference_95	-0.0237 (-0.0525 to 0.0050)	-0.0238 (-0.0527 to 0.0051)	changed
+116 gene sets	translation_control | main, lambda 0 | p	0.1051	0.1059	changed
+116 gene sets	translation_control | main, lambda 0 | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | main, lambda 1 | difference_95	-0.0380 (-0.1052 to 0.0293)	-0.0384 (-0.1063 to 0.0294)	changed
+116 gene sets	translation_control | main, lambda 1 | p	0.266	0.264	changed
+116 gene sets	translation_control | main, lambda 1 | cutoff	0.001433	0.001418	changed
+116 gene sets	translation_control | main, gut references only | difference_95	-0.0221 (-0.0549 to 0.0108)	-0.0222 (-0.0552 to 0.0108)	changed
+116 gene sets	translation_control | main, gut references only | p	0.1856	0.1846	changed
+116 gene sets	translation_control | main, gut references only | cutoff	0.001433	0.001418	changed
+116 gene sets	type_IV_pilus_core | none | difference_95	NA	NA	
+116 gene sets	type_IV_pilus_core | none | p	NA	NA	
+116 gene sets	type_IV_pilus_core | none | cutoff	NA	NA	
+116 gene sets	type_IV_pilus_core | none | verdict	NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence	NOT TESTED: insufficient verified OGs (0 kept, 3 needed). Not evidence of biological absence	
+117 Kdp	identity | kdpF_proteins | value	3	3	
+117 Kdp	identity | kdpF_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpF_pfam_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpA_proteins | value	101	101	
+117 Kdp	identity | kdpA_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpA_pfam_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpB_proteins | value	105	105	
+117 Kdp	identity | kdpB_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpC_proteins | value	94	94	
+117 Kdp	identity | kdpC_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpC_pfam_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpD_proteins | value	143	143	
+117 Kdp	identity | kdpD_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | kdpE_proteins | value	118	118	
+117 Kdp	identity | kdpE_best_ko_share | value	1.0000	1.0000	
+117 Kdp	identity | COG2060_agreement | value	1.0000	1.0000	
+117 Kdp	identity | COG2216_agreement | value	0.9839	0.9837	changed
+117 Kdp	identity | COG2156_agreement | value	1.0000	1.0000	
+117 Kdp	Anaerotruncus | kdpF_amphibian | value	1/46 called, the rest cannot be interpreted	1/46 called, the rest cannot be interpreted	
+117 Kdp	Anaerotruncus | kdpA_amphibian | value	41/46	41/46	
+117 Kdp	Anaerotruncus | kdpB_amphibian | value	40/46	40/46	
+117 Kdp	Anaerotruncus | kdpC_amphibian | value	36/46	36/46	
+117 Kdp	Anaerotruncus | kdpD_amphibian | value	42/46	42/46	
+117 Kdp	Anaerotruncus | kdpE_amphibian | value	41/46	41/46	
+117 Kdp	Anaerotruncus | core_ABC_amphibian | value	36/46	36/46	
+117 Kdp	Anaerotruncus | kdpF_reference | value	0/16 called, the rest cannot be interpreted	0/16 called, the rest cannot be interpreted	
+117 Kdp	Anaerotruncus | kdpA_reference | value	4/16	4/16	
+117 Kdp	Anaerotruncus | kdpB_reference | value	4/16	4/16	
+117 Kdp	Anaerotruncus | kdpC_reference | value	4/16	4/16	
+117 Kdp	Anaerotruncus | kdpD_reference | value	7/16	7/16	
+117 Kdp	Anaerotruncus | kdpE_reference | value	7/16	7/16	
+117 Kdp	Anaerotruncus | core_ABC_reference | value	4/16	4/16	
+117 Kdp	Anaerotruncus | core_ABC_fisher_p | value	0.0002351	0.0002351	
+117 Kdp	UBA866 | kdpF_amphibian | value	2/52 called, the rest cannot be interpreted	2/51 called, the rest cannot be interpreted	changed
+117 Kdp	UBA866 | kdpA_amphibian | value	44/52	44/51	changed
+117 Kdp	UBA866 | kdpB_amphibian | value	42/52	42/51	changed
+117 Kdp	UBA866 | kdpC_amphibian | value	43/52	43/51	changed
+117 Kdp	UBA866 | kdpD_amphibian | value	46/52	46/51	changed
+117 Kdp	UBA866 | kdpE_amphibian | value	45/52	45/51	changed
+117 Kdp	UBA866 | core_ABC_amphibian | value	42/52	42/51	changed
+117 Kdp	UBA866 | kdpF_reference | value	0/10 called, the rest cannot be interpreted	0/10 called, the rest cannot be interpreted	
+117 Kdp	UBA866 | kdpA_reference | value	4/10	4/10	
+117 Kdp	UBA866 | kdpB_reference | value	4/10	4/10	
+117 Kdp	UBA866 | kdpC_reference | value	4/10	4/10	
+117 Kdp	UBA866 | kdpD_reference | value	4/10	4/10	
+117 Kdp	UBA866 | kdpE_reference | value	3/10	3/10	
+117 Kdp	UBA866 | core_ABC_reference | value	4/10	4/10	
+117 Kdp	UBA866 | core_ABC_fisher_p | value	0.0139	0.01022	changed
+117 Kdp	Anaerotruncus | loci_away_from_end_amphibian | value	10	10	
+117 Kdp	Anaerotruncus | loci_away_from_end_ABC_amphibian | value	7	7	
+117 Kdp	Anaerotruncus | loci_away_from_end_reference | value	3	3	
+117 Kdp	Anaerotruncus | loci_away_from_end_ABC_reference | value	3	3	
+117 Kdp	UBA866 | loci_away_from_end_amphibian | value	22	22	
+117 Kdp	UBA866 | loci_away_from_end_ABC_amphibian | value	22	22	
+117 Kdp	UBA866 | loci_away_from_end_reference | value	2	2	
+117 Kdp	UBA866 | loci_away_from_end_ABC_reference | value	2	2	
+117 Kdp	relatedness | main | value	0.5196 (0.3246 to 0.7146), p 5.992e-07, lambda 0.22	0.5291 (0.3349 to 0.7233), p 3.543e-07, lambda 0.24	changed
+117 Kdp	relatedness | main+log10_N50 | value	0.5929 (0.3957 to 0.7901), p 2.691e-08, lambda 0.14	0.5940 (0.3954 to 0.7926), p 3.2e-08, lambda 0.18	changed
+117 Kdp	relatedness | only_Anaerotruncus | value	0.5737 (0.3000 to 0.8474), p 9.378e-05, lambda 0.42	0.5737 (0.3000 to 0.8474), p 9.378e-05, lambda 0.42	
+117 Kdp	relatedness | only_UBA866 | value	0.4376 (0.1697 to 0.7055), p 0.001809, lambda 0.00	0.4492 (0.1874 to 0.7110), p 0.001105, lambda 0.00	changed
+117 Kdp	relatedness | main, lambda 0 | value	0.5547 (0.3819 to 0.7275), p 3.87e-09, lambda 0.00	0.5580 (0.3875 to 0.7285), p 2.173e-09, lambda 0.00	changed
+117 Kdp	relatedness | main, lambda 1 | value	0.3677 (-0.1689 to 0.9043), p 0.1774, lambda 1.00	0.3957 (-0.1427 to 0.9341), p 0.1482, lambda 1.00	changed
+117 Kdp	relatedness | p_cutoff | value	0.008948	0.0089	changed
+117 Kdp	verdict | 1 identity | value	HOLDS	HOLDS	
+117 Kdp	verdict | 2 each genus | value	HOLDS in both genera	HOLDS in both genera	
+117 Kdp	verdict | 3 core locus | value	HOLDS, 29 of 32 amphibian loci are whole	HOLDS, 29 of 32 amphibian loci are whole	
+117 Kdp	verdict | 4 relatedness | value	HOLDS	HOLDS	
+118 genome size	genus+host+completeness | diff_percent	7.50	6.86	changed
+118 genome size	genus+host+completeness | ci_low_percent	-4.33	-4.81	changed
+118 genome size	genus+host+completeness | ci_high_percent	20.80	19.97	changed
+118 genome size	genus+host+completeness | p	0.2219	0.2581	changed
+118 genome size	genus+host+completeness | mde80_percent	19.73	19.46	changed
+118 genome size	genus+host+completeness | verdict	NO DIFFERENCE DETECTED, which does not show that sizes are the same	NO DIFFERENCE DETECTED, which does not show that sizes are the same	
+118 genome size	main+log10_N50 | diff_percent	13.20	12.67	changed
+118 genome size	main+log10_N50 | ci_low_percent	0.65	0.18	changed
+118 genome size	main+log10_N50 | ci_high_percent	27.33	26.71	changed
+118 genome size	main+log10_N50 | p	0.03887	0.04667	changed
+118 genome size	main+log10_N50 | mde80_percent	19.91	19.79	changed
+118 genome size	only_Anaerotruncus | diff_percent	2.65	2.65	
+118 genome size	only_Anaerotruncus | ci_low_percent	-11.83	-11.83	
+118 genome size	only_Anaerotruncus | ci_high_percent	19.51	19.51	
+118 genome size	only_Anaerotruncus | p	0.7317	0.7317	
+118 genome size	only_Anaerotruncus | mde80_percent	26.46	26.31	changed
+118 genome size	only_UBA866 | diff_percent	14.91	13.66	changed
+118 genome size	only_UBA866 | ci_low_percent	-4.64	-5.67	changed
+118 genome size	only_UBA866 | ci_high_percent	38.48	36.97	changed
+118 genome size	only_UBA866 | p	0.1412	0.1745	changed
+118 genome size	only_UBA866 | mde80_percent	33.37	33.17	changed
+118 genome size	near-complete genomes only | diff_percent	3.46	3.46	
+118 genome size	near-complete genomes only | ci_low_percent	-11.04	-11.04	
+118 genome size	near-complete genomes only | ci_high_percent	20.33	20.33	
+118 genome size	near-complete genomes only | p	0.6535	0.6534	changed
+118 genome size	near-complete genomes only | mde80_percent	26.25	26.10	changed
+118 genome size	main, lambda 0 | diff_percent	5.93	5.79	changed
+118 genome size	main, lambda 0 | ci_low_percent	-3.40	-3.48	changed
+118 genome size	main, lambda 0 | ci_high_percent	16.16	15.95	changed
+118 genome size	main, lambda 0 | p	0.2183	0.2267	changed
+118 genome size	main, lambda 0 | mde80_percent	15.30	15.13	changed
+118 genome size	main, lambda 1 | diff_percent	12.13	11.48	changed
+118 genome size	main, lambda 1 | ci_low_percent	-7.72	-8.38	changed
+118 genome size	main, lambda 1 | ci_high_percent	36.25	35.64	changed
+118 genome size	main, lambda 1 | p	0.247	0.2749	changed
+118 genome size	main, lambda 1 | mde80_percent	35.10	35.19	changed
+118 genome size	assembled length, not corrected | diff_percent	8.48	7.65	changed
+118 genome size	assembled length, not corrected | ci_low_percent	-3.70	-4.30	changed
+118 genome size	assembled length, not corrected | ci_high_percent	22.19	21.09	changed
+118 genome size	assembled length, not corrected | p	0.1784	0.2173	changed
+118 genome size	assembled length, not corrected | mde80_percent	20.18	19.82	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | ratio	3.797	3.814	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | ratio_low	2.874	2.881	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | ratio_high	5.017	5.050	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | p	2.905e-16	3.897e-16	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | genus+host+completeness | verdict	HIGHER IN AMPHIBIAN, both filters	HIGHER IN AMPHIBIAN, both filters	
+120 GGDEF/EAL proteins	number | all_hits | only_Anaerotruncus | ratio	3.879	3.879	
+120 GGDEF/EAL proteins	number | all_hits | only_Anaerotruncus | ratio_low	2.600	2.600	
+120 GGDEF/EAL proteins	number | all_hits | only_Anaerotruncus | ratio_high	5.789	5.789	
+120 GGDEF/EAL proteins	number | all_hits | only_Anaerotruncus | p	6.403e-09	6.403e-09	
+120 GGDEF/EAL proteins	number | all_hits | only_Anaerotruncus | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | only_UBA866 | ratio	3.537	3.566	changed
+120 GGDEF/EAL proteins	number | all_hits | only_UBA866 | ratio_low	2.336	2.339	changed
+120 GGDEF/EAL proteins	number | all_hits | only_UBA866 | ratio_high	5.356	5.438	changed
+120 GGDEF/EAL proteins	number | all_hits | only_UBA866 | p	9.116e-08	1.207e-07	changed
+120 GGDEF/EAL proteins	number | all_hits | only_UBA866 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | main+log10_N50 | ratio	3.754	3.769	changed
+120 GGDEF/EAL proteins	number | all_hits | main+log10_N50 | ratio_low	2.814	2.820	changed
+120 GGDEF/EAL proteins	number | all_hits | main+log10_N50 | ratio_high	5.007	5.038	changed
+120 GGDEF/EAL proteins	number | all_hits | main+log10_N50 | p	2.663e-15	3.377e-15	changed
+120 GGDEF/EAL proteins	number | all_hits | main+log10_N50 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | square roots | ratio	NA	NA	
+120 GGDEF/EAL proteins	number | all_hits | square roots | ratio_low	NA	NA	
+120 GGDEF/EAL proteins	number | all_hits | square roots | ratio_high	NA	NA	
+120 GGDEF/EAL proteins	number | all_hits | square roots | p	1.418e-16	1.515e-16	changed
+120 GGDEF/EAL proteins	number | all_hits | square roots | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | at least 90% complete | ratio	4.118	4.119	changed
+120 GGDEF/EAL proteins	number | all_hits | at least 90% complete | ratio_low	2.790	2.791	changed
+120 GGDEF/EAL proteins	number | all_hits | at least 90% complete | ratio_high	6.078	6.079	changed
+120 GGDEF/EAL proteins	number | all_hits | at least 90% complete | p	7.378e-10	7.35e-10	changed
+120 GGDEF/EAL proteins	number | all_hits | at least 90% complete | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 0 | ratio	4.653	4.653	
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 0 | ratio_low	3.744	3.739	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 0 | ratio_high	5.784	5.789	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 0 | p	5.534e-27	9.19e-27	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 0 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 1 | ratio	3.781	3.799	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 1 | ratio_low	2.584	2.589	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 1 | ratio_high	5.531	5.575	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 1 | p	2.346e-10	2.812e-10	changed
+120 GGDEF/EAL proteins	number | all_hits | main, lambda 1 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | ratio	3.806	3.828	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | ratio_low	2.874	2.885	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | ratio_high	5.040	5.079	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | p	4.041e-16	4.947e-16	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | genus+host+completeness | verdict	HIGHER IN AMPHIBIAN, both filters	HIGHER IN AMPHIBIAN, both filters	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_Anaerotruncus | ratio	4.156	4.156	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_Anaerotruncus | ratio_low	2.740	2.740	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_Anaerotruncus | ratio_high	6.305	6.305	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_Anaerotruncus | p	4.997e-09	4.997e-09	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_Anaerotruncus | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_UBA866 | ratio	3.338	3.373	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_UBA866 | ratio_low	2.143	2.150	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_UBA866 | ratio_high	5.202	5.293	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_UBA866 | p	1.077e-06	1.289e-06	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | only_UBA866 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main+log10_N50 | ratio	4.125	4.141	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main+log10_N50 | ratio_low	3.102	3.108	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main+log10_N50 | ratio_high	5.486	5.517	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main+log10_N50 | p	4.435e-17	5.687e-17	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main+log10_N50 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | square roots | ratio	NA	NA	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | square roots | ratio_low	NA	NA	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | square roots | ratio_high	NA	NA	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | square roots | p	3.4e-16	3.428e-16	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | square roots | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | at least 90% complete | ratio	4.054	4.054	
+120 GGDEF/EAL proteins	number | complete_nonoverlap | at least 90% complete | ratio_low	2.839	2.840	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | at least 90% complete | ratio_high	5.788	5.789	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | at least 90% complete | p	7.014e-11	6.978e-11	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | at least 90% complete | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 0 | ratio	4.552	4.553	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 0 | ratio_low	3.685	3.682	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 0 | ratio_high	5.622	5.629	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 0 | p	1.836e-27	2.993e-27	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 0 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 1 | ratio	4.106	4.139	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 1 | ratio_low	2.638	2.651	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 1 | ratio_high	6.389	6.464	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 1 | p	4.56e-09	4.947e-09	changed
+120 GGDEF/EAL proteins	number | complete_nonoverlap | main, lambda 1 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | ratio	2.908	2.934	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | ratio_low	2.177	2.193	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | ratio_high	3.884	3.927	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | p	3.45e-11	3.265e-11	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | genus+host+completeness | verdict	HIGHER IN AMPHIBIAN, both filters	HIGHER IN AMPHIBIAN, both filters	
+120 GGDEF/EAL proteins	kinds | all_hits | only_Anaerotruncus | ratio	2.940	2.940	
+120 GGDEF/EAL proteins	kinds | all_hits | only_Anaerotruncus | ratio_low	1.975	1.975	
+120 GGDEF/EAL proteins	kinds | all_hits | only_Anaerotruncus | ratio_high	4.378	4.378	
+120 GGDEF/EAL proteins	kinds | all_hits | only_Anaerotruncus | p	1.158e-06	1.158e-06	
+120 GGDEF/EAL proteins	kinds | all_hits | only_Anaerotruncus | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | only_UBA866 | ratio	2.774	2.813	changed
+120 GGDEF/EAL proteins	kinds | all_hits | only_UBA866 | ratio_low	1.757	1.751	changed
+120 GGDEF/EAL proteins	kinds | all_hits | only_UBA866 | ratio_high	4.381	4.519	changed
+120 GGDEF/EAL proteins	kinds | all_hits | only_UBA866 | p	3.632e-05	5.266e-05	changed
+120 GGDEF/EAL proteins	kinds | all_hits | only_UBA866 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main+log10_N50 | ratio	3.024	3.048	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main+log10_N50 | ratio_low	2.244	2.258	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main+log10_N50 | ratio_high	4.075	4.113	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main+log10_N50 | p	2.766e-11	2.701e-11	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main+log10_N50 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | square roots | ratio	NA	NA	
+120 GGDEF/EAL proteins	kinds | all_hits | square roots | ratio_low	NA	NA	
+120 GGDEF/EAL proteins	kinds | all_hits | square roots | ratio_high	NA	NA	
+120 GGDEF/EAL proteins	kinds | all_hits | square roots | p	8.986e-12	7.493e-12	changed
+120 GGDEF/EAL proteins	kinds | all_hits | square roots | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | at least 90% complete | ratio	3.488	3.488	
+120 GGDEF/EAL proteins	kinds | all_hits | at least 90% complete | ratio_low	2.285	2.286	changed
+120 GGDEF/EAL proteins	kinds | all_hits | at least 90% complete | ratio_high	5.323	5.323	
+120 GGDEF/EAL proteins	kinds | all_hits | at least 90% complete | p	1.595e-07	1.589e-07	changed
+120 GGDEF/EAL proteins	kinds | all_hits | at least 90% complete | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 0 | ratio	3.557	3.556	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 0 | ratio_low	2.846	2.843	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 0 | ratio_high	4.444	4.448	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 0 | p	1.476e-20	2.149e-20	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 0 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 1 | ratio	2.918	2.947	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 1 | ratio_low	2.051	2.067	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 1 | ratio_high	4.151	4.204	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 1 | p	2.018e-08	1.914e-08	changed
+120 GGDEF/EAL proteins	kinds | all_hits | main, lambda 1 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | ratio	2.703	2.729	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | ratio_low	2.047	2.063	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | ratio_high	3.571	3.611	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | p	1.089e-10	9.655e-11	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | genus+host+completeness | verdict	HIGHER IN AMPHIBIAN, both filters	HIGHER IN AMPHIBIAN, both filters	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_Anaerotruncus | ratio	2.972	2.972	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_Anaerotruncus | ratio_low	2.178	2.178	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_Anaerotruncus | ratio_high	4.056	4.056	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_Anaerotruncus | p	2.607e-09	2.607e-09	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_Anaerotruncus | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_UBA866 | ratio	2.365	2.412	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_UBA866 | ratio_low	1.447	1.465	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_UBA866 | ratio_high	3.865	3.969	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_UBA866 | p	0.0008711	0.0008042	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | only_UBA866 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main+log10_N50 | ratio	2.927	2.949	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main+log10_N50 | ratio_low	2.201	2.215	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main+log10_N50 | ratio_high	3.891	3.926	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main+log10_N50 | p	1.511e-11	1.441e-11	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main+log10_N50 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | square roots | ratio	NA	NA	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | square roots | ratio_low	NA	NA	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | square roots | ratio_high	NA	NA	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | square roots | p	9.446e-11	7.932e-11	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | square roots | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | at least 90% complete | ratio	3.268	3.268	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | at least 90% complete | ratio_low	2.253	2.253	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | at least 90% complete | ratio_high	4.739	4.739	
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | at least 90% complete | p	2.653e-08	2.64e-08	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | at least 90% complete | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 0 | ratio	3.125	3.126	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 0 | ratio_low	2.543	2.541	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 0 | ratio_high	3.841	3.845	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 0 | p	9.691e-20	1.361e-19	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 0 | cutoff	0.001869	0.001825	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 1 | ratio	2.788	2.821	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 1 | ratio_low	1.878	1.895	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 1 | ratio_high	4.139	4.200	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 1 | p	1.1e-06	9.983e-07	changed
+120 GGDEF/EAL proteins	kinds | complete_nonoverlap | main, lambda 1 | cutoff	0.001869	0.001825	changed
+115 direction agreement	CONTROL significant in neither | n	1368	1362	changed
+115 direction agreement	CONTROL significant in neither | agree	0.5724	0.5705	changed
+115 direction agreement	significant in both | n	194	193	changed
+115 direction agreement	significant in both | agree	0.9330	0.9275	changed
+115 direction agreement	significant in R8 only | n	191	196	changed
+115 direction agreement	significant in R8 only | agree	0.7801	0.7806	changed
+115 direction agreement	significant in R15 only | n	461	461	
+115 direction agreement	significant in R15 only | agree	0.6443	0.6508	changed
+115 direction agreement	all shared groups | n	2214	2212	changed
+115 direction agreement	all shared groups | agree	0.6369	0.6370	changed
+115 direction agreement	control, q > 0.5 in both | n	509	508	changed
+115 direction agreement	control, q > 0.5 in both | agree	0.5167	0.5177	changed
+115 direction agreement	both, amphibian-higher in R8 | n	128	126	changed
+115 direction agreement	both, amphibian-higher in R8 | agree	0.9531	0.9524	changed
+115 direction agreement	both, reference-higher in R8 | n	66	67	changed
+115 direction agreement	both, reference-higher in R8 | agree	0.8939	0.8806	changed
+115 direction agreement	both, and passing R8 genus filter | n	170	168	changed
+115 direction agreement	both, and passing R8 genus filter | agree	0.9235	0.9226	changed
+pyrG	Anaerotruncus | amphibian genomes	0/46	0/46	
+pyrG	UBA866 | amphibian genomes	3/52	2/51	changed

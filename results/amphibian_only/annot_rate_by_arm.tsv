@@ -1,0 +1,27 @@
+group	test	layer	n_a	n_b	stat_a	stat_b	p
+all	arm_contrast	kofam	97	26	0.46611	0.48873	0.00393225
+all	arm_contrast	pfam	97	26	0.78945	0.80833	0.00210093
+all	arm_contrast	completeness	97	26	89.83000	96.18500	0.000161627
+all	arm_contrast	contig_N50	97	26	20758.00000	48597.50000	0.00189282
+all	arm_contrast	n_contigs	97	26	223.00000	121.50000	0.00057929
+all	arm_contrast	n_proteins	97	26	2611.00000	2690.50000	0.635584
+Anaerotruncus	within_genus	kofam	46	16	0.47764	0.50928	0.0896582
+Anaerotruncus	within_genus	pfam	46	16	0.79963	0.83113	0.0161706
+Anaerotruncus	within_genus	completeness	46	16	85.50000	95.69000	2.24478e-05
+Anaerotruncus	within_genus	contig_N50	46	16	13169.50000	55583.00000	0.00041369
+UBA866	within_genus	kofam	51	10	0.45430	0.48164	0.0170136
+UBA866	within_genus	pfam	51	10	0.77351	0.79390	0.0480061
+UBA866	within_genus	completeness	51	10	93.59000	98.11000	0.060117
+UBA866	within_genus	contig_N50	51	10	43506.00000	46464.00000	0.619356
+all124	spearman_comp	kofam	123		0.2263		0.0118373
+amphibian	spearman_comp	kofam	97		0.1985		0.051297
+reference	spearman_comp	kofam	26		0.0373		0.856578
+all124	spearman_n50	kofam	123		0.3325		0.000171901
+amphibian	spearman_n50	kofam	97		0.3896		8.01747e-05
+reference	spearman_n50	kofam	26		-0.1063		0.605186
+all124	spearman_comp	pfam	123		0.1597		0.0776243
+amphibian	spearman_comp	pfam	97		0.1211		0.237435
+reference	spearman_comp	pfam	26		-0.1330		0.517131
+all124	spearman_n50	pfam	123		0.2522		0.00488838
+amphibian	spearman_n50	pfam	97		0.2858		0.004545
+reference	spearman_n50	pfam	26		-0.2459		0.22603
