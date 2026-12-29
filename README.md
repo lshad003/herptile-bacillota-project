@@ -369,8 +369,7 @@ comparisons came from 19 animals, and the models do not include animal.
 116, 117 and 120 with one genome drawn per animal within each genus, 100 times,
 and fixes its decision rule in advance. Its tests are in
 `scripts/test_123_one_genome_per_animal.py`. The animals of the 16 EHI newt
-genomes come only from a reviewed file, `config/ehi_animals.tsv`. Without it
-these genomes are left out. There are no results yet.
+genomes come only from `config/ehi_animals.tsv` (15 animals, EHI sample IDs). There are no results yet.
 
 Output: `results/amphibian_only/`, `figures/Figure_gene_content.pdf`,
 `figures/Figure_cdg_counts.pdf`, `tables/TableS8`, `tables/TableS9`. The first
