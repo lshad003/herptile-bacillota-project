@@ -1,0 +1,154 @@
+panel	order	genome_id	set	arm	genus	clade	n_families
+a	0	GCA_900543295.1	focal125	reference	UBA866		160
+a	1	GCA_904384225.1	focal125	reference	UBA866		134
+a	2	GCA_944386285.1	focal125	reference	UBA866		156
+a	3	GCA_949299455.1	focal125	reference	UBA866		151
+a	4	GCF_016901855.1	focal125	reference	UBA866		154
+a	5	GCA_947363605.1	focal125	reference	UBA866		132
+a	6	GCA_947649285.1	focal125	reference	UBA866		129
+a	7	UHM1327.41103_R.bin.59	focal125	amphibian	UBA866		128
+a	8	UHM298.23040_R.bin.130	focal125	amphibian	UBA866		160
+a	9	UHM1110.23068_R.bin.66	focal125	amphibian	UBA866		165
+a	10	UHM1210.23070_R.bin.95	focal125	amphibian	UBA866		160
+a	11	GCA_022791945.1	focal125	reference	UBA866		105
+a	12	UHM1210.41100_R.bin.266	focal125	amphibian	UBA866		132
+a	13	UHM1110.23068_R.bin.160	focal125	amphibian	UBA866		128
+a	14	STP294.12602_R.bin.149	focal125	amphibian	UBA866		137
+a	15	STP294.12602_R.bin.156	focal125	amphibian	UBA866		123
+a	16	STP248.12601_R.bin.141	focal125	amphibian	UBA866		121
+a	17	EHM047780	focal125	amphibian	UBA866		78
+a	18	GCF_030908625.1	focal125	reference	UBA866		135
+a	19	UHM1225.23071_R.bin.19	focal125	amphibian	UBA866		89
+a	20	UHM1080.23066_R.bin.75	focal125	amphibian	UBA866		126
+a	21	UHM979.23045_R.bin.200	focal125	amphibian	UBA866		119
+a	22	UHM973.23044_R.bin.17	focal125	amphibian	UBA866		147
+a	23	UHM997.41095_R.bin.46	focal125	amphibian	UBA866		92
+a	24	EHM059337	focal125	amphibian	UBA866		92
+a	25	EHM047738	focal125	amphibian	UBA866		80
+a	26	STP294.12602_R.bin.16	focal125	amphibian	UBA866		91
+a	27	EHM034644	focal125	amphibian	UBA866		111
+a	28	UHM979.41089_R.bin.1	focal125	amphibian	UBA866		161
+a	29	UHM989.41093_R.bin.65	focal125	amphibian	UBA866		153
+a	30	UHM1228.23072_R.bin.118	focal125	amphibian	UBA866		114
+a	31	UHM1210.41100_R.bin.40	focal125	amphibian	UBA866		107
+a	32	UHM1210.23070_R.bin.109	focal125	amphibian	UBA866		105
+a	33	UHM1327.23073_R.bin.86	focal125	amphibian	UBA866		102
+a	34	EHM058892	focal125	amphibian	UBA866		96
+a	35	EHM047749	focal125	amphibian	UBA866		93
+a	36	EHM062139	focal125	amphibian	UBA866		67
+a	37	EHM034521	focal125	amphibian	UBA866		75
+a	38	UHM978.41088_R.bin.3	focal125	amphibian	UBA866		166
+a	39	UHM979.23045_R.bin.33	focal125	amphibian	UBA866		116
+a	40	EHM059138	focal125	amphibian	UBA866		112
+a	41	UHM1110.41099_R.bin.233	focal125	amphibian	UBA866		113
+a	42	UHM1225.41101_R.bin.58	focal125	amphibian	UBA866		113
+a	43	UHM298.41072_R.bin.105	focal125	amphibian	UBA866		94
+a	44	STP248.12601_R.bin.128	focal125	amphibian	UBA866		122
+a	45	UHM1073.23039_R.bin.46	focal125	amphibian	UBA866		121
+a	46	UHM978.23063_R.bin.34	focal125	amphibian	UBA866		118
+a	47	UHM1080.23066_R.bin.239	focal125	amphibian	UBA866		116
+a	48	UHM979.41089_R.bin.6	focal125	amphibian	UBA866		138
+a	49	UHM1110.23068_R.bin.207	focal125	amphibian	UBA866		74
+a	50	UHM1171.23069_R.bin.210	focal125	amphibian	UBA866		50
+a	51	GCA_002295325.1	focal125	reference	UBA866		135
+a	52	EHM048015	focal125	amphibian	UBA866		114
+a	53	UHM1171.23069_R.bin.20	focal125	amphibian	UBA866		134
+a	54	EHM034637	focal125	amphibian	UBA866		135
+a	55	EHM058487	focal125	amphibian	UBA866		168
+a	56	UHM1110.23068_R.bin.5	focal125	amphibian	UBA866		130
+a	57	UHM989.41093_R.bin.130	focal125	amphibian	UBA866		126
+a	58	UHM1228.23072_R.bin.126	focal125	amphibian	UBA866		85
+a	59	UHM1110.23068_R.bin.52	focal125	amphibian	UBA866		89
+a	60	UHM1171.23069_R.bin.237	focal125	amphibian	UBA866		124
+a	61	GCA_910586875.1	focal125	reference	Anaerotruncus		61
+a	62	GCA_944385965.1	focal125	reference	Anaerotruncus		48
+a	63	GCA_944387965.1	focal125	reference	Anaerotruncus		55
+a	64	GCA_021770005.1	focal125	reference	Anaerotruncus		73
+a	65	GCF_000403395.2	focal125	reference	Anaerotruncus		70
+a	66	UHM1228.23072_R.bin.71	focal125	amphibian	Anaerotruncus		67
+a	67	UHM1327.41103_R.bin.32	focal125	amphibian	Anaerotruncus		66
+a	68	UHM979.23045_R.bin.146	focal125	amphibian	Anaerotruncus		142
+a	69	UHM1225.23071_R.bin.157	focal125	amphibian	Anaerotruncus		170
+a	70	UHM467.41073_R.bin.43	focal125	amphibian	Anaerotruncus		130
+a	71	UHM979.23045_R.bin.35	focal125	amphibian	Anaerotruncus		144
+a	72	UHM1327.41103_R.bin.37	focal125	amphibian	Anaerotruncus		118
+a	73	UHM1327.23073_R.bin.32	focal125	amphibian	Anaerotruncus		57
+a	74	UHM1327.23073_R.bin.162	focal125	amphibian	Anaerotruncus		101
+a	75	UHM1210.41100_R.bin.209	focal125	amphibian	Anaerotruncus		63
+a	76	UHM967.23060_R.bin.109	focal125	amphibian	Anaerotruncus		95
+a	77	UHM989.41093_R.bin.167	focal125	amphibian	Anaerotruncus		105
+a	78	UHM1080.23066_R.bin.170	focal125	amphibian	Anaerotruncus		72
+a	79	UHM989.23064_R.bin.17	focal125	amphibian	Anaerotruncus		71
+a	80	UHM1073.23039_R.bin.123	focal125	amphibian	Anaerotruncus		53
+a	81	UHM1210.23070_R.bin.171	focal125	amphibian	Anaerotruncus		109
+a	82	UHM982.23046_R.bin.54	focal125	amphibian	Anaerotruncus		64
+a	83	GCA_003612625.1	focal125	reference	Anaerotruncus		64
+a	84	UHM982.23046_R.bin.56	focal125	amphibian	Anaerotruncus		94
+a	85	UHM982.23046_R.bin.60	focal125	amphibian	Anaerotruncus		138
+a	86	UHM989.41093_R.bin.182	focal125	amphibian	Anaerotruncus		73
+a	87	GCF_900078395.1	focal125	reference	Anaerotruncus		68
+a	88	UHM979.23045_R.bin.46	focal125	amphibian	Anaerotruncus		60
+a	89	STP248.12601_R.bin.68	focal125	amphibian	Anaerotruncus		54
+a	90	UHM1327.23073_R.bin.171	focal125	amphibian	Anaerotruncus		57
+a	91	GCA_938014855.1	focal125	reference	Anaerotruncus		75
+a	92	GCA_023394255.1	focal125	reference	Anaerotruncus		55
+a	93	GCF_900186535.1	focal125	reference	Anaerotruncus		62
+a	94	UHM973.23044_R.bin.137	focal125	amphibian	Anaerotruncus		55
+a	95	UHM973.23044_R.bin.32	focal125	amphibian	Anaerotruncus		92
+a	96	EHM047878	focal125	amphibian	Anaerotruncus		67
+a	97	UHM1225.41101_R.bin.121	focal125	amphibian	Anaerotruncus		66
+a	98	STP248.12601_R.bin.109	focal125	amphibian	Anaerotruncus		75
+a	99	UHM1225.23071_R.bin.134	focal125	amphibian	Anaerotruncus		61
+a	100	GCF_010206195.1	focal125	reference	Anaerotruncus		61
+a	101	LBJMR02800__metabat2_low_PE.053	focal125	endotherm	Anaerotruncus		55
+a	102	GCF_025146135.1	focal125	reference	Anaerotruncus		58
+a	103	UHM989.23064_R.bin.222	focal125	amphibian	Anaerotruncus		63
+a	104	GCF_900199635.1	focal125	reference	Anaerotruncus		59
+a	105	GCF_902490045.1	focal125	reference	Anaerotruncus		58
+a	106	STP294.12602_R.bin.76	focal125	amphibian	Anaerotruncus		57
+a	107	UHM1225.23071_R.bin.179	focal125	amphibian	Anaerotruncus		60
+a	108	UHM967.23060_R.bin.30	focal125	amphibian	Anaerotruncus		68
+a	109	GCA_019114825.1	focal125	reference	Anaerotruncus		44
+a	110	GCA_904398655.1	focal125	reference	Anaerotruncus		48
+a	111	UHM1171.23069_R.bin.122	focal125	amphibian	Anaerotruncus		62
+a	112	UHM298.23040_R.bin.64	focal125	amphibian	Anaerotruncus		59
+a	113	EHM059578	focal125	amphibian	Anaerotruncus		59
+a	114	EHM034939	focal125	amphibian	Anaerotruncus		67
+a	115	EHM060105	focal125	amphibian	Anaerotruncus		54
+a	116	UHM1210.41100_R.bin.65	focal125	amphibian	Anaerotruncus		63
+a	117	UHM1327.41103_R.bin.168	focal125	amphibian	Anaerotruncus		47
+a	118	UHM1327.23073_R.bin.65	focal125	amphibian	Anaerotruncus		57
+a	119	UHM1110.41099_R.bin.8	focal125	amphibian	Anaerotruncus		50
+a	120	UHM1327.23073_R.bin.131	focal125	amphibian	Anaerotruncus		54
+a	121	UHM467.23049_R.bin.12	focal125	amphibian	Anaerotruncus		63
+a	122	UHM1110.41099_R.bin.120	focal125	amphibian	Anaerotruncus		57
+a	123	UHM1228.23072_R.bin.192	focal125	amphibian	Anaerotruncus		60
+b	0	STP294.12602_R.bin.35	unassigned_clade	herptile	unassigned	1	69
+b	1	STP672.12605_R.bin.78	unassigned_clade	herptile	unassigned	1	44
+b	2	UHM1073.23039_R.bin.126	unassigned_clade	herptile	unassigned	1	71
+b	3	UHM1210.23070_R.bin.72	unassigned_clade	herptile	unassigned	1	52
+b	4	UHM1225.41101_R.bin.141	unassigned_clade	herptile	unassigned	1	49
+b	5	UHM1228.23072_R.bin.80	unassigned_clade	herptile	unassigned	1	53
+b	6	UHM969.23061_R.bin.67	unassigned_clade	herptile	unassigned	1	59
+b	7	UHM979.23045_R.bin.154	unassigned_clade	herptile	unassigned	1	78
+b	8	UHM984.23047_R.bin.47	unassigned_clade	herptile	unassigned	1	60
+b	9	UHM989.23064_R.bin.228	unassigned_clade	herptile	unassigned	1	58
+b	10	UHM993.41094_R.bin.22	unassigned_clade	herptile	unassigned	1	60
+b	11	UHM975.23062_R.bin.164	unassigned_clade	herptile	unassigned	2	180
+b	12	UHM979.23045_R.bin.91	unassigned_clade	herptile	unassigned	2	174
+b	13	UHM982.41090_R.bin.104	unassigned_clade	herptile	unassigned	2	163
+b	14	EHM058381	unassigned_clade	ehi_amphibian	unassigned	3	107
+b	15	UHM1110.41099_R.bin.111	unassigned_clade	herptile	unassigned	3	101
+b	16	UHM1228.23072_R.bin.11	unassigned_clade	herptile	unassigned	3	95
+b	17	UHM1210.23070_R.bin.247	unassigned_clade	herptile	unassigned	4	60
+b	18	UHM979.23045_R.bin.95	unassigned_clade	herptile	unassigned	4	35
+b	19	UHM1327.41103_R.bin.70	unassigned_clade	herptile	unassigned	5	19
+b	20	UHM467.41073_R.bin.56	unassigned_clade	herptile	unassigned	5	20
+b	21	EHM034555	unassigned_clade	ehi_amphibian	unassigned	6	84
+b	22	EHM034744	unassigned_clade	ehi_amphibian	unassigned	6	57
+b	23	STP294.12602_R.bin.85	unassigned_clade	herptile	unassigned	7	131
+b	24	UHM1228.23072_R.bin.211	unassigned_clade	herptile	unassigned	7	179
+b	25	UHM1210.41100_R.bin.158	unassigned_clade	herptile	unassigned	8	86
+b	26	UHM1327.41103_R.bin.132	unassigned_clade	herptile	unassigned	8	111
+b	27	EHM058629	unassigned_clade	ehi_amphibian	unassigned	singleton	49
+b	28	STP572.12604_R.bin.88	unassigned_clade	herptile	unassigned	singleton	61
