@@ -13,7 +13,7 @@ This repository holds the analyses of Bacillota_A genomes recovered from amphibi
 - The study uses 174 metagenomes, one sequencing run each, in two NCBI BioProjects:
   - [PRJNA1515299](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1515299): 124 runs, publicly released.
   - PRJNA1264678: 50 runs, submitted to NCBI and not publicly released yet.
-- Of the 2,229 MAGs, 59 are included in a genome submission under PRJNA1264678 and are not publicly released yet. The other 2,170 have not been deposited yet. Accession numbers will be added here.
+- Of the 2,229 MAGs, 59 are included in a genome submission under PRJNA1264678 and are not publicly released yet. Accession information for the remaining 2,170 MAGs will be provided when available.
 - The comparison genomes come from the Earth Hologenome Initiative (EHI) catalog ([Gaun et al. 2025, GigaScience 14:giaf102](https://doi.org/10.1093/gigascience/giaf102)), the animal gut catalog of [Youngblut et al. 2020, mSystems 5:e01045-20](https://doi.org/10.1128/mSystems.01045-20), and GTDB release r220.
 
 ## Taxonomy
