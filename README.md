@@ -41,7 +41,7 @@ Scripts in `scripts/` and `jobs/` share one numbered series. The number identifi
 - **Figure 1.** Sampling, genome quality, dereplication by family and chimerism screen. File: `Figure1_catalog.pdf`. Script: `10_figure1_catalog.py`.
 - **Figure 2.** Species-level novelty against GTDB r220 and expansion by genus. File: `Figure2_novelty_expansion.pdf`. Script: `24_figure2_novelty.py`.
 - **Figure 3.** Genus overlap between genome catalogs. File: `Figure3_cross_catalog_overlap.pdf`. Script: `36_figure3_cross_catalog.py`.
-- **Figure 4.** Recovery of genomic features against feature length. File: `Figure_feature_length_ratio.pdf`. Script: `87_figure_feature_length_ratio.py` (to be added).
+- **Figure 4.** Recovery of genomic features against feature length. File: `Figure_feature_length_ratio.pdf`. Script: `87_figure_feature_length_ratio.py`.
 - **Figure 5.** Gene content of *Anaerotruncus* and *Paludihabitans*. File: `Figure_gene_content.pdf`. Script: `59_figure_gene_content.py`, run by `121_amphibian_only_rerun.py`.
 - **Figure 6.** GGDEF/EAL proteins and domain combinations per genome. File: `Figure_cdg_counts.pdf`. Script: `122_figure_cdg_counts.py`.
 - **Figure 7.** *Angelakisella* neighborhood tree with gene content heatmaps. File: `Figure_angelakisella_neighborhood_heatmap.pdf`. Script: `109_figure_angelakisella.py`.
@@ -51,7 +51,7 @@ Scripts in `scripts/` and `jobs/` share one numbered series. The number identifi
 
 - **Figure S1.** Read profiles compared with recovered genomes. File: `Figure_reads_vs_genomes.pdf`. Script: `42_figure_reads_vs_genomes.py`.
 - **Figure S2.** Ruminococcaceae tree with relative evolutionary divergence and genus assignment. File: `Figure_family_tree_red.pdf`. Script: `90_figure_family_tree.py`.
-- **Figure S3.** CAZy families across the focal genomes. File: `Figure_cazy_tree_heatmap.pdf`. Script: `84_figure_cazy_tree_heatmap.py`. **Superseded, to be redrawn before manuscript submission.** This version reports 124 tested genomes and includes one lizard genome. The corrected analysis used 123 genomes, and its values are in Table S9.
+- **Figure S3.** CAZy families across the focal genomes. File: `Figure_cazy_tree_heatmap.pdf`. Script: `84_figure_cazy_tree_heatmap.py`.
 
 ### Supplementary tables
 

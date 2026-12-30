@@ -4,6 +4,7 @@
 |---|---|
 | `amphibian_only_rerun.log` | **Current** for scripts 115, 116, 117, 118 and 120 (run by script 121) |
 | `one_genome_per_animal.log` | **Current** (script 123) |
+| `figure_cazy_tree_heatmap.log` | **Current** (script 84, Figure S3) |
 | `variance_partition_all_arms.log`, `genus_overlap_null.log`, `pyrg_thyx_check.log` | Current (scripts 113, 114 and 119) |
 | `kdp_database_check.log`, `within_genus_relatedness_curation.log`, `within_genus_relatedness_sets_only.log` | Checks made before the first runs of scripts 116 and 117 |
 | `test_119_pyrg_thyx_check.log`, `test_120_cdg_protein_counts.log` | Unit tests |
