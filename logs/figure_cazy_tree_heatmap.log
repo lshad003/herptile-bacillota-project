@@ -1,0 +1,52 @@
+srun: job 33946936 queued and waiting for resources
+srun: job 33946936 has been allocated resources
+========================================================================
+STEP 1  INPUTS
+========================================================================
+  genomes: 153   families detected: 389
+  by set: {'focal125': 124, 'unassigned_clade': 29}
+  tested: 196   significant at q<0.05: 22
+    amphibian-higher 12   reference-higher 10
+  same families and directions as Table S9
+  tested genomes: 123
+  focal set without the lizard genome: 124   unassigned_clade: 29
+
+========================================================================
+STEP 2  COLUMN ORDER
+========================================================================
+  columns ordered: amphibian-higher, then untested/ns, then reference-higher
+  by class: {'GH': 292, 'GT': 42, 'PL': 19, 'CBM': 18, 'CE': 13, 'AA': 3, 'other': 2}
+  NOT tested (too rare or near-universal): 193
+
+========================================================================
+STEP 3  PRUNE TO THE FOCAL SET ONLY
+========================================================================
+  pruned tips: 124
+  THE UNASSIGNED CLADES ARE NOT ON THIS TREE. In v1 they were, and
+  pruning collapsed 8 clades with different sisters into one apparent
+  block. They are drawn as a separate panel below instead.
+  focal matrix: 124 x 389   density 0.245
+  unassigned matrix: 29 x 389   density 0.210
+layout: 124 top rows, 29 bottom rows, figure 19.0 x 21.0 inches
+  wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/figures/Figure_cazy_tree_heatmap.pdf
+  wrote /bigdata/stajichlab/lshad003/herptile-bacillota-project/results/amphibian_only/cazy_tree_heatmap_order.tsv
+
+========================================================================
+CAPTION REQUIREMENTS
+========================================================================
+  1. THE TEST IS WITHIN GENUS. Model is presence ~ amphibian + genus,
+     so genus is adjusted for and the amphibian term is the contrast:
+     46 vs 16 in Anaerotruncus, 51 vs 10 in UBA866.
+  2. Only these two genera have amphibian and reference genomes
+     phylogenetically interleaved (Slatkin-Maddison, >=5 transitions).
+     Elsewhere host and lineage are the same variable.
+  3. Panel a is a PRUNED SUBTREE, not a new inference.
+  4. Panel b rows are NOT phylogenetically ordered and the clades are
+     NOT sister to the focal genera. Sisters are Hydrogenoanaerobacterium,
+     Faecivivens, Harryflintia, Avimicrobium and UBA1405.
+  5. All 389 detected families are shown. 196 were tested; the rest were
+     too rare or near-universal to fit.
+  6. dbCAN v13.0, i-Evalue < 1e-15, coverage > 0.35. 
+  7. Presence/absence, not copy number.
+
+FIG_CAZY_TREE_HEATMAP_V3_20261230 COMPLETE

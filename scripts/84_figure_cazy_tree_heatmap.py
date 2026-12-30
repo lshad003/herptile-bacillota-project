@@ -1,7 +1,10 @@
 # The CAZy family heatmap is drawn against a pruned subtree of the focal genomes.
 # Source: /bigdata/stajichlab/lshad003/ruminococcaceae-agent/scripts/fig_cazy_tree_heatmap_v2.py
-# Output: results/figures/Figure_cazy_tree_heatmap_v2.pdf and .png,
-#         results/cazy_tree_heatmap_v2_order.tsv
+# Changed 2026-12-30: UBA866 UHM207.23041_R.bin.56, a lizard genome, is left out, and the
+# test results come from the run without it (script 121). Draws only, tests nothing.
+# Output: figures/Figure_cazy_tree_heatmap.pdf (Figure S3) and
+#         results/amphibian_only/cazy_tree_heatmap_order.tsv
+# It refuses to overwrite either file.
 import os, sys, csv
 from collections import Counter, OrderedDict
 import numpy as np
@@ -12,13 +15,20 @@ from matplotlib.collections import LineCollection
 from matplotlib.patches import Rectangle, Patch
 import dendropy
 
-BASE = "/bigdata/stajichlab/lshad003/ruminococcaceae-agent"
+CLUSTER = "/bigdata/stajichlab/lshad003"
+ROOT = os.environ.get("CH3_BASE", CLUSTER)          # changed only for tests
+BASE = os.path.join(ROOT, "ruminococcaceae-agent")
+REPO = os.path.join(ROOT, "herptile-bacillota-project")
 TREE = os.path.join(BASE, "work/rep_tree/figure_tree.nwk")
 META = os.path.join(BASE, "work/rep_tree/figure_tree_metadata_genus.tsv")
 MTX  = os.path.join(BASE, "results/cazy_focal_family_matrix.tsv")
-HAP  = os.path.join(BASE, "results/happi_cazy_focal.tsv")
-FIGD = os.path.join(BASE, "results/figures")
-OUTT = os.path.join(BASE, "results/cazy_tree_heatmap_v2_order.tsv")
+HAP  = os.path.join(REPO, "work/amphibian_only/happi_cazy_focal.tsv")
+S9   = os.path.join(REPO, "tables/TableS9_cazy_significant_families.tsv")
+FIG  = os.path.join(REPO, "figures/Figure_cazy_tree_heatmap.pdf")
+OUTT = os.path.join(REPO, "results/amphibian_only/cazy_tree_heatmap_order.tsv")
+DROP = "UHM207.23041_R.bin.56"
+EXPECT = {("Anaerotruncus", "amphibian"): 46, ("Anaerotruncus", "reference"): 16,
+          ("UBA866", "amphibian"): 51, ("UBA866", "reference"): 10}
 Q = 0.05
 
 def die(m):
@@ -41,13 +51,20 @@ def cls(f):
 print("=" * 72)
 print("STEP 1  INPUTS")
 print("=" * 72)
-for p in (TREE, META, MTX, HAP):
+for p in (TREE, META, MTX, HAP, S9):
     if not os.path.exists(p):
         die("missing " + p)
+for p in (FIG, OUTT):
+    if os.path.exists(p):
+        die("already exists, not overwriting " + p)
 rows = list(csv.DictReader(open(MTX), delimiter="\t"))
+if sum(r["genome_id"] == DROP for r in rows) != 1:
+    die("expected exactly one row for " + DROP)
+rows = [r for r in rows if r["genome_id"] != DROP]
 cz = {r["genome_id"]: r for r in rows}
 meta_cols = {"genome_id", "set", "genus", "arm", "clade", "total"}
-allfams = [c for c in rows[0].keys() if c not in meta_cols]
+allfams = [c for c in rows[0].keys() if c not in meta_cols
+           and any(int(r[c]) > 0 for r in rows)]
 print("  genomes: %d   families detected: %d" % (len(cz), len(allfams)))
 print("  by set: %s" % dict(Counter(r["set"] for r in rows)))
 
@@ -63,9 +80,26 @@ print("    amphibian-higher %d   reference-higher %d"
       % (sum(1 for v in direction.values() if v > 0),
          sum(1 for v in direction.values() if v < 0)))
 
+s9 = {r["family"]: (1 if r["direction"] == "amphibian_higher" else -1)
+      for r in csv.DictReader(open(S9), delimiter="\t")}
+if s9 != direction:
+    die("the significant families or their directions differ from Table S9")
+if not tested <= set(allfams):
+    die("a tested family is not in the matrix")
+print("  same families and directions as Table S9")
+
 focal = [g for g in cz if cz[g]["set"] == "focal125"]
 unass = [g for g in cz if cz[g]["set"] == "unassigned_clade"]
-print("  focal125: %d   unassigned_clade: %d" % (len(focal), len(unass)))
+got = Counter((cz[g]["genus"], cz[g]["arm"]) for g in focal
+              if cz[g]["arm"] in ("amphibian", "reference"))
+if dict(got) != EXPECT:
+    die("tested genomes are %s, expected %s" % (dict(got), EXPECT))
+n_tested = sum(got.values())
+other = [g for g in focal if cz[g]["arm"] not in ("amphibian", "reference")]
+if len(other) != 1 or cz[other[0]]["arm"] != "endotherm":
+    die("expected one endotherm-labelled genome, found %s" % other)
+print("  tested genomes: %d" % n_tested)
+print("  focal set without the lizard genome: %d   unassigned_clade: %d" % (len(focal), len(unass)))
 
 print("")
 print("=" * 72)
@@ -137,9 +171,8 @@ for nd in tree.preorder_node_iter():
         segs.append([(x, min(ys)), (x, max(ys))])
 xmax = max((nd.root_distance or 0.0) for nd in tree.preorder_node_iter())
 
-ARM = {"amphibian": "#b2182b", "reference": "#2166ac", "endotherm": "#000000",
-       "herptile": "#b2182b", "ehi_amphibian": "#e08214"}
-GEN = {"Anaerotruncus": "#1f78b4", "UBA866": "#a6cee3"}
+ARM = {"amphibian": "#2c6fbb", "reference": "#c1440e", "endotherm": "#000000"}   # as in Figure 5
+GEN = {"Anaerotruncus": "#1b7837", "UBA866": "#a6dba0"}
 CLADE = ["#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462",
          "#b3de69", "#fccde5"]
 
@@ -147,8 +180,8 @@ CLADE = ["#8dd3c7", "#ffffb3", "#bebada", "#fb8072", "#80b1d3", "#fdb462",
 # block and a row in the unassigned block are drawn at the same height.
 N_TOP, N_BOT = M.shape[0], U.shape[0]
 ROW_IN = 0.105
-GAP_IN = 0.85
-MARGIN_TOP_IN, MARGIN_BOT_IN = 1.1, 1.6
+GAP_IN = 1.45
+MARGIN_TOP_IN, MARGIN_BOT_IN = 1.9, 1.6
 FIG_W = 19.0
 FIG_H = (MARGIN_BOT_IN + N_BOT * ROW_IN + GAP_IN
          + N_TOP * ROW_IN + MARGIN_TOP_IN)
@@ -166,7 +199,7 @@ print("layout: %d top rows, %d bottom rows, figure %.1f x %.1f inches"
 ax = fig.add_axes([TL, HTOP, TW, H_TOP_FRAC])
 ax.add_collection(LineCollection(segs, colors="#3a3a3a", linewidths=0.45))
 ax.set_xlim(-0.01 * xmax, xmax * 1.02)
-ax.set_ylim(-1, n)
+ax.set_ylim(-0.5, n - 0.5)      # same row edges as the heatmap
 ax.invert_yaxis()
 for s in ("top", "right", "left"):
     ax.spines[s].set_visible(False)
@@ -175,13 +208,13 @@ ax.tick_params(axis="x", labelsize=8)
 ax.set_xlabel("substitutions per site (bac120 subtree)", fontsize=8)
 
 x = TL + TW + 0.010
-for name, fn in [("arm", lambda L: ARM.get(cz[tip2g[L]]["arm"], "#999")),
-                 ("genus", lambda L: GEN.get(cz[tip2g[L]]["genus"], "#e0e0e0"))]:
+for name, fn in [("group", lambda L: ARM[cz[tip2g[L]]["arm"]]),
+                 ("genus", lambda L: GEN[cz[tip2g[L]]["genus"]])]:
     a2 = fig.add_axes([x, HTOP, CW, H_TOP_FRAC])
     for i, L in enumerate(labels):
         a2.add_patch(Rectangle((0, i), 1, 1, facecolor=fn(L), edgecolor="none"))
     a2.set_xlim(0, 1)
-    a2.set_ylim(-1, n)
+    a2.set_ylim(0, n)
     a2.invert_yaxis()
     a2.set_xticks([])
     a2.set_yticks([])
@@ -191,7 +224,7 @@ for name, fn in [("arm", lambda L: ARM.get(cz[tip2g[L]]["arm"], "#999")),
             rotation=90, ha="center", va="top")
     x += CW + GP
 
-cmap = matplotlib.colors.ListedColormap(["#ececec", "#1f4e79"])
+cmap = matplotlib.colors.ListedColormap(["#ececec", "#3a3a3a"])
 axh = fig.add_axes([HX, HTOP, HW, H_TOP_FRAC])
 axh.imshow(M, aspect="auto", interpolation="nearest", vmin=0, vmax=1, cmap=cmap)
 STEP_A = max(1, len(fams) // 90)
@@ -199,15 +232,16 @@ axh.set_xticks(range(0, len(fams), STEP_A))
 axh.set_xticklabels([fams[k] for k in range(0, len(fams), STEP_A)],
                     rotation=90, fontsize=5.5)
 axh.set_yticks([])
-axh.set_title("a   %d focal genomes, Anaerotruncus and UBA866. The %d tested are the amphibian and GTDB reference genomes; the endotherm-labelled genome is drawn but excluded from the test." % (M.shape[0], M.shape[0] - 1),
+axh.set_title("a   %d focal genomes, Anaerotruncus and UBA866. The %d amphibian and reference genomes are tested; "
+              "the endotherm-labelled genome is drawn but not tested." % (M.shape[0], n_tested),
               loc="left", fontsize=11, fontweight="bold")
 for s in ("top", "right", "left", "bottom"):
     axh.spines[s].set_visible(False)
 
-axm = fig.add_axes([HX, HTOP - (0.34 / FIG_H), HW, 0.24 / FIG_H])
+axm = fig.add_axes([HX, HTOP - (0.80 / FIG_H), HW, 0.18 / FIG_H])
 for j, f in enumerate(fams):
-    c = "#b2182b" if f in sig and direction[f] > 0 else \
-        ("#2166ac" if f in sig else ("#bdbdbd" if f in tested else "#ffffff"))
+    c = ARM["amphibian"] if f in sig and direction[f] > 0 else \
+        (ARM["reference"] if f in sig else ("#bdbdbd" if f in tested else "#ffffff"))
     axm.add_patch(Rectangle((j, 0), 1, 1, facecolor=c, edgecolor="none"))
 axm.set_xlim(0, len(fams))
 axm.set_ylim(0, 1)
@@ -227,13 +261,13 @@ axu.set_xticklabels([fams[k] for k in range(0, len(fams), step)],
                     rotation=90, fontsize=5.5)
 for s in ("top", "right", "left", "bottom"):
     axu.spines[s].set_visible(False)
-axu.set_title("b   29 genus-unassigned genomes, DESCRIPTIVE ONLY, not tested. "
+axu.set_title("b   %d genus-unassigned genomes, DESCRIPTIVE ONLY, not tested. "
               "Row order is by clade, NOT phylogeny: these 8 clades sit in "
-              "different parts of the family tree with different sister genera.",
+              "different parts of the family tree with different sister genera." % len(unass),
               loc="left", fontsize=10, fontweight="bold")
-axu.set_xlabel("%d CAZy families detected across all 154 genomes, ordered: "
+axu.set_xlabel("%d CAZy families detected across all %d genomes, ordered: "
                "amphibian-higher, untested or not significant, reference-higher"
-               % len(fams), fontsize=9)
+               % (len(fams), len(cz)), fontsize=9)
 
 axc = fig.add_axes([HX - (CW + GP), HBOT, CW, H_BOT_FRAC])
 for i, g in enumerate(unass):
@@ -256,17 +290,16 @@ for s in ("top", "right", "left", "bottom"):
 axc.text(0.5, -0.004, "clade", transform=axc.transAxes, fontsize=7.5,
          rotation=90, ha="center", va="top")
 
-h = [Patch(facecolor=ARM["amphibian"], label="amphibian / herptile"),
-     Patch(facecolor=ARM["reference"], label="GTDB reference"),
-     Patch(facecolor=ARM["ehi_amphibian"], label="EHI newt"),
-     Patch(facecolor=ARM["endotherm"], label="endotherm-labelled, excluded from test"),
+h = [Patch(facecolor=ARM["amphibian"], label="amphibian"),
+     Patch(facecolor=ARM["reference"], label="reference"),
+     Patch(facecolor=ARM["endotherm"], label="endotherm-labelled, not tested"),
      Patch(facecolor=GEN["Anaerotruncus"], label="Anaerotruncus"),
      Patch(facecolor=GEN["UBA866"], label="UBA866 / Paludihabitans"),
-     Patch(facecolor="#1f4e79", label="family present"),
-     Patch(facecolor="#ececec", label="family absent"),
-     Patch(facecolor="#b2182b", label="q<0.05, higher in amphibian (%d)"
+     Patch(facecolor="#3a3a3a", label="family detected"),
+     Patch(facecolor="#ececec", label="family not detected"),
+     Patch(facecolor=ARM["amphibian"], label="q<0.05, higher in amphibian (%d)"
            % sum(1 for v in direction.values() if v > 0)),
-     Patch(facecolor="#2166ac", label="q<0.05, higher in reference (%d)"
+     Patch(facecolor=ARM["reference"], label="q<0.05, higher in reference (%d)"
            % sum(1 for v in direction.values() if v < 0)),
      Patch(facecolor="#bdbdbd", label="tested, not significant (%d)"
            % (len(tested) - len(sig))),
@@ -274,34 +307,31 @@ h = [Patch(facecolor=ARM["amphibian"], label="amphibian / herptile"),
            label="not tested, too rare or near-universal (%d)"
            % (len(fams) - len(tested)))]
 fig.legend(handles=h, loc="upper left",
-           bbox_to_anchor=(0.035, min(1.0, HTOP + H_TOP_FRAC + (1.15 / FIG_H))),
+           bbox_to_anchor=(TL, HTOP + H_TOP_FRAC + (1.32 / FIG_H)),
            frameon=False, fontsize=8.5, ncol=4)
 fig.suptitle("CAZy family presence: within-genus amphibian versus reference contrast, "
-             "all %d detected families" % len(fams), fontsize=13,
-             y=min(0.995, HTOP + H_TOP_FRAC + (0.62 / FIG_H)))
+             "all %d detected families" % len(fams), fontsize=13, x=TL, ha="left",
+             y=HTOP + H_TOP_FRAC + (1.65 / FIG_H))
 
-for e in ("pdf", "png"):
-    o = os.path.join(FIGD, "Figure_cazy_tree_heatmap_v2." + e)
-    fig.savefig(o, dpi=250, bbox_inches="tight")
-    print("  wrote " + o)
+fig.savefig(FIG, bbox_inches="tight")
+print("  wrote " + FIG)
+if os.environ.get("CH3_BASE"):
+    fig.savefig(FIG[:-4] + ".png", dpi=110, bbox_inches="tight")
 plt.close(fig)
 
-if os.path.exists(OUTT):
-    print("  NOT overwriting existing " + OUTT)
-else:
-    with open(OUTT, "w") as fh:
-        fh.write("panel\torder\tgenome_id\tset\tarm\tgenus\tclade\tn_families\n")
-        for i, L in enumerate(labels):
-            r = cz[tip2g[L]]
-            fh.write("a\t%d\t%s\t%s\t%s\t%s\t%s\t%d\n"
-                     % (i, tip2g[L], r["set"], r["arm"], r["genus"], r["clade"],
-                        int(M[i].sum())))
-        for i, g in enumerate(unass):
-            r = cz[g]
-            fh.write("b\t%d\t%s\t%s\t%s\t%s\t%s\t%d\n"
-                     % (i, g, r["set"], r["arm"], r["genus"], r["clade"],
-                        int(U[i].sum())))
-    print("  wrote " + OUTT)
+with open(OUTT, "w") as fh:
+    fh.write("panel\torder\tgenome_id\tset\tarm\tgenus\tclade\tn_families\n")
+    for i, L in enumerate(labels):
+        r = cz[tip2g[L]]
+        fh.write("a\t%d\t%s\t%s\t%s\t%s\t%s\t%d\n"
+                 % (i, tip2g[L], r["set"], r["arm"], r["genus"], r["clade"],
+                    int(M[i].sum())))
+    for i, g in enumerate(unass):
+        r = cz[g]
+        fh.write("b\t%d\t%s\t%s\t%s\t%s\t%s\t%d\n"
+                 % (i, g, r["set"], r["arm"], r["genus"], r["clade"],
+                    int(U[i].sum())))
+print("  wrote " + OUTT)
 
 print("")
 print("=" * 72)
@@ -309,7 +339,7 @@ print("CAPTION REQUIREMENTS")
 print("=" * 72)
 print("  1. THE TEST IS WITHIN GENUS. Model is presence ~ amphibian + genus,")
 print("     so genus is adjusted for and the amphibian term is the contrast:")
-print("     46 vs 16 in Anaerotruncus, 52 vs 10 in UBA866.")
+print("     %d vs %d in Anaerotruncus, %d vs %d in UBA866." % tuple(EXPECT.values()))
 print("  2. Only these two genera have amphibian and reference genomes")
 print("     phylogenetically interleaved (Slatkin-Maddison, >=5 transitions).")
 print("     Elsewhere host and lineage are the same variable.")
@@ -319,9 +349,8 @@ print("     NOT sister to the focal genera. Sisters are Hydrogenoanaerobacterium
 print("     Faecivivens, Harryflintia, Avimicrobium and UBA1405.")
 print("  5. All %d detected families are shown. %d were tested; the rest were" % (len(fams), len(tested)))
 print("     too rare or near-universal to fit.")
-print("  6. dbCAN v13.0, i-Evalue < 1e-15, coverage > 0.35. Nulls 101 and 202")
-print("     returned 0 of 196. 8 of 196 raised a spline boundary warning.")
+print("  6. dbCAN v13.0, i-Evalue < 1e-15, coverage > 0.35. ")
 print("  7. Presence/absence, not copy number.")
 print("")
-print("FIG_CAZY_TREE_HEATMAP_V2_20260806 COMPLETE")
-# FIG_CAZY_TREE_HEATMAP_V2_20260806
+print("FIG_CAZY_TREE_HEATMAP_V3_20261230 COMPLETE")
+# FIG_CAZY_TREE_HEATMAP_V3_20261230

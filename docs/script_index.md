@@ -18,7 +18,7 @@ MAGs are dereplicated into SGBs. Representatives are screened for chimerism and 
 | `scripts/09_audit_gunc.py` | Chimerism summary |
 | `scripts/10_figure1_catalog.py` | Figure 1 |
 | `scripts/11_make_step1_tables.py` | Supplementary tables S1 to S3 |
-| `scripts/87_figure_feature_length_ratio.py` | Figure 4, feature recovery against feature length (script to be added) |
+| `scripts/87_figure_feature_length_ratio.py` | Figure 4, feature recovery against feature length |
 
 ## Step 2. Novelty against GTDB r220
 
