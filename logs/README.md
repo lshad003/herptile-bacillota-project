@@ -15,3 +15,7 @@ Script 123 ran at commit 40f52c0, and `results/one_per_animal/provenance.tsv` re
 checksum of that version. Afterwards only the wording of comments and printed
 text in the script changed, not its logic, and one line of
 `one_genome_per_animal.log` was edited to match.
+
+Script 121 ran at commit f6eaf28, when `tables/` still held the first versions.
+The caption notes that script 59 prints at the end of `amphibian_only_rerun.log`
+are fixed text from the first run and do not describe the corrected figure.
