@@ -51,7 +51,7 @@ Scripts in `scripts/` and `jobs/` share one numbered series. The number identifi
 
 - **Figure S1.** Read profiles compared with recovered genomes. File: `Figure_reads_vs_genomes.pdf`. Script: `42_figure_reads_vs_genomes.py`.
 - **Figure S2.** Ruminococcaceae tree with relative evolutionary divergence and genus assignment. File: `Figure_family_tree_red.pdf`. Script: `90_figure_family_tree.py`.
-- **Figure S3.** CAZy families across the focal genomes. File: `Figure_cazy_tree_heatmap.pdf`. Script: `84_figure_cazy_tree_heatmap.py`.
+- **Figure S3.** CAZy families across the focal genomes. File: `Figure_cazy_tree_heatmap.pdf`. Script: `84_figure_cazy_tree_heatmap.py`. **Superseded, to be redrawn before manuscript submission.** This version reports 124 tested genomes and includes one lizard genome. The corrected analysis used 123 genomes, and its values are in Table S9.
 
 ### Supplementary tables
 
