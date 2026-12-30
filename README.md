@@ -6,11 +6,13 @@ Shadmani L, et al. In preparation.
 
 ## Overview
 
-This repository holds the analyses of Bacillota_A genomes recovered from amphibian and reptile gut metagenomes. The catalog has 2,229 metagenome-assembled genomes (MAGs), dereplicated into 1,171 species-level genome bins (SGBs). The study compares the catalog with GTDB and with other animal gut genome catalogs, with a focus on Ruminococcaceae. It also compares gene content, genome size and biosynthetic gene clusters between amphibian and reference genomes.
+This repository holds the analyses of Bacillota_A genomes recovered from amphibian and reptile gut metagenomes. The catalog has 2,229 metagenome-assembled genomes (MAGs), dereplicated at 95% average nucleotide identity (ANI) into 1,171 species-level genome bins (SGBs). The study compares the catalog with GTDB and with other animal gut genome catalogs, with a focus on Ruminococcaceae. It also compares gene content, genome size and biosynthetic gene clusters between amphibian and reference genomes.
 
 ## Data availability
 
-- The Bacillota_A genomes from this study have not been deposited yet. The accession numbers will be added here.
+- The study uses 174 metagenomes, one sequencing run each, in two NCBI BioProjects:
+  - [PRJNA1515299](https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1515299): 124 runs, publicly released.
+  - PRJNA1264678: 50 runs, submitted to NCBI and not publicly released yet.
 - The comparison genomes come from the Earth Hologenome Initiative (EHI) catalog ([Gaun et al. 2025, GigaScience 14:giaf102](https://doi.org/10.1093/gigascience/giaf102)), the animal gut catalog of [Youngblut et al. 2020, mSystems 5:e01045-20](https://doi.org/10.1128/mSystems.01045-20), and GTDB release r220.
 
 ## Taxonomy
