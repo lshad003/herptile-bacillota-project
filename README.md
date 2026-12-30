@@ -66,7 +66,7 @@ Scripts in `scripts/` and `jobs/` share one numbered series. The number identifi
 - **Table S9.** CAZy families that differ in prevalence. File: `TableS9_cazy_significant_families.tsv`. Script: `85_make_step5_tables.py`, run by `121_amphibian_only_rerun.py`.
 - **Table S10.** Biosynthetic gene cluster classes by genome set. File: `TableS10_bgc_class_composition.tsv`. Script: `86_make_step7_table.py`.
 
-The folders `figures/with_lizard_genome/` and `tables/with_lizard_genome/` hold earlier versions of Figure 5 and Tables S8 and S9. They are superseded and should not be used.
+The folders `figures/with_lizard_genome/` and `tables/with_lizard_genome/` hold earlier versions of Figure 5, Figure S3 and Tables S8 and S9. They are superseded and should not be used.
 
 ## Software
 
