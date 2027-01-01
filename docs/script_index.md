@@ -189,3 +189,12 @@ The amphibian and reference comparisons are repeated without one lizard genome t
 | `scripts/122_figure_cdg_counts.py` | Figure 6, GGDEF/EAL protein counts and domain combinations |
 | `scripts/123_one_genome_per_animal.py` | Tests with one genome per animal, output in `results/one_per_animal/` |
 | `scripts/test_123_one_genome_per_animal.py` | Unit tests for the script above |
+| `scripts/124_cdg_counts_genome_size.py` | GGDEF/EAL protein counts with estimated genome size in the model, output in `results/cdg_counts_genome_size/` |
+| `scripts/test_124_cdg_counts_genome_size.py` | Unit tests for the script above |
+
+## Check of the read profiles
+
+| File | Purpose |
+|---|---|
+| `scripts/125_bracken_database_check.py` | Whether each genus of Table S7 is in the Kraken2 database, and in how many samples it has reads |
+| `config/pluspf_20251015_genera.tsv` | Genera in that database, from the `inspect.txt` published with it |
