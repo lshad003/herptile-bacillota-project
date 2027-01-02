@@ -4,18 +4,20 @@
 """Was a genus of Table S7 detectable at all, and was it listed with reads?
 
 TWO QUESTIONS, both about script 41
-  database   Is the NCBI genus in the PlusPF database of 15 October 2025? A genus
-             that is not in the database cannot receive reads.
+  database   Is the NCBI genus in the published PlusPF index of 15 October 2025? A
+             genus that is not in the database cannot receive reads.
   zero rows  Script 41 counts a sample when the genus NAME is in the Bracken file,
              whatever the value beside it. Is any genus listed with no reads?
 
 THE DATABASE LIST. config/pluspf_20251015_genera.tsv holds every genus (rank G) of
   inspect.txt, published with the database at
   https://genome-idx.s3.amazonaws.com/kraken/pluspf_20251015/inspect.txt
-  (md5 bfa0d192dfedee3ea78df2c981684d23). To confirm that the samples were
-  classified with that database, every genus in the sample files is looked up in
-  the list by its NCBI taxonomy ID. If one is missing, the output says that the
-  database is NOT CONFIRMED.
+  (md5 bfa0d192dfedee3ea78df2c981684d23). Every genus in the sample files is looked
+  up in it by NCBI taxonomy ID, and the names must agree. If all do, the files are
+  COMPATIBLE WITH THE PUBLISHED INDEX. That cannot prove which copy or version of
+  the database was used: the observed genera are only a part of it.
+
+SAMPLES, NOT ROWS. A genus counts once per sample, however often it is listed.
 
 COUNTS ONLY. No test, no threshold, no change to Table S7 or to any other file.
 
@@ -57,7 +59,7 @@ def main():
         die("output exists, refusing to overwrite " + OUT)
     database = {r["taxonomy_id"]: r["name"] for r in read_tsv(GENERA)}
     if len(database) != N_GENERA:
-        die("expected %d genera in the database list, got %d" % (N_GENERA, len(database)))
+        die("expected %d genera in the published index, got %d" % (N_GENERA, len(database)))
     table = [r for r in read_tsv(S7) if r["bucket"] != "not_testable"]
     wild = sorted({r["sample_id_full"].strip() for r in read_tsv(MAGS) if r["source"].strip().upper() == "WILD"})
     path = lambda s: os.path.join(BRACK, s, "%s.%s.bracken.G.tsv" % (s, DB))
@@ -66,7 +68,8 @@ def main():
     if len(samples) != N_SAMPLES:
         die("these are not the samples of Table S7")
 
-    seen, unknown, n_rows, zero_reads, zero_fraction = {}, {}, 0, 0, 0
+    # name -> sample -> [most reads, highest fraction, last fraction, the one script 41 keeps]
+    seen, unknown, renamed, n_rows, zero_reads, zero_fraction, repeats = {}, {}, {}, 0, 0, 0, 0
     for s in samples:
         rows = read_tsv(path(s))
         need = ("name", "taxonomy_id", "new_est_reads", "fraction_total_reads")
@@ -77,43 +80,51 @@ def main():
             n_rows += 1
             zero_reads += reads <= 0
             zero_fraction += fraction <= 0
-            if r["taxonomy_id"].strip() not in database:
-                unknown[r["taxonomy_id"].strip()] = r["name"].strip()
-            seen.setdefault(r["name"].strip(), []).append((reads, fraction))
-    print("DATABASE  genera in the sample files: %d, not in the published list: %d" % (len(seen), len(unknown)))
-    for t, name in sorted(unknown.items())[:10]:
-        print("  %s %s" % (t, name))
-    print("  DATABASE %s" % ("NOT CONFIRMED, so the column in_database may not apply to these samples" if unknown
-                             else "CONFIRMED, every genus in the files is in the published list"))
+            taxid, name = r["taxonomy_id"].strip(), r["name"].strip()
+            if taxid not in database:
+                unknown[taxid] = name
+            elif database[taxid] != name:
+                renamed[taxid] = "%s, in the index %s" % (name, database[taxid])
+            here = seen.setdefault(name, {})
+            repeats += s in here
+            old = here.get(s, (0.0, 0.0, 0.0))
+            here[s] = (max(old[0], reads), max(old[1], fraction), fraction)
+    print("DATABASE  genera in the sample files: %d, taxonomy ID not in the published index: %d, "
+          "ID with another name: %d" % (len(seen), len(unknown), len(renamed)))
+    for taxid, name in (sorted(unknown.items()) + sorted(renamed.items()))[:10]:
+        print("  %s %s" % (taxid, name))
+    print("  DATABASE %s" % ("NOT COMPATIBLE WITH PUBLISHED INDEX, so the column in_published_index may not apply"
+                             if unknown or renamed else "COMPATIBLE WITH PUBLISHED INDEX"))
+    print("  This does not prove which copy or version of the database was used.")
     everywhere = sum(len(v) == N_SAMPLES for v in seen.values())
-    print("  database genera listed in all %d samples: %d of %d" % (N_SAMPLES, everywhere, len(database)))
-    print("ZERO ROWS  rows in all files: %d, with no reads: %d, with a fraction printed as zero: %d"
-          % (n_rows, zero_reads, zero_fraction))
+    print("  genera of the published index listed in all %d samples: %d of %d" % (N_SAMPLES, everywhere, len(database)))
+    print("ZERO ROWS  rows in all files: %d, with no reads: %d, with a fraction printed as zero: %d, "
+          "repeats of a genus within a sample: %d" % (n_rows, zero_reads, zero_fraction, repeats))
 
     names, out = set(database.values()), []
     for r in table:
-        hits = seen.get(r["best_ncbi_genus"], [])
+        hits = list(seen.get(r["best_ncbi_genus"], {}).values())
         with_reads = [x for x in hits if x[0] > 0]
         if len(hits) != int(r["n_wild_samples_detected"]):
             die("script 41 counted %s samples for %s, this script %d"
                 % (r["n_wild_samples_detected"], r["gtdb_genus"], len(hits)))
-        mean = sum(f for _, f in hits) / N_SAMPLES
+        mean = sum(x[2] for x in hits) / N_SAMPLES
         if abs(mean - float(r["mean_fraction_wild"])) > 1e-7:
             die("the mean fraction of %s differs from Table S7" % r["gtdb_genus"])
         out.append((r["gtdb_genus"], r["best_ncbi_genus"], r["in_wild_catalog"], r["bucket"],
                     "yes" if r["best_ncbi_genus"] in names else "no", len(hits), len(with_reads),
-                    sum(f > 0 for _, f in hits), "%d" % min([x[0] for x in hits], default=0),
+                    sum(x[1] > 0 for x in hits), "%d" % min([x[0] for x in hits], default=0),
                     "yes" if bool(hits) != bool(with_reads) else "no"))
     print("\nTABLE S7 is reproduced for all %d comparable genera" % len(out))
     for w, label in (("yes", "in the wild catalog"), ("no", "from captive animals only")):
         for d in ("yes", "no"):
             x = [r for r in out if (r[2], r[4]) == (w, d)]
-            print("  %-26s in the database: %-3s  genera %2d, listed in a sample %2d, with reads %2d"
+            print("  %-26s in the published index: %-3s  genera %2d, listed in a sample %2d, with reads %2d"
                   % (label, d, len(x), sum(r[5] > 0 for r in x), sum(r[6] > 0 for r in x)))
     print("  genera whose bucket changes when rows without reads are ignored: %d" % sum(r[9] == "yes" for r in out))
     print("  genera whose number of samples changes: %d" % sum(r[5] != r[6] for r in out))
     with open(OUT, "w") as fh:
-        fh.write("gtdb_genus\tncbi_genus\tin_wild_catalog\tbucket_table_s7\tin_database\tn_samples_listed\t"
+        fh.write("gtdb_genus\tncbi_genus\tin_wild_catalog\tbucket_table_s7\tin_published_index\tn_samples_listed\t"
                  "n_samples_with_reads\tn_samples_fraction_above_zero\tlowest_reads_when_listed\tbucket_changes\n")
         for r in out:
             fh.write("\t".join(map(str, r)) + "\n")
@@ -122,4 +133,4 @@ def main():
 
 if __name__ == "__main__":
     main()
-# BRACKEN_DATABASE_CHECK_V1_20270101
+# BRACKEN_DATABASE_CHECK_V2_20270102
